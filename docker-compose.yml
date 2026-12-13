@@ -1,0 +1,63 @@
+services:
+  neo4j:
+    image: neo4j:5.25-community
+    container_name: tthc_neo4j
+    restart: unless-stopped
+    ports:
+      - "7474:7474"   # Giao diện Neo4j Browser (xem đồ thị tri thức)
+      - "7687:7687"   # Cổng Bolt để FastAPI kết nối
+    environment:
+      - NEO4J_AUTH=${NEO4J_USER:-neo4j}/${NEO4J_PASSWORD:-password123}
+      - NEO4J_server_memory_heap_initial__size=256m
+      - NEO4J_server_memory_heap_max__size=512m
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:7474 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: tthc_api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - NEO4J_URI=bolt://neo4j:7687
+      - NEO4J_USER=${NEO4J_USER:-neo4j}
+      - NEO4J_PASSWORD=${NEO4J_PASSWORD:-password123}
+      - CHAT_DB_PATH=/app/data/db/chat_history.db
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+    volumes:
+      - chat_db_data:/app/data/db
+    ports:
+      - "8000:8000"   # FastAPI AI Service & Swagger Docs (/docs)
+    depends_on:
+      neo4j:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    container_name: tthc_web_php
+    restart: unless-stopped
+    environment:
+      - API_BASE_URL=http://api:8000
+      - PUBLIC_API_URL=http://localhost:8000
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+    ports:
+      - "8080:80"     # Giao diện Web Chatbot PHP (có Sáng / Tối + Đăng nhập Google)
+    depends_on:
+      - api
+
+volumes:
+  neo4j_data:
+  neo4j_logs:
+  chat_db_data:

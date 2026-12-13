@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Environment & Secrets
+.env
+
+# Local caches / DB data
+data/chat_history.db
+chroma_db/
+.cache/
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/settings.json

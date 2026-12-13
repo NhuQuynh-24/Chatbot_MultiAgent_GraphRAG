@@ -1,0 +1,6 @@
+FROM php:8.3-apache
+
+# Giao diện Web PHP gọi FastAPI AI backend qua api_proxy.php (hỗ trợ cURL mặc định trong php:8.3-apache)
+COPY web_php/ /var/www/html/
+
+EXPOSE 80

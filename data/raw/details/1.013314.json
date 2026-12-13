@@ -1,0 +1,270 @@
+{
+  "catalog_meta": {
+    "stt": 43,
+    "ma_thu_tuc": "1.013314",
+    "ten_thu_tuc": "Xác nhận về điều kiện diện tích bình quân nhà ở để đăng ký thường trú vào chỗ ở do thuê, mượn, ở nhờ; nhà ở, đất ở không có tranh chấp",
+    "linh_vuc": "Cư trú",
+    "co_quan_ban_hanh": "Bộ Công an",
+    "co_quan_thuc_hien": "UBND cấp xã",
+    "url": "https://dichvucong.gov.vn/thu-tuc-hanh-chinh/019d2bf7-9660-707e-97b1-ef8876f54d3b"
+  },
+  "api_data": {
+    "id": "019d2bf7-9660-707e-97b1-ef8876f54d3b",
+    "code": "1.013314",
+    "codeNotation": "1.013314",
+    "executionSteps": [
+      {
+        "name": "",
+        "description": "- Bước 1: Cá nhân chuẩn bị hồ sơ theo quy định của pháp luật.\n- Bước 2: Cá nhân nộp hồ sơ đến Ủy ban nhân dân cấp xã nơi cư trú.\nTrường hợp công dân nộp hồ sơ đề nghị xác nhận tới cơ quan đăng ký cư trú cùng hồ sơ đăng ký thường trú, đăng ký tạm trú, cơ quan đăng ký cư trú có trách nhiệm chuyển hồ sơ đề nghị xác nhận đến Ủy ban nhân dân cấp xã xem xét, giải quyết.\n- Bước 3: Cán bộ tiếp nhận hồ sơ kiểm tra tính pháp lý và nội dung hồ sơ:\n+ Trường hợp hồ sơ đã đầy đủ, hợp lệ thì tiếp nhận và cấp giấy hẹn trả kết quả cho công dân;\n+ Trường hợp hồ sơ không đủ điều kiện thì từ chối và trả lời bằng văn bản, nêu rõ lý do và trả kết quả cho công dân.\n- Bước 4: Căn cứ ngày hẹn trả kết quả để nhận kết quả giải quyết thủ tục xác nhận."
+      }
+    ],
+    "executionMethods": [
+      {
+        "submissionMethod": "ONLINE",
+        "processingTime": 2,
+        "processingTimeUnit": "WORKING_DAY",
+        "description": "02 ngày làm việc, kể từ ngày nhận được Tờ khai xác nhận tình trạng chỗ ở hợp pháp, diện tích nhà ở tối thiểu để đăng ký thường trú, đăng ký tạm trú.",
+        "fees": [
+          {
+            "type": "FEE",
+            "value": 0,
+            "currencyId": "019b3fb2-b5b8-70ac-85e2-9409ec1eaffa",
+            "attachment": null,
+            "description": "",
+            "currencyName": "Việt Nam Đồng"
+          }
+        ]
+      },
+      {
+        "submissionMethod": "POSTAL",
+        "processingTime": 2,
+        "processingTimeUnit": "WORKING_DAY",
+        "description": "02 ngày làm việc, kể từ ngày nhận được Tờ khai xác nhận tình trạng chỗ ở hợp pháp, diện tích nhà ở tối thiểu để đăng ký thường trú, đăng ký tạm trú.",
+        "fees": [
+          {
+            "type": "FEE",
+            "value": 0,
+            "currencyId": "019b3fb2-b5b8-70ac-85e2-9409ec1eaffa",
+            "attachment": null,
+            "description": "",
+            "currencyName": "Việt Nam Đồng"
+          }
+        ]
+      },
+      {
+        "submissionMethod": "DIRECT",
+        "processingTime": 2,
+        "processingTimeUnit": "WORKING_DAY",
+        "description": "02 ngày làm việc, kể từ ngày nhận được Tờ khai xác nhận tình trạng chỗ ở hợp pháp, diện tích nhà ở tối thiểu để đăng ký thường trú, đăng ký tạm trú.",
+        "fees": [
+          {
+            "type": "FEE",
+            "value": 0,
+            "currencyId": "019b3fb2-b5b8-70ac-85e2-9409ec1eaffa",
+            "attachment": null,
+            "description": "",
+            "currencyName": "Việt Nam Đồng"
+          }
+        ]
+      }
+    ],
+    "description": "Không",
+    "name": "Xác nhận về điều kiện diện tích bình quân nhà ở để đăng ký thường trú vào chỗ ở do thuê, mượn, ở nhờ; nhà ở, đất ở không có tranh chấp quyền sở hữu nhà ở, quyền sử dụng đất ở, không thuộc địa điểm không được đăng ký thường trú mới",
+    "decisionNo": "",
+    "executionCases": [
+      {
+        "name": "",
+        "profileComponents": [
+          {
+            "profileComponentId": "01a0f06a-a3e2-728b-af21-3a9e307c0822",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "Tờ khai xác nhận tình trạng chỗ ở hợp pháp, diện tích nhà ở tối thiểu để đăng ký thường trú, đăng ký tạm trú (Mẫu số 02 ban hành kèm theo Nghị định số 58/2026/NĐ-CP ngày 13/02/2026 của Chính phủ)",
+            "code": "000.00.00.G01-KQ004559",
+            "attachments": []
+          }
+        ]
+      }
+    ],
+    "formalityTargetType": [],
+    "formalityType": "ASSIGNED_REGULATION",
+    "state": "UPDATED",
+    "isInternal": false,
+    "type": "STANDARD",
+    "isWard": true,
+    "isProvince": false,
+    "isMinistry": false,
+    "isOtherAgency": false,
+    "isUndetermined": false,
+    "isVertical": false,
+    "isFullProcess": false,
+    "isSharedService": false,
+    "note": "",
+    "keywords": "",
+    "categoryIds": [
+      "019d2bbb-69ee-7079-a6b0-d9177954f319"
+    ],
+    "serviceGroupIds": [],
+    "legalBasisIds": [
+      "019d2bb3-5d85-73da-8eb9-f36f498aefcf",
+      "019d2bb3-5d7e-72d1-afeb-c1c82d7e48fe"
+    ],
+    "resultIds": [
+      "019d2bb2-1c37-76e8-b48d-fe5d848be576",
+      "01a0f076-2f35-758d-8e2b-db13be2f1ae0"
+    ],
+    "subjectTypeIds": [
+      "019b698a-6087-75ab-84ce-69f9a05c4feb"
+    ],
+    "departmentExecutingIds": [],
+    "departmentAuthorityIds": [],
+    "departmentAuthorizedIds": [],
+    "departmentCoordinatingIds": [],
+    "categoriesDetails": [
+      {
+        "id": "019d2bbb-69ee-7079-a6b0-d9177954f319",
+        "name": "Đăng ký, quản lý cư trú",
+        "code": "G01-CA05"
+      }
+    ],
+    "category": {
+      "id": "019d2bbb-69ee-7079-a6b0-d9177954f319",
+      "name": "Đăng ký, quản lý cư trú",
+      "code": "G01-CA05"
+    },
+    "departmentDetails": [],
+    "departmentsExecuting": [],
+    "departmentsAuthority": [],
+    "departmentsAuthorized": [],
+    "departmentsCoordinating": [],
+    "unitGroupExecutingIds": [
+      "019d9015-9d25-73eb-a102-a33e4fe610da"
+    ],
+    "unitGroupAuthorityIds": [],
+    "unitGroupAuthorizedIds": [],
+    "unitGroupCoordinatingIds": [],
+    "unitGroupsExecuting": [
+      {
+        "id": "019d9015-9d25-73eb-a102-a33e4fe610da",
+        "name": "Ủy ban nhân dân cấp xã"
+      }
+    ],
+    "unitGroupsAuthority": [],
+    "unitGroupsAuthorized": [],
+    "unitGroupsCoordinating": [],
+    "serviceGroupsDetails": [],
+    "legalBasisesDetails": [
+      {
+        "id": "019d2bb3-5d85-73da-8eb9-f36f498aefcf",
+        "name": "Luật Cư trú 2020",
+        "code": "68/2020/QH14"
+      },
+      {
+        "id": "019d2bb3-5d7e-72d1-afeb-c1c82d7e48fe",
+        "name": "Nghị định quy định chi tiết một số điều và biện pháp thi hành Luật Cư trú",
+        "code": "154/2024/NĐ-CP"
+      }
+    ],
+    "resultsDetails": [
+      {
+        "id": "019d2bb2-1c37-76e8-b48d-fe5d848be576",
+        "name": "Xác nhận tình trạng chỗ ở hợp pháp, diện tích nhà ở tối thiểu để đăng ký thường trú, đăng ký tạm trú",
+        "code": "KQ.G01.000173"
+      },
+      {
+        "id": "01a0f076-2f35-758d-8e2b-db13be2f1ae0",
+        "name": "Xác nhận tình trạng chỗ ở hợp pháp, diện tích nhà ở tối thiểu để đăng ký thường trú, đăng ký tạm trú",
+        "code": "KQ.G01.000686"
+      }
+    ],
+    "subjectTypesDetails": [
+      {
+        "id": "019b698a-6087-75ab-84ce-69f9a05c4feb",
+        "name": "Công dân Việt Nam",
+        "code": "ĐT1"
+      }
+    ],
+    "departmentPromulgateId": "019d2be3-6a72-700f-a652-ac5169305ab5",
+    "departmentPromulgateCode": "G01",
+    "departmentPromulgateName": "Bộ Công an",
+    "cases": [
+      {
+        "id": "019d2d72-b180-709a-841e-61b2d13bef4e",
+        "name": "Xác nhận về điều kiện diện tích bình quân nhà ở để đăng ký thường trú vào chỗ ở do thuê, mượn, ở nhờ; nhà ở, đất ở không có tranh chấp quyền sở hữu nhà ở, quyền sử dụng đất ở, không thuộc địa điểm không được đăng ký thường trú mới",
+        "code": "1.013314.01",
+        "processingDay": {
+          "qty": 2,
+          "type": "WORKING_DAY"
+        },
+        "profileComponents": []
+      },
+      {
+        "id": "019edee8-c4c2-74ba-9e0d-41483a0bb28f",
+        "name": "Xác nhận về điều kiện diện tích bình quân nhà ở để đăng ký thường trú vào chỗ ở do thuê, mượn, ở nhờ; nhà ở, đất ở không có tranh chấp quyền sở hữu nhà ở, quyền sử dụng đất ở, không thuộc địa điểm không được đăng ký thường trú mới",
+        "code": "1.013314.02",
+        "processingDay": {
+          "qty": 2,
+          "type": "WORKING_DAY"
+        },
+        "profileComponents": []
+      },
+      {
+        "id": "01a0f078-b52b-74e6-97da-1449712a7ae4",
+        "name": "Xác nhận về điều kiện diện tích bình quân nhà ở để đăng ký thường trú vào chỗ ở do thuê, mượn, ở nhờ; nhà ở, đất ở không có tranh chấp quyền sở hữu nhà ở, quyền sử dụng đất ở, không thuộc địa điểm không được đăng ký thường trú mới",
+        "code": "1.013314.02",
+        "processingDay": {
+          "qty": 2,
+          "type": "WORKING_DAY"
+        },
+        "profileComponents": []
+      }
+    ],
+    "fees": [],
+    "createdAt": 1774559139424,
+    "updatedAt": 1790740833537,
+    "profileComponents": [],
+    "targetObjects": [],
+    "executingAgencies": "",
+    "authorizedAgencies": "",
+    "dossierReceivingAddresses": "",
+    "delegatedAgencies": "",
+    "coordinatingAgencies": "",
+    "requirementsAndConditions": "Không",
+    "procedureRelatedGroup": [],
+    "procedureProposal": {
+      "id": "01a0e5d7-5b6b-77a4-8cc4-24399dfb78c1",
+      "proposalNumber": "5860/QĐ-BCA-C06",
+      "decisionDate": 1789491600000,
+      "decisionNumber": null,
+      "publicationDate": 1790740833311,
+      "issuingAgency": {
+        "id": "019d2be3-6a72-700f-a652-ac5169305ab5",
+        "name": "Bộ Công an"
+      },
+      "proposalType": "STANDARD"
+    },
+    "isOfflineOnly": false,
+    "isNonTerritorial": false,
+    "returningMethods": [
+      {
+        "type": "ONLINE",
+        "value": [
+          "AT_HOME",
+          "AT_SUBMISSION_PLACE",
+          "ONLINE"
+        ]
+      },
+      {
+        "type": "OFFLINE",
+        "value": [
+          "AT_HOME",
+          "AT_SUBMISSION_PLACE",
+          "ONLINE"
+        ]
+      }
+    ]
+  }
+}

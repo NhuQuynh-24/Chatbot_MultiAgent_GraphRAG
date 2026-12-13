@@ -1,0 +1,735 @@
+{
+  "catalog_meta": {
+    "stt": 40,
+    "ma_thu_tuc": "1.116788",
+    "ten_thu_tuc": "Đăng ký thường trú (tích hợp: Đăng ký thường trú; Tách hộ; Xóa đăng ký thường trú; Điều chỉnh thông tin về cư trú)",
+    "linh_vuc": "Cư trú",
+    "co_quan_ban_hanh": "Bộ Công an",
+    "co_quan_thuc_hien": "Công an cấp xã",
+    "url": "https://dichvucong.gov.vn/thu-tuc-hanh-chinh/01a0e614-34b3-7355-929c-9f54d24e6bc0"
+  },
+  "api_data": {
+    "id": "01a0e614-34b3-7355-929c-9f54d24e6bc0",
+    "code": "1.116788",
+    "codeNotation": "1.116788",
+    "executionSteps": [
+      {
+        "name": "a) Đối với trường hợp “Đăng ký thường trú”",
+        "description": "Bước 1: Cá nhân, tổ chức chuẩn bị hồ sơ theo quy định của pháp luật.\n Bước 2: Cá nhân, tổ chức nộp hồ sơ đến Công an cấp xã.\n Bước 3: Khi tiếp nhận hồ sơ đăng ký thường trú, cán bộ đăng ký kiểm tra hồ sơ, đối chiếu các thông tin mà công dân đã kê khai với thông tin trong Cơ sở dữ liệu quốc gia về dân cư, Cơ sở dữ liệu về cư trú, cơ sở dữ liệu khác có liên quan, hệ thống thông tin để kiểm tra tính chính xác các thông tin. Đối chiếu với các quy định của pháp luật về cư trú và thực hiện như sau:\n - Trường hợp hồ sơ đầy đủ, chính xác theo quy định thì cán bộ đăng ký tiếp nhận hồ sơ và cấp Phiếu tiếp nhận hồ sơ và hẹn trả kết quả (mẫu CT04 ban hành kèm theo Thông tư số 116/2026/TT-BCA) cho người đăng ký.\n- Trường hợp hồ sơ chưa đầy đủ, chưa chính xác theo quy định thì cán bộ đăng ký trả lại hồ sơ và cấp Phiếu thông báo về việc giải quyết hồ sơ cư trú (mẫu CT06 ban hành kèm theo Thông tư số 116/2026/TT-BCA) cho người đăng ký; ghi rõ lý do trả lại và hướng dẫn chi tiết, cụ thể cho công dân.\t\nBước 4: Cá nhân, tổ chức nộp lệ phí đăng ký thường trú theo quy định.\nBước 5: Căn cứ theo ngày hẹn trên Phiếu tiếp nhận hồ sơ và hẹn trả kết quả để nhận thông báo kết quả giải quyết thủ tục đăng ký cư trú (nếu có)."
+      },
+      {
+        "name": "b) Đối với trường hợp “Tách hộ”",
+        "description": "Bước 1: Cá nhân, tổ chức chuẩn bị hồ sơ theo quy định của pháp luật.\nBước 2: Cá nhân, tổ chức nộp hồ sơ đến Công an cấp xã.\nBước 3: Khi tiếp nhận hồ sơ, cơ quan đăng ký cư trú kiểm tra tính pháp lý và nội dung hồ sơ:\n- Trường hợp hồ sơ đã đầy đủ, chính xác theo quy định thì cán bộ đăng ký tiếp nhận hồ sơ và cấp Phiếu tiếp nhận hồ sơ và hẹn trả kết quả (mẫu CT04 ban hành kèm theo Thông tư số 116/2026/TT-BCA) cho người đăng ký.\n- Trường hợp hồ sơ chưa đầy đủ, chưa chính xác theo quy định thì cán bộ đăng ký trả lại hồ sơ và cấp Phiếu thông báo về việc giải quyết hồ sơ cư trú (mẫu CT06 ban hành kèm theo Thông tư số 116/2026/TT-BCA) cho người đăng ký; ghi rõ lý do trả lại và hướng dẫn chi tiết, cụ thể cho công dân.\nBước 4: Cá nhân, tổ chức nộp lệ phí tách hộ theo quy định.\nBước 5: Căn cứ theo ngày hẹn trên Phiếu tiếp nhận hồ sơ và hẹn trả kết quả để nhận thông báo kết quả giải quyết thủ tục đăng ký cư trú (nếu có)."
+      },
+      {
+        "name": "c) Đối với trường hợp “Xóa đăng ký thường trú”, “Điều chỉnh thông tin về cư trú trong Cơ sở dữ liệu về cư trú”",
+        "description": "Bước 1: Cá nhân, tổ chức chuẩn bị hồ sơ theo quy định của pháp luật.\nBước 2: Cá nhân, tổ chức nộp hồ sơ đến Công an cấp xã.\nBước 3: Khi tiếp nhận hồ sơ, cơ quan đăng ký cư trú kiểm tra tính pháp lý và nội dung hồ sơ:\n- Trường hợp hồ sơ đã đầy đủ, chính xác theo quy định thì cán bộ đăng ký tiếp nhận hồ sơ và cấp Phiếu tiếp nhận hồ sơ và hẹn trả kết quả (mẫu CT04 ban hành kèm theo Thông tư số 116/2026/TT-BCA) cho người đăng ký.\n- Trường hợp hồ sơ chưa đầy đủ, chưa chính xác theo quy định thì cán bộ đăng ký trả lại hồ sơ và cấp Phiếu thông báo về việc giải quyết hồ sơ cư trú (mẫu CT06 ban hành kèm theo Thông tư số 116/2026/TT-BCA) cho người đăng ký; ghi rõ lý do trả lại và hướng dẫn chi tiết, cụ thể cho công dân.\t\nBước 4: Căn cứ theo ngày hẹn trên Phiếu tiếp nhận hồ sơ và hẹn trả kết quả để nhận thông báo kết quả giải quyết thủ tục đăng ký cư trú (nếu có)."
+      }
+    ],
+    "executionMethods": [
+      {
+        "submissionMethod": "DIRECT",
+        "processingTime": 7,
+        "processingTimeUnit": "WORKING_DAY",
+        "description": "- Nộp hồ sơ trực tiếp tại cơ quan đăng ký cư trú (áp dụng đối với trường hợp “Đăng ký thường trú” và “Tách hộ”).\n- Thời hạn 07 ngày làm việc kể từ ngày nhận được hồ sơ đầy đủ và chính xác đối với trường hợp “Đăng ký thường trú”.\nTrường hợp công dân nộp hồ sơ đăng ký thường trú và Tờ khai đề nghị xác nhận nơi thường xuyên đậu, đỗ; sử dụng phương tiện vào mục đích để ở hoặc Tờ khai xác nhận tình trạng chỗ ở hợp pháp, diện tích nhà ở tối thiểu để đăng ký thường trú, đăng ký tạm trú đến cơ quan đăng ký cư trú thì thời gian giải quyết của Ủy ban nhân dân cấp xã không tính vào thời hạn giải quyết hồ sơ đăng ký thường trú.\n- Thời hạn 05 ngày làm việc kể từ ngày nhận được hồ sơ đầy đủ và chính xác đối với trường hợp “Xóa đăng ký thường trú” và “Tách hộ”.",
+        "fees": [
+          {
+            "type": "FEE",
+            "value": 20000,
+            "currencyId": "019b3fb2-b5b8-70ac-85e2-9409ec1eaffa",
+            "attachment": null,
+            "description": "Công dân nộp hồ sơ trực tiếp thu 20.000 đồng/lần Đăng ký thường trú",
+            "currencyName": "Việt Nam Đồng"
+          },
+          {
+            "type": "FEE",
+            "value": 10000,
+            "currencyId": "019b3fb2-b5b8-70ac-85e2-9409ec1eaffa",
+            "attachment": null,
+            "description": "Công dân nộp hồ sơ qua Cổng dịch vụ công quốc gia thu 10.000 đồng/lần Đăng ký thường trú",
+            "currencyName": "Việt Nam Đồng"
+          },
+          {
+            "type": "FEE",
+            "value": 10000,
+            "currencyId": "019b3fb2-b5b8-70ac-85e2-9409ec1eaffa",
+            "attachment": null,
+            "description": "Công dân nộp hồ sơ trực tiếp thu 10.000 đồng/lần đăng ký tách hộ",
+            "currencyName": "Việt Nam Đồng"
+          },
+          {
+            "type": "FEE",
+            "value": 5000,
+            "currencyId": "019b3fb2-b5b8-70ac-85e2-9409ec1eaffa",
+            "attachment": null,
+            "description": "Công dân nộp hồ sơ qua Cổng dịch vụ công quốc gia thu 5.000 đồng/lần đăng ký tách hộ",
+            "currencyName": "Việt Nam Đồng"
+          }
+        ]
+      },
+      {
+        "submissionMethod": "ONLINE",
+        "processingTime": 7,
+        "processingTimeUnit": "WORKING_DAY",
+        "description": "- Thời hạn 07 ngày làm việc kể từ ngày nhận được hồ sơ đầy đủ và chính xác đối với trường hợp “Đăng ký thường trú”.\n Trường hợp công dân nộp hồ sơ đăng ký thường trú và Tờ khai đề nghị xác nhận nơi thường xuyên đậu, đỗ; sử dụng phương tiện vào mục đích để ở hoặc Tờ khai xác nhận tình trạng chỗ ở hợp pháp, diện tích nhà ở tối thiểu để đăng ký thường trú, đăng ký tạm trú đến cơ quan đăng ký cư trú thì thời gian giải quyết của Ủy ban nhân dân cấp xã không tính vào thời hạn giải quyết hồ sơ đăng ký thường trú.\n- Thời hạn 05 ngày làm việc kể từ ngày nhận được hồ sơ đầy đủ và chính xác đối với trường hợp “Xóa đăng ký thường trú” và “Tách hộ”.\n- Thời hạn 03 ngày làm việc kể từ ngày nhận được hồ sơ đầy đủ và chính xác đối với trường hợp “Điều chỉnh thông tin về cư trú trong Cơ sở dữ liệu về cư trú”.",
+        "fees": [
+          {
+            "type": "FEE",
+            "value": 20000,
+            "currencyId": "019b3fb2-b5b8-70ac-85e2-9409ec1eaffa",
+            "attachment": null,
+            "description": "Công dân nộp hồ sơ trực tiếp thu 20.000 đồng/lần đăng ký thường trú",
+            "currencyName": "Việt Nam Đồng"
+          },
+          {
+            "type": "FEE",
+            "value": 10000,
+            "currencyId": "019b3fb2-b5b8-70ac-85e2-9409ec1eaffa",
+            "attachment": null,
+            "description": "Công dân nộp hồ sơ qua Cổng dịch vụ công quốc gia thu 10.000 đồng/lần đăng ký thường trú",
+            "currencyName": "Việt Nam Đồng"
+          },
+          {
+            "type": "FEE",
+            "value": 10000,
+            "currencyId": "019b3fb2-b5b8-70ac-85e2-9409ec1eaffa",
+            "attachment": null,
+            "description": "Công dân nộp hồ sơ trực tiếp thu 10.000 đồng/lần đăng ký tách hộ",
+            "currencyName": "Việt Nam Đồng"
+          },
+          {
+            "type": "FEE",
+            "value": 5000,
+            "currencyId": "019b3fb2-b5b8-70ac-85e2-9409ec1eaffa",
+            "attachment": null,
+            "description": "Công dân nộp hồ sơ qua Cổng dịch vụ công quốc gia thu 5.000 đồng/lần đăng ký tách hộ",
+            "currencyName": "Việt Nam Đồng"
+          }
+        ]
+      }
+    ],
+    "description": "a) Đối với trường hợp “Đăng ký thường trú”\nNgười thực hiện thủ tục đã được thu thập, cập nhật thông tin công dân vào Cơ sở dữ liệu quốc gia về dân cư, Cơ sở dữ liệu về cư trú.\nb) Đối với trường hợp “Xóa đăng ký thường trú”\n- Trong thời hạn 01 ngày kể từ ngày nhận được quyết định hủy bỏ đăng ký thường trú của thủ trưởng cấp trên trực tiếp hoặc ngay sau khi ra quyết định hủy bỏ đăng ký thường trú đối với công dân, cơ quan đăng ký cư trú thực hiện việc xóa đăng ký thường trú đối với công dân và cập nhật việc xóa đăng ký thường trú vào Cơ sở dữ liệu về cư trú, Cơ sở dữ liệu quốc gia về dân cư.\n- Trong thời hạn 01 ngày làm việc kể từ ngày Cơ sở dữ liệu quốc gia về dân cư, cơ quan đăng ký cư trú tiếp nhận thông tin phản ánh về người thuộc trường hợp bị xóa đăng ký thường trú quy định tại điểm a, đ khoản 1 Điều 24 Luật Cư trú, cơ quan đăng ký cư trú có trách nhiệm kiểm tra, xác minh, thực hiện xóa đăng ký thường trú đối với công dân và cập nhật việc xóa đăng ký thường trú vào Cơ sở dữ liệu về cư trú, Cơ sở dữ liệu quốc gia về dân cư.\n- Trong thời hạn 07 ngày, kể từ ngày hộ gia đình có người thuộc diện xóa đăng ký thường trú theo quy định tại điểm b, d, e, g, h, i khoản 1 Điều 24 Luật Cư trú thì người thuộc diện xóa đăng ký thường trú hoặc đại diện hộ gia đình hoặc người đại diện theo pháp luật có trách nhiệm thực hiện thủ tục xóa đăng ký thường trú. \n- Trường hợp người thuộc diện xóa đăng ký thường trú theo quy định tại điểm b, d, e, g, h, i khoản 1 Điều 24 Luật Cư trú mà hộ gia đình chỉ có 01 người hoặc đại diện hộ gia đình hoặc người đại diện theo pháp luật không thực hiện thủ tục xóa đăng ký thường trú thì cơ quan đăng ký cư trú có trách nhiệm kiểm tra, xác minh, lập biên bản về việc công dân, đại diện hộ gia đình không thực hiện thủ tục xóa đăng ký thường trú và thực hiện xóa đăng ký thường trú đối với công dân.\n- Cơ quan, đơn vị quản lý người học tập, công tác, làm việc trong lực lượng vũ trang nhân dân có văn bản đề nghị cơ quan đăng ký cư trú trên địa bàn đóng quân xóa đăng ký thường trú đối với người thuộc đơn vị mình quản lý. Văn bản đề nghị cần nêu rõ họ, chữ đệm và tên khai sinh; ngày, tháng, năm sinh; số định danh cá nhân của người thuộc trường hợp xóa đăng ký thường trú; lý do đề nghị xóa đăng ký thường trú.\nc) Đối với trường hợp “Tách hộ”\nThành viên hộ gia đình được tách hộ để đăng ký thường trú tại cùng một nơi thường trú phải có năng lực hành vi dân sự đầy đủ; trường hợp có nhiều thành viên cùng đăng ký tách hộ để lập thành một hộ gia đình mới thì trong số các thành viên đó có ít nhất một người có năng lực hành vi dân sự đầy đủ.\nd) Đối với trường hợp “Điều chỉnh thông tin về cư trú trong Cơ sở dữ liệu về cư trú”\nKhông.",
+    "name": "Đăng ký thường trú",
+    "decisionNo": "",
+    "executionCases": [
+      {
+        "name": "Đăng ký thường trú vào chỗ ở hợp pháp thuộc quyền sở hữu của mình, hồ sơ gồm:",
+        "profileComponents": [
+          {
+            "profileComponentId": "01a0e5f8-b145-707e-8a39-8507b1c0a343",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "Tờ khai thay đổi thông tin cư trú (mẫu CT01 ban hành kèm theo Thông tư số 116/2026/TT-BCA) hoặc Tờ khai thay đổi thông tin cư trú dùng cho người Việt Nam định cư ở nước ngoài về Việt Nam sinh sống (mẫu CT02 ban hành kèm theo Thông tư số 116/2026/TT-BCA)",
+            "code": "000.00.00.G01-KQ004620",
+            "attachments": []
+          },
+          {
+            "profileComponentId": "01a0e5f9-9a2a-72d9-90e7-fbc5c1ebfc0a",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "Thông tin chứng minh về chỗ ở hợp pháp được khai thác trong căn cước điện tử, tài khoản định danh điện tử trên hệ thống định danh và xác thực điện tử qua Ứng dụng định danh quốc gia hoặc trong Cơ sở dữ liệu quốc gia về dân cư, Cơ sở dữ liệu về cư trú, Hệ thống thông tin giải quyết thủ tục hành chính cấp bộ, cấp tỉnh hoặc cơ sở dữ liệu quốc gia, cơ sở dữ liệu chuyên ngành khác. Trường hợp không khai thác được thông tin thì công dân xuất trình giấy tờ, tài liệu chứng minh chỗ ở hợp pháp theo quy định tại khoản 2 Điều 5 Nghị định 154/2024/NĐ-CP ngày 26/11/2024 của Chính phủ",
+            "code": "000.00.00.G01-KQ004621",
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "name": "Đăng ký thường trú tại chỗ ở hợp pháp không thuộc quyền sở hữu của mình đối với những trường hợp quy định tại khoản 2 Điều 20 Luật Cư trú, hồ sơ gồm",
+        "profileComponents": [
+          {
+            "profileComponentId": "01a0e5fd-5302-73c1-820a-83d18013f376",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "Tờ khai thay đổi thông tin cư trú (mẫu CT01 ban hành kèm theo Thông tư số 116/2026/TT-BCA) hoặc Tờ khai thay đổi thông tin cư trú dùng cho người Việt Nam định cư ở nước ngoài về Việt Nam sinh sống (mẫu CT02 ban hành kèm theo Thông tư số 116/2026/TT-BCA), trong đó ghi rõ ý kiến đồng ý cho đăng ký thường trú của chủ hộ, chủ sở hữu chỗ ở hợp pháp hoặc người được ủy quyền, trừ trường hợp đã có ý kiến đồng ý bằng văn bản. Trường hợp người dưới 6 tuổi đăng ký thường trú về ở với cha, mẹ, người giám hộ thì Tờ khai thay đổi thông tin cư trú không cần có ý kiến đồng ý cho đăng ký thường trú của chủ hộ, chủ sở hữu chỗ ở hợp pháp hoặc người được ủy quyền",
+            "code": "000.00.00.G01-KQ004622",
+            "attachments": []
+          },
+          {
+            "profileComponentId": "01a0e5f9-9a2a-72d9-90e7-fbc5c1ebfc0a",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "Thông tin chứng minh về chỗ ở hợp pháp được khai thác trong căn cước điện tử, tài khoản định danh điện tử trên hệ thống định danh và xác thực điện tử qua Ứng dụng định danh quốc gia hoặc trong Cơ sở dữ liệu quốc gia về dân cư, Cơ sở dữ liệu về cư trú, Hệ thống thông tin giải quyết thủ tục hành chính cấp bộ, cấp tỉnh hoặc cơ sở dữ liệu quốc gia, cơ sở dữ liệu chuyên ngành khác. Trường hợp không khai thác được thông tin thì công dân xuất trình giấy tờ, tài liệu chứng minh chỗ ở hợp pháp theo quy định tại khoản 2 Điều 5 Nghị định 154/2024/NĐ-CP ngày 26/11/2024 của Chính phủ",
+            "code": "000.00.00.G01-KQ004621",
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "name": "Đăng ký thường trú vào chỗ ở hợp pháp do thuê, mượn, ở nhờ, hồ sơ gồm:",
+        "profileComponents": [
+          {
+            "profileComponentId": "01a0e5fe-e750-7038-8fee-40928e2c5cb7",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "Tờ khai thay đổi thông tin cư trú (mẫu CT01 ban hành kèm theo Thông tư số 116/2026/TT-BCA) hoặc Tờ khai thay đổi thông tin cư trú dùng cho người Việt Nam định cư ở nước ngoài về Việt Nam sinh sống (mẫu CT02 ban hành kèm theo Thông tư số 116/2026/TT-BCA), trong đó ghi rõ ý kiến đồng ý cho đăng ký thường trú của chủ hộ, chủ sở hữu chỗ ở hợp pháp được cho thuê, cho mượn, cho ở nhờ hoặc người được ủy quyền, trừ trường hợp đã có ý kiến đồng ý bằng văn bản.",
+            "code": "000.00.00.G01-KQ004623",
+            "attachments": []
+          },
+          {
+            "profileComponentId": "01a0e5ff-8185-751a-b4a9-b598c3c73f9f",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "Hợp đồng, văn bản về việc cho thuê, cho mượn, cho ở nhờ chỗ ở hợp pháp được công chứng hoặc chứng thực theo quy định của pháp luật",
+            "code": "000.00.00.G01-KQ004624",
+            "attachments": []
+          },
+          {
+            "profileComponentId": "01a0e600-3efd-76bd-b601-e9e00cae7671",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "Thông tin chứng minh đủ diện tích nhà ở để đăng ký thường trú tại chỗ ở hợp pháp do thuê, mượn, ở nhờ được khai thác trong căn cước điện tử, tài khoản định danh điện tử trên hệ thống định danh và xác thực điện tử qua Ứng dụng định danh quốc gia hoặc trong Cơ sở dữ liệu quốc gia về dân cư, Cơ sở dữ liệu về cư trú, Hệ thống thông tin giải quyết thủ tục hành chính cấp bộ, cấp tỉnh hoặc cơ sở dữ liệu quốc gia, cơ sở dữ liệu chuyên ngành khác. Trường hợp không khai thác được thông tin thì công dân xuất trình giấy tờ, tài liệu quy định tại khoản 2 Điều 5 Nghị định số 154/2024/NĐ-CP, trong đó có thể hiện diện tích nhà ở hoặc xác nhận của Ủy ban nhân dân cấp xã về điều kiện diện tích bình quân bảo đảm theo quy định của Hội đồng nhân dân tỉnh, thành phố trực thuộc trung ương theo Mẫu số 02 ban hành kèm theo Nghị định số 58/2026/NĐ-CP ngày 13/02/2026 của Chính phủ.",
+            "code": "000.00.00.G01-KQ004625",
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "name": "Đăng ký thường trú tại cơ sở tín ngưỡng, cơ sở tôn giáo có công trình phụ trợ là nhà ở. Trường hợp quy định tại điểm a, b, c khoản 4 Điều 20 Luật Cư trú đăng ký thường trú tại cơ sở tín ngưỡng, cơ sở tôn giáo có công trình phụ trợ là nhà ở, hồ sơ gồm",
+        "profileComponents": [
+          {
+            "profileComponentId": "01a0e602-d9dc-706c-9ead-83c52a6b7674",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "Tờ khai thay đổi thông tin cư trú (mẫu CT01 ban hành kèm theo Thông tư số 116/2026/TT-BCA) hoặc Tờ khai thay đổi thông tin cư trú dùng cho người Việt Nam định cư ở nước ngoài về Việt Nam sinh sống (mẫu CT02 ban hành kèm theo Thông tư số 116/2026/TT-BCA). Đối với người quy định tại điểm c khoản 4 Điều 20 Luật Cư trú thì trong tờ khai phải ghi rõ ý kiến đồng ý cho đăng ký thường trú của người đại diện hoặc ban quản lý cơ sở tín ngưỡng, trừ trường hợp đã có ý kiến đồng ý bằng văn bản",
+            "code": "000.00.00.G01-KQ004626",
+            "attachments": []
+          },
+          {
+            "profileComponentId": "01a0e603-513d-768f-9eab-3df8f898ad35",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "Giấy tờ, tài liệu chứng minh là nhà tu hành, chức sắc, chức việc hoặc người khác hoạt động tôn giáo và được hoạt động tại cơ sở tôn giáo đó theo quy định của pháp luật về tín ngưỡng, tôn giáo đối với người quy định tại điểm a khoản 4 Điều 20 Luật Cư trú; giấy tờ, tài liệu chứng minh là người đại diện cơ sở tín ngưỡng đối với người quy định tại điểm b khoản 4 Điều 20 Luật Cư trú",
+            "code": "000.00.00.G01-KQ004627",
+            "attachments": []
+          },
+          {
+            "profileComponentId": "019d2bb8-7169-728e-b735-f4d3bb1cae63",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "Văn bản xác nhận của Ủy ban nhân dân cấp xã về việc trong cơ sở tín ngưỡng, cơ sở tôn giáo có công trình phụ trợ là nhà ở.",
+            "code": "000.00.00.G01-KQ003611",
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "name": "Đăng ký thường trú tại cơ sở tín ngưỡng, cơ sở tôn giáo có công trình phụ trợ là nhà ở. Trường hợp quy định tại điểm d khoản 4 Điều 20 Luật Cư trú đăng ký thường trú tại cơ sở tín ngưỡng, cơ sở tôn giáo có công trình phụ trợ là nhà ở, hồ sơ gồm",
+        "profileComponents": [
+          {
+            "profileComponentId": "01a0e605-a7b2-704f-82cd-5c82e3512c43",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "Tờ khai thay đổi thông tin cư trú (mẫu CT01 ban hành kèm theo Thông tư số 116/2026/TT-BCA) hoặc Tờ khai thay đổi thông tin cư trú dùng cho người Việt Nam định cư ở nước ngoài về Việt Nam sinh sống (mẫu CT02 ban hành kèm theo Thông tư số 116/2026/TT-BCA), trong đó ghi rõ ý kiến đồng ý cho đăng ký thường trú của người đại diện hoặc ban quản lý cơ sở tín ngưỡng hay người đứng đầu hoặc người đại diện cơ sở tôn giáo, trừ trường hợp đã có ý kiến đồng ý bằng văn bản.",
+            "code": "000.00.00.G01-KQ004628",
+            "attachments": []
+          },
+          {
+            "profileComponentId": "019d2bb8-7169-728e-b735-ffa6f9e4ee14",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "Văn bản xác nhận của Ủy ban nhân dân cấp xã về việc người đăng ký thường trú thuộc đối tượng quy định tại khoản 2 Điều 17 Luật Cư trú và việc trong cơ sở tín ngưỡng, cơ sở tôn giáo có công trình phụ trợ là nhà ở.",
+            "code": "000.00.00.G01-KQ003613",
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "name": "Người được chăm sóc, nuôi dưỡng, trợ giúp được đăng ký thường trú tại cơ sở trợ giúp xã hội hoặc được đăng ký thường trú vào hộ gia đình nhận chăm sóc, nuôi dưỡng, trợ giúp, hồ sơ gồm",
+        "profileComponents": [
+          {
+            "profileComponentId": "01a0e606-d4fa-774d-b127-a6752f7aa194",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "Tờ khai thay đổi thông tin cư trú (mẫu CT01 ban hành kèm theo Thông tư số 116/2026/TT-BCA) hoặc Tờ khai thay đổi thông tin cư trú dùng cho người Việt Nam định cư ở nước ngoài về Việt Nam sinh sống (mẫu CT02 ban hành kèm theo Thông tư số 116/2026/TT-BCA). Đối với người được cá nhân, hộ gia đình nhận chăm sóc, nuôi dưỡng thì trong tờ khai phải ghi rõ ý kiến đồng ý cho đăng ký thường trú của chủ hộ nhận chăm sóc, nuôi dưỡng, chủ sở hữu chỗ ở hợp pháp của cá nhân, hộ gia đình nhận chăm sóc, nuôi dưỡng hoặc người được ủy quyền, trừ trường hợp đã có ý kiến đồng ý bằng văn bản",
+            "code": "000.00.00.G01-KQ004629",
+            "attachments": []
+          },
+          {
+            "profileComponentId": "019d2bb8-7169-728e-b736-01bb7b62babd",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "Văn bản đề nghị của người đứng đầu cơ sở trợ giúp xã hội đối với người được cơ sở trợ giúp xã hội nhận chăm sóc, nuôi dưỡng, trợ giúp.",
+            "code": "000.00.00.G01-KQ003614",
+            "attachments": []
+          },
+          {
+            "profileComponentId": "019d2bb8-7169-728e-b736-050093466d4b",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "Giấy tờ, tài liệu xác nhận về việc chăm sóc, nuôi dưỡng, trợ giúp.",
+            "code": "000.00.00.G01-KQ003615",
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "name": "Người sinh sống, người làm nghề lưu động trên phương tiện được đăng ký thường trú tại phương tiện, hồ sơ gồm",
+        "profileComponents": [
+          {
+            "profileComponentId": "01a0e607-f282-7074-a318-920805df46e9",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "Tờ khai thay đổi thông tin cư trú (mẫu CT01 ban hành kèm theo Thông tư số 116/2026/TT-BCA) hoặc Tờ khai thay đổi thông tin cư trú dùng cho người Việt Nam định cư ở nước ngoài về Việt Nam sinh sống (mẫu CT02 ban hành kèm theo Thông tư số 116/2026/TT-BCA). Đối với người đăng ký thường trú không phải là chủ phương tiện thì trong tờ khai phải ghi rõ ý kiến đồng ý cho đăng ký thường trú của chủ phương tiện hoặc người được ủy quyền, trừ trường hợp đã có ý kiến đồng ý bằng văn bản",
+            "code": "000.00.00.G01-KQ004630",
+            "attachments": []
+          },
+          {
+            "profileComponentId": "01a0e608-a263-75c8-8a8e-a964a88a604d",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "Giấy chứng nhận đăng ký phương tiện và giấy chứng nhận an toàn kỹ thuật và bảo vệ môi trường của phương tiện hoặc văn bản xác nhận của Ủy ban nhân dân cấp xã về việc sử dụng phương tiện đó vào mục đích để ở đối với phương tiện không thuộc đối tượng phải đăng ký, đăng kiểm (nội dung xác nhận tại mục 2 của Ủy ban nhân dân cấp xã tại Tờ khai đề nghị xác nhận nơi thường xuyên đậu, đỗ; sử dụng phương tiện vào mục đích để ở theo Mẫu số 01 ban hành kèm theo Nghị định số 58/2026/NĐ-CP)",
+            "code": "000.00.00.G01-KQ004631",
+            "attachments": []
+          },
+          {
+            "profileComponentId": "01a0e609-599f-748b-af38-46e41ecfc83d",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "Văn bản xác nhận của Ủy ban nhân dân cấp xã về địa điểm phương tiện đăng ký đậu, đỗ thường xuyên trong trường hợp phương tiện không phải đăng ký hoặc nơi đăng ký phương tiện không trùng với nơi thường xuyên đậu, đỗ (nội dung xác nhận tại mục 1 của Ủy ban nhân dân cấp xã tại Tờ khai đề nghị xác nhận nơi thường xuyên đậu, đỗ; sử dụng phương tiện vào mục đích để ở theo Mẫu số 01 ban hành kèm theo Nghị định số 58/2026/NĐ-CP ngày 13/02/2026 của Chính phủ)",
+            "code": "000.00.00.G01-KQ004632",
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "name": "Đăng ký thường trú tại nơi đơn vị đóng quân trong Công an nhân dân, Quân đội nhân dân (đơn vị đóng quân, nhà ở công vụ), hồ sơ gồm",
+        "profileComponents": [
+          {
+            "profileComponentId": "019d2bb8-7168-7766-84de-b33e61abbbfb",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "Đối với Công an nhân dân: Giấy giới thiệu của Thủ trưởng đơn vị quản lý trực tiếp ghi rõ nội dung để làm thủ tục đăng ký thường trú và đơn vị có chỗ ở cho cán bộ chiến sĩ (ký tên, đóng dấu).",
+            "code": "000.00.00.G01-KQ002858",
+            "attachments": []
+          },
+          {
+            "profileComponentId": "01a0e60b-4095-7672-870b-bed2d9e35edc",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "Đối với Quân đội nhân dân: Giấy giới thiệu đăng ký thường trú của cơ quan, đơn vị cấp trung đoàn và tương đương trở lên (ký tên, đóng dấu)",
+            "code": "000.00.00.G01-KQ004633",
+            "attachments": []
+          },
+          {
+            "profileComponentId": "01a0e60c-163d-7098-a71e-1ef630f67f5a",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "- Không yêu cầu xuất trình Giấy khai sinh đối với trường hợp trẻ em mới sinh đăng ký thường trú lần đầu.  - Trong thời hạn tối đa 60 ngày kể từ ngày người chưa thành niên được đăng ký khai sinh thì phải thực hiện thủ tục đăng ký cư trú. - Trường hợp người cao tuổi, người chưa thành niên đã có thông tin về ngày, tháng, năm sinh trong Cơ sở dữ liệu quốc gia về dân cư thì không yêu cầu xuất trình giấy tờ chứng minh. - Trường hợp công dân đăng ký thường trú vào chỗ ở hợp pháp thuộc quyền sở hữu của mình mà chỗ ở hợp pháp đó có nhiều hơn một chủ sở hữu thì không cần có ý kiến đồng ý của những người đồng sở hữu. - Trường hợp đăng ký thường trú theo quy định tại điểm a khoản 2 Điều 20 Luật Cư trú mà chỗ ở hợp pháp có nhiều hơn một chủ sở hữu thì chỉ cần ý kiến đồng ý của ít nhất một chủ sở hữu. - Trường hợp đăng ký thường trú vào chỗ ở hợp pháp của chủ sở hữu là người bị mất năng lực hành vi dân sự, người có khó khăn trong nhận thức, làm chủ hành vi theo quy định của Bộ luật Dân sự, người dưới 18 tuổi, người bị tuyên bố mất tích, người đã chết thì chỉ cần lấy ý kiến đồng ý của một trong những người đại diện hợp pháp, người thừa kế của chủ sở hữu theo quy định của pháp luật. - Người có mối quan hệ với chủ sở hữu chỗ ở hợp pháp theo quy định tại điểm a khoản 2 Điều 20 Luật Cư trú mà chủ sở hữu không đăng ký thường trú tại chỗ ở hợp pháp đó và không thuộc trường hợp quy định tại Điều 23 Luật Cư trú hoặc người đăng ký thường trú có mối quan hệ với chủ hộ, thành viên hộ gia đình theo quy định tại điểm a khoản 2 Điều 20 Luật Cư trú mà nơi thường trú của chủ hộ, thành viên hộ gia đình đó là chỗ ở hợp pháp do thuê, mượn, ở nhờ thì hồ sơ đăng ký thường trú thực hiện theo khoản 2 Điều 21 Luật Cư trú. - Người đăng ký thường trú theo điều kiện quy định tại điểm a khoản 2 Điều 20 Luật Cư trú mà chỗ ở đăng ký thường trú là địa điểm quy định tại Điều 23 Luật Cư trú thì hồ sơ đăng ký thường trú không cần phải có ý kiến đồng ý của chủ sở hữu chỗ ở hợp pháp đó trong trường hợp không xác định được chủ sở hữu. - Trường hợp người đăng ký thường trú là người Việt Nam định cư ở nước ngoài còn quốc tịch Việt Nam thì trong hồ sơ đăng ký thường trú phải có hộ chiếu Việt Nam còn giá trị sử dụng; trường hợp không có hộ chiếu Việt Nam còn giá trị sử dụng thì phải có giấy tờ, tài liệu chứng minh có quốc tịch Việt Nam. - Trường hợp người nước ngoài được nhập quốc tịch Việt Nam khi đăng ký thường trú lần đầu phải có Quyết định của Chủ tịch nước về việc cho nhập quốc tịch Việt Nam. Người gốc Việt Nam được trở lại quốc tịch Việt Nam khi đăng ký thường trú lần đầu sau khi được cho trở lại quốc tịch Việt Nam phải có Quyết định của Chủ tịch nước về việc cho trở lại quốc tịch Việt Nam trừ trường hợp đã khai thác được thông tin trong Cơ sở dữ liệu quốc tịch. - Sĩ quan nghiệp vụ, hạ sĩ quan nghiệp vụ, sĩ quan chuyên môn kỹ thuật, hạ sĩ quan chuyên môn kỹ thuật, công nhân công an đã đăng ký thường trú tại đơn vị đóng quân mà chuyển đến chỗ ở hợp pháp mới ngoài đơn vị đóng quân và đủ điều kiện đăng ký thường trú, đề nghị đăng ký thường trú tại chỗ ở mới thì hồ sơ đăng ký thường trú phải kèm Giấy giới thiệu của Thủ trưởng đơn vị quản lý trực tiếp (ký tên và đóng dấu). - Sĩ quan, quân nhân chuyên nghiệp, công nhân, viên chức quốc phòng đã đăng ký thường trú vào nhà ở công vụ, đơn vị đóng quân khi chuyển đăng ký thường trú ra chỗ ở hợp pháp ngoài nơi nhà ở công vụ, nơi đơn vị đóng quân thì hồ sơ đăng ký thường trú tại chỗ ở mới phải kèm theo Giấy giới thiệu đăng ký thường trú của đơn vị đang công tác (ký tên và đóng dấu). - Trường hợp công dân không tự thực hiện thủ tục về cư trú thì được ủy quyền cho người khác thực hiện thủ tục về cư trú, trừ trường hợp người giám hộ, người đại diện thực hiện thủ tục về cư trú cho người được giám hộ, người được đại diện thì không phải ủy quyền.",
+            "code": "000.00.00.G01-KQ004634",
+            "attachments": []
+          },
+          {
+            "profileComponentId": "01a0e60e-9f2f-74f9-9f93-d1637c4f359e",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "Tờ khai thay đổi thông tin cư trú (mẫu CT01 ban hành kèm theo Thông tư số 116/2026/TT-BCA).",
+            "code": "000.00.00.G01-KQ004635",
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "name": "Đối với trường hợp “Xóa đăng ký thường trú",
+        "profileComponents": [
+          {
+            "profileComponentId": "01a0e60e-9f2f-74f9-9f93-d1637c4f359e",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "Tờ khai thay đổi thông tin cư trú (mẫu CT01 ban hành kèm theo Thông tư số 116/2026/TT-BCA).",
+            "code": "000.00.00.G01-KQ004635",
+            "attachments": []
+          },
+          {
+            "profileComponentId": "01a0e60f-d66b-74ac-bbb9-c2a1dc1793b8",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "Thông tin chứng minh thuộc trường hợp xóa đăng ký thường trú của công dân theo quy định tại điểm b, d, e, g, h, i khoản 1 Điều 24 Luật Cư trú trong Cơ sở dữ liệu quốc gia, cơ sở dữ liệu chuyên ngành và cơ sở dữ liệu khác được kết nối, chia sẻ với cơ quan đăng ký cư trú. Trường hợp thông tin chưa được kết nối, chia sẻ thì công dân xuất trình giấy tờ, tài liệu chứng minh thuộc một trong các trường hợp xóa đăng ký thường trú theo quy định tại điểm b, d, e, g, h, i khoản 1 Điều 24 Luật Cư trú.",
+            "code": "000.00.00.G01-KQ004636",
+            "attachments": []
+          },
+          {
+            "profileComponentId": "01a0e610-4a55-709c-bd2f-43f9920c7a8c",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "Trường hợp công dân không tự thực hiện thủ tục về cư trú thì được ủy quyền cho người khác thực hiện thủ tục về cư trú, trừ trường hợp người giám hộ, người đại diện thực hiện thủ tục về cư trú cho người được giám hộ, người được đại diện thì không phải ủy quyền.",
+            "code": "000.00.00.G01-KQ004637",
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "name": "Đối với trường hợp “Tách hộ” để đăng ký thường trú tại cùng một chỗ ở hợp pháp, hồ sơ gồm",
+        "profileComponents": [
+          {
+            "profileComponentId": "01a0e611-646a-73d8-ae17-014b84982364",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "Tờ khai thay đổi thông tin cư trú (Mẫu CT01 ban hành kèm theo Thông tư số 116/2026/TT-BCA), trong đó ghi rõ ý kiến đồng ý cho tách hộ của chủ hộ, chủ sở hữu chỗ ở hợp pháp, trừ trường hợp đã có ý kiến đồng ý bằng văn bản",
+            "code": "000.00.00.G01-KQ004638",
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "name": "Đối với trường hợp “Tách hộ”. Trường hợp thành viên hộ gia đình đăng ký tách hộ là vợ, chồng đã ly hôn mà vẫn được ở cùng chỗ ở hợp pháp, hồ sơ gồm:",
+        "profileComponents": [
+          {
+            "profileComponentId": "01a0e60e-9f2f-74f9-9f93-d1637c4f359e",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "Tờ khai thay đổi thông tin cư trú (mẫu CT01 ban hành kèm theo Thông tư số 116/2026/TT-BCA).",
+            "code": "000.00.00.G01-KQ004635",
+            "attachments": []
+          },
+          {
+            "profileComponentId": "019d2bb8-7169-728e-b736-33d2f2f4d111",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "Giấy tờ, tài liệu chứng minh việc ly hôn và việc tiếp tục được sử dụng chỗ ở hợp pháp đó.",
+            "code": "000.00.00.G01-KQ003626",
+            "attachments": []
+          },
+          {
+            "profileComponentId": "01a0e612-ece6-74ff-abec-2ea3e96f51a4",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "- Không phải xuất trình giấy tờ, tài liệu chứng minh việc ly hôn trong trường hợp thông tin về việc ly hôn được khai thác trong Cơ sở dữ liệu hộ tịch điện tử. - Trường hợp công dân không tự thực hiện thủ tục về cư trú thì được ủy quyền cho người khác thực hiện thủ tục về cư trú, trừ trường hợp người giám hộ, người đại diện thực hiện thủ tục về cư trú cho người được giám hộ, người được đại diện thì không phải ủy quyền.",
+            "code": "000.00.00.G01-KQ004639",
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "name": "Đối với trường hợp “Điều chỉnh thông tin về cư trú trong Cơ sở dữ liệu về cư trú”",
+        "profileComponents": [
+          {
+            "profileComponentId": "01a0e60e-9f2f-74f9-9f93-d1637c4f359e",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "Tờ khai thay đổi thông tin cư trú (mẫu CT01 ban hành kèm theo Thông tư số 116/2026/TT-BCA).",
+            "code": "000.00.00.G01-KQ004635",
+            "attachments": []
+          },
+          {
+            "profileComponentId": "01a0e613-d136-742d-8d27-3f91fa1141db",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "Giấy tờ, tài liệu chứng minh việc thay chủ hộ (nếu có)",
+            "code": "000.00.00.G01-KQ004640",
+            "attachments": []
+          },
+          {
+            "profileComponentId": "01a0e614-1c29-7558-b481-c33129ced781",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "- Đối với trường hợp cần lấy ý kiến của các thành viên trong hộ gia đình thì các thành viên trong hộ gia đình xác nhận nội dung ý kiến thông qua Ứng dụng định danh quốc gia hoặc văn bản ghi rõ nội dung ý kiến (văn bản này không phải công chứng, chứng thực). - Trường hợp công dân không tự thực hiện thủ tục về cư trú thì được ủy quyền cho người khác thực hiện thủ tục về cư trú, trừ trường hợp người giám hộ, người đại diện thực hiện thủ tục về cư trú cho người được giám hộ, người được đại diện thì không phải ủy quyền. *Thay đổi thông tin về hộ tịch so với thông tin đã được lưu trữ trong Cơ sở dữ liệu về cư trú và thay đổi địa chỉ nơi cư trú trong Cơ sở dữ liệu về cư trú do có sự điều chỉnh về địa giới đơn vị hành chính, tên đơn vị hành chính, tên đường, phố, tổ dân phố, thôn, xóm, làng, ấp, bản, buôn, phum, sóc, cách đánh số nhà: cơ quan đăng ký cư trú có trách nhiệm điều chỉnh, cập nhật việc thay đổi thông tin trong Cơ sở dữ liệu về cư trú.",
+            "code": "000.00.00.G01-KQ004641",
+            "attachments": []
+          }
+        ]
+      }
+    ],
+    "formalityTargetType": [],
+    "formalityType": "ASSIGNED_REGULATION",
+    "state": "ACTIVE",
+    "isInternal": false,
+    "type": "STANDARD",
+    "isWard": true,
+    "isProvince": false,
+    "isMinistry": false,
+    "isOtherAgency": false,
+    "isUndetermined": false,
+    "isVertical": false,
+    "isFullProcess": false,
+    "isSharedService": false,
+    "note": "",
+    "keywords": "",
+    "categoryIds": [
+      "019d2bbb-69ee-7079-a6b0-d9177954f319"
+    ],
+    "serviceGroupIds": [],
+    "legalBasisIds": [
+      "019d2bb3-5d85-73da-8eb9-f36f498aefcf",
+      "019d2bb3-5d7e-72d1-afeb-c1c82d7e48fe",
+      "019d2bb3-5d7f-719e-b470-22af3c5ee091",
+      "019d2bb3-5d7b-7049-8fc6-cde21d6c7dad",
+      "01a0e5f3-d1fa-700d-bd8d-74c957958c2e",
+      "01a0e5f4-69aa-724b-b826-8f1aeefa836f",
+      "019d2bb3-5d7d-7398-be4e-d31fd5d5b424",
+      "019db481-7e37-709e-9a60-a15249902163"
+    ],
+    "resultIds": [
+      "019d2bb2-1c37-76e8-b48c-667658cd90ac",
+      "019d2bb2-1c37-76e8-b48c-6ca41f3fbddf",
+      "019d2bb2-1c37-76e8-b48c-6a80cedea8e2",
+      "019d2bb2-1c37-76e8-b48c-715c6b426d4a"
+    ],
+    "subjectTypeIds": [
+      "019b698a-6087-75ab-84ce-69f9a05c4feb",
+      "019b6992-adb1-70f9-bb02-c25b6fecc660"
+    ],
+    "departmentExecutingIds": [],
+    "departmentAuthorityIds": [],
+    "departmentAuthorizedIds": [],
+    "departmentCoordinatingIds": [],
+    "categoriesDetails": [
+      {
+        "id": "019d2bbb-69ee-7079-a6b0-d9177954f319",
+        "name": "Đăng ký, quản lý cư trú",
+        "code": "G01-CA05"
+      }
+    ],
+    "category": {
+      "id": "019d2bbb-69ee-7079-a6b0-d9177954f319",
+      "name": "Đăng ký, quản lý cư trú",
+      "code": "G01-CA05"
+    },
+    "departmentDetails": [],
+    "departmentsExecuting": [],
+    "departmentsAuthority": [],
+    "departmentsAuthorized": [],
+    "departmentsCoordinating": [],
+    "unitGroupExecutingIds": [
+      "019daf95-daaf-742f-b51e-84b3e8e08570"
+    ],
+    "unitGroupAuthorityIds": [
+      "019daf95-daaf-742f-b51e-84b3e8e08570"
+    ],
+    "unitGroupAuthorizedIds": [],
+    "unitGroupCoordinatingIds": [],
+    "unitGroupsExecuting": [
+      {
+        "id": "019daf95-daaf-742f-b51e-84b3e8e08570",
+        "name": "Công an Xã"
+      }
+    ],
+    "unitGroupsAuthority": [
+      {
+        "id": "019daf95-daaf-742f-b51e-84b3e8e08570",
+        "name": "Công an Xã"
+      }
+    ],
+    "unitGroupsAuthorized": [],
+    "unitGroupsCoordinating": [],
+    "serviceGroupsDetails": [],
+    "legalBasisesDetails": [
+      {
+        "id": "019d2bb3-5d85-73da-8eb9-f36f498aefcf",
+        "name": "Luật Cư trú 2020",
+        "code": "68/2020/QH14"
+      },
+      {
+        "id": "019d2bb3-5d7d-7398-be4e-d31fd5d5b424",
+        "name": "Thông tư số 75/2022/TT-BTC của Bộ Tài chính: Quy định mức thu, chế độ thu, nộp và quản lý lệ phí đăng ký cư trú",
+        "code": "75/2022/TT-BTC"
+      },
+      {
+        "id": "019d2bb3-5d7e-72d1-afeb-c1c82d7e48fe",
+        "name": "Nghị định quy định chi tiết một số điều và biện pháp thi hành Luật Cư trú",
+        "code": "154/2024/NĐ-CP"
+      },
+      {
+        "id": "019d2bb3-5d7b-7049-8fc6-cde21d6c7dad",
+        "name": "Thông tư số 54/2025/TT-BCA ngày 01/7/2025 của Bộ trưởng Bộ Công an quy định về quy trình đăng ký cư trú.",
+        "code": "54/2025/TT-BCA"
+      },
+      {
+        "id": "019d2bb3-5d7f-719e-b470-22af3c5ee091",
+        "name": "Nghị quyết số 66.7/2025/NQ-CP của Chính phủ: Quy định cắt giảm, đơn giản hóa thủ tục hành chính dựa trên dữ liệu",
+        "code": "66.7/2025/NQ-CP"
+      },
+      {
+        "id": "019db481-7e37-709e-9a60-a15249902163",
+        "name": "QUY ĐỊNH MỨC THU, MIỄN MỘT SỐ KHOẢN PHÍ, LỆ PHÍ ĐỂ HỖ TRỢ VIỆC KẾT NỐI, KHAI THÁC, SỬ DỤNG DỮ LIỆU VÀ KHUYẾN KHÍCH THỰC HIỆN DỊCH VỤ CÔNG TRÊN ỨNG DỤNG VNEID",
+        "code": "29/2026/TT-BTC"
+      },
+      {
+        "id": "01a0e5f3-d1fa-700d-bd8d-74c957958c2e",
+        "name": "Thông tư số 116/2026/TT-BCA ngày 29/6/2026 của Bộ trưởng Bộ Công an quy định chi tiết một số điều và biện pháp thi hành Luật Cư trú",
+        "code": "116/2026/TT-BCA"
+      },
+      {
+        "id": "01a0e5f4-69aa-724b-b826-8f1aeefa836f",
+        "name": "Thông tư số 190/2021/TT-BQP ngày 31/12/2021 của Bộ trưởng Bộ Quốc phòng quy định điều kiện, hồ sơ, thủ tục đăng ký thường trú, đăng ký tạm trú trong Bộ Quốc phòng.",
+        "code": "190/2021/TT-BQP"
+      }
+    ],
+    "resultsDetails": [
+      {
+        "id": "019d2bb2-1c37-76e8-b48c-667658cd90ac",
+        "name": "Cập nhật thông tin trong Cơ sở dữ liệu quốc gia về dân cư",
+        "code": "KQ.G01.000064"
+      },
+      {
+        "id": "019d2bb2-1c37-76e8-b48c-6a80cedea8e2",
+        "name": "Thông báo kết quả giải quyết thủ tục về cư trú, hủy bỏ thủ tục về cư trú",
+        "code": "KQ.G01.000065"
+      },
+      {
+        "id": "019d2bb2-1c37-76e8-b48c-715c6b426d4a",
+        "name": "Phiếu từ chối tiếp nhận, giải quyết hồ sơ (lĩnh vực cư trú)",
+        "code": "KQ.G01.000067"
+      },
+      {
+        "id": "019d2bb2-1c37-76e8-b48c-6ca41f3fbddf",
+        "name": "Cập nhật thông tin trong Cơ sở dữ liệu về cư trú",
+        "code": "KQ.G01.000066"
+      }
+    ],
+    "subjectTypesDetails": [
+      {
+        "id": "019b6992-adb1-70f9-bb02-c25b6fecc660",
+        "name": "Người Việt Nam định cư ở nước ngoài",
+        "code": "DT12"
+      },
+      {
+        "id": "019b698a-6087-75ab-84ce-69f9a05c4feb",
+        "name": "Công dân Việt Nam",
+        "code": "ĐT1"
+      }
+    ],
+    "departmentPromulgateId": "019d2be3-6a72-700f-a652-ac5169305ab5",
+    "departmentPromulgateCode": "G01",
+    "departmentPromulgateName": "Bộ Công an",
+    "cases": [],
+    "fees": [],
+    "createdAt": 1790740833528,
+    "updatedAt": 1790740833528,
+    "profileComponents": [],
+    "targetObjects": [],
+    "executingAgencies": "",
+    "authorizedAgencies": "",
+    "dossierReceivingAddresses": "",
+    "delegatedAgencies": "",
+    "coordinatingAgencies": "",
+    "requirementsAndConditions": "a) Đối với trường hợp “Đăng ký thường trú”\nNgười thực hiện thủ tục đã được thu thập, cập nhật thông tin công dân vào Cơ sở dữ liệu quốc gia về dân cư, Cơ sở dữ liệu về cư trú.\nb) Đối với trường hợp “Xóa đăng ký thường trú”\n- Trong thời hạn 01 ngày kể từ ngày nhận được quyết định hủy bỏ đăng ký thường trú của thủ trưởng cấp trên trực tiếp hoặc ngay sau khi ra quyết định hủy bỏ đăng ký thường trú đối với công dân, cơ quan đăng ký cư trú thực hiện việc xóa đăng ký thường trú đối với công dân và cập nhật việc xóa đăng ký thường trú vào Cơ sở dữ liệu về cư trú, Cơ sở dữ liệu quốc gia về dân cư.\n- Trong thời hạn 01 ngày làm việc kể từ ngày Cơ sở dữ liệu quốc gia về dân cư, cơ quan đăng ký cư trú tiếp nhận thông tin phản ánh về người thuộc trường hợp bị xóa đăng ký thường trú quy định tại điểm a, đ khoản 1 Điều 24 Luật Cư trú, cơ quan đăng ký cư trú có trách nhiệm kiểm tra, xác minh, thực hiện xóa đăng ký thường trú đối với công dân và cập nhật việc xóa đăng ký thường trú vào Cơ sở dữ liệu về cư trú, Cơ sở dữ liệu quốc gia về dân cư.\n- Trong thời hạn 07 ngày, kể từ ngày hộ gia đình có người thuộc diện xóa đăng ký thường trú theo quy định tại điểm b, d, e, g, h, i khoản 1 Điều 24 Luật Cư trú thì người thuộc diện xóa đăng ký thường trú hoặc đại diện hộ gia đình hoặc người đại diện theo pháp luật có trách nhiệm thực hiện thủ tục xóa đăng ký thường trú. \n- Trường hợp người thuộc diện xóa đăng ký thường trú theo quy định tại điểm b, d, e, g, h, i khoản 1 Điều 24 Luật Cư trú mà hộ gia đình chỉ có 01 người hoặc đại diện hộ gia đình hoặc người đại diện theo pháp luật không thực hiện thủ tục xóa đăng ký thường trú thì cơ quan đăng ký cư trú có trách nhiệm kiểm tra, xác minh, lập biên bản về việc công dân, đại diện hộ gia đình không thực hiện thủ tục xóa đăng ký thường trú và thực hiện xóa đăng ký thường trú đối với công dân.\n- Cơ quan, đơn vị quản lý người học tập, công tác, làm việc trong lực lượng vũ trang nhân dân có văn bản đề nghị cơ quan đăng ký cư trú trên địa bàn đóng quân xóa đăng ký thường trú đối với người thuộc đơn vị mình quản lý. Văn bản đề nghị cần nêu rõ họ, chữ đệm và tên khai sinh; ngày, tháng, năm sinh; số định danh cá nhân của người thuộc trường hợp xóa đăng ký thường trú; lý do đề nghị xóa đăng ký thường trú.\nc) Đối với trường hợp “Tách hộ”\nThành viên hộ gia đình được tách hộ để đăng ký thường trú tại cùng một nơi thường trú phải có năng lực hành vi dân sự đầy đủ; trường hợp có nhiều thành viên cùng đăng ký tách hộ để lập thành một hộ gia đình mới thì trong số các thành viên đó có ít nhất một người có năng lực hành vi dân sự đầy đủ.\nd) Đối với trường hợp “Điều chỉnh thông tin về cư trú trong Cơ sở dữ liệu về cư trú”\nKhông.",
+    "procedureRelatedGroup": [],
+    "procedureProposal": {
+      "id": "01a0e5d7-5b6b-77a4-8cc4-24399dfb78c1",
+      "proposalNumber": "5860/QĐ-BCA-C06",
+      "decisionDate": 1789491600000,
+      "decisionNumber": null,
+      "publicationDate": 1790740833311,
+      "issuingAgency": {
+        "id": "019d2be3-6a72-700f-a652-ac5169305ab5",
+        "name": "Bộ Công an"
+      },
+      "proposalType": "STANDARD"
+    },
+    "isOfflineOnly": false,
+    "isNonTerritorial": false,
+    "returningMethods": [
+      {
+        "type": "ONLINE",
+        "value": [
+          "AT_SUBMISSION_PLACE",
+          "ONLINE"
+        ]
+      },
+      {
+        "type": "OFFLINE",
+        "value": [
+          "AT_HOME",
+          "AT_SUBMISSION_PLACE",
+          "ONLINE"
+        ]
+      }
+    ]
+  }
+}

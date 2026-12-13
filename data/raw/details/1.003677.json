@@ -1,0 +1,304 @@
+{
+  "catalog_meta": {
+    "stt": 47,
+    "ma_thu_tuc": "1.003677",
+    "ten_thu_tuc": "Khai báo tạm vắng",
+    "linh_vuc": "Cư trú",
+    "co_quan_ban_hanh": "Bộ Công an",
+    "co_quan_thuc_hien": "Công an cấp xã",
+    "url": "https://dichvucong.gov.vn/thu-tuc-hanh-chinh/019d2bf7-6f56-704f-95b8-8d949272c6ad"
+  },
+  "api_data": {
+    "id": "019d2bf7-6f56-704f-95b8-8d949272c6ad",
+    "code": "1.003677",
+    "codeNotation": "1.003677",
+    "executionSteps": [
+      {
+        "name": "",
+        "description": "Bước 1: Cá nhân, tổ chức chuẩn bị hồ sơ theo quy định của pháp luật.\nBước 2: Cá nhân, tổ chức nộp hồ sơ đến Công an cấp xã.\nBước 3: Khi tiếp nhận hồ sơ khai báo tạm vắng trong Cơ sở dữ liệu về cư trú, cơ quan đăng ký cư trú kiểm tra tính pháp lý và nội dung hồ sơ:\n- Trường hợp hồ sơ đã đầy đủ, chính xác theo quy định thì cán bộ đăng ký tiếp nhận hồ sơ và cấp Phiếu tiếp nhận hồ sơ và hẹn trả kết quả (mẫu CT04 ban hành kèm theo Thông tư số 116/2026/TT-BCA) cho người đăng ký.\n- Trường hợp hồ sơ chưa đầy đủ, chưa chính xác theo quy định thì cán bộ đăng ký trả lại hồ sơ và cấp Phiếu thông báo về việc giải quyết hồ sơ cư trú (mẫu CT06 ban hành kèm theo Thông tư số 116/2026/TT-BCA) cho người đăng ký; ghi rõ lý do trả lại và hướng dẫn chi tiết, cụ thể cho công dân.\nBước 4: Căn cứ theo ngày hẹn trên Phiếu tiếp nhận hồ sơ và hẹn trả kết quả để nhận thông báo kết quả giải quyết thủ tục đăng ký cư trú (nếu có)."
+      }
+    ],
+    "executionMethods": [
+      {
+        "submissionMethod": "ONLINE",
+        "processingTime": 1,
+        "processingTimeUnit": "WORKING_DAY",
+        "description": "Trong thời hạn 01 ngày làm việc kể từ khi tiếp nhận đề nghị khai báo tạm vắng của công dân; trường hợp phức tạp thì có thể kéo dài hơn nhưng không quá 02 ngày làm việc.",
+        "fees": []
+      },
+      {
+        "submissionMethod": "DIRECT",
+        "processingTime": 1,
+        "processingTimeUnit": "WORKING_DAY",
+        "description": "Trong thời hạn 01 ngày làm việc kể từ khi tiếp nhận đề nghị khai báo tạm vắng của công dân; trường hợp phức tạp thì có thể kéo dài hơn nhưng không quá 02 ngày làm việc.",
+        "fees": []
+      }
+    ],
+    "description": "",
+    "name": "Khai báo tạm vắng",
+    "decisionNo": "",
+    "executionCases": [
+      {
+        "name": "- Trường hợp công dân thuộc quy định tại điểm a, điểm b khoản 1 Điều 31 Luật Cư trú, hồ sơ gồm:",
+        "profileComponents": [
+          {
+            "profileComponentId": "019d2bb8-716c-75e6-a574-a63217d3cf51",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": false,
+            "isProcessingResult": false,
+            "name": "+ Đề nghị khai báo tạm vắng;",
+            "code": "G01.000.000.000-KQ1891",
+            "attachments": []
+          },
+          {
+            "profileComponentId": "019d2bb8-716c-75e6-a574-aac3150cf31e",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": false,
+            "isProcessingResult": false,
+            "name": "+ Văn bản đồng ý của cơ quan có thẩm quyền giám sát, quản lý, giáo dục người đó.",
+            "code": "G01.000.000.000-KQ1892",
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "name": "- Trường hợp thuộc quy định tại điểm c, điểm d khoản 1 Điều 31 Luật Cư trú:",
+        "profileComponents": [
+          {
+            "profileComponentId": "019d2bb8-716c-75e6-a574-ac7cf5187e13",
+            "originalQty": 1,
+            "copyQty": 1,
+            "required": false,
+            "hasElectronicForm": false,
+            "isProcessingResult": false,
+            "name": "Nội dung khai báo tạm vắng gồm: họ và tên, số định danh cá nhân hoặc số Chứng minh nhân dân, số hộ chiếu của người khai báo tạm vắng; lý do tạm vắng; thời gian tạm vắng; địa chỉ nơi đến.",
+            "code": "G01.000.000.000-KQ1893",
+            "attachments": []
+          }
+        ]
+      }
+    ],
+    "formalityTargetType": [],
+    "formalityType": "ASSIGNED_REGULATION",
+    "state": "UPDATED",
+    "isInternal": false,
+    "type": "STANDARD",
+    "isWard": true,
+    "isProvince": false,
+    "isMinistry": false,
+    "isOtherAgency": false,
+    "isUndetermined": false,
+    "isVertical": true,
+    "isFullProcess": true,
+    "isSharedService": false,
+    "note": "",
+    "keywords": "",
+    "categoryIds": [
+      "019d2bbb-69ee-7079-a6b0-d9177954f319"
+    ],
+    "serviceGroupIds": [
+      "019d9457-8302-72f5-b109-97f61a709eaf"
+    ],
+    "legalBasisIds": [
+      "019d2bb3-5d85-73da-8eb9-f36f498aefcf",
+      "019d2bb3-5d7e-72d1-afeb-c1c82d7e48fe",
+      "019d2bb3-5d7b-7049-8fc6-cde21d6c7dad",
+      "01a0e5f3-d1fa-700d-bd8d-74c957958c2e"
+    ],
+    "resultIds": [
+      "019d2bb2-1c37-76e8-b48c-58248726fd17",
+      "019d2bb2-1c37-76e8-b48c-6a80cedea8e2",
+      "019d2bb2-1c37-76e8-b48c-6ca41f3fbddf"
+    ],
+    "subjectTypeIds": [
+      "019b698a-6087-75ab-84ce-69f9a05c4feb",
+      "019b698e-91f0-7769-93ad-b9a2b156f5f7",
+      "019b6992-72d8-7737-b634-a4a57284e881",
+      "019b6992-ebe9-706f-a8c8-b8938c4cb534"
+    ],
+    "departmentExecutingIds": [
+      "019d2be3-6a90-761e-acd7-26762619bf92"
+    ],
+    "departmentAuthorityIds": [
+      "019d2be3-6a90-761e-acd7-26762619bf92"
+    ],
+    "departmentAuthorizedIds": [],
+    "departmentCoordinatingIds": [],
+    "categoriesDetails": [
+      {
+        "id": "019d2bbb-69ee-7079-a6b0-d9177954f319",
+        "name": "Đăng ký, quản lý cư trú",
+        "code": "G01-CA05"
+      }
+    ],
+    "category": {
+      "id": "019d2bbb-69ee-7079-a6b0-d9177954f319",
+      "name": "Đăng ký, quản lý cư trú",
+      "code": "G01-CA05"
+    },
+    "departmentDetails": [],
+    "departmentsExecuting": [
+      {
+        "id": "019d2be3-6a90-761e-acd7-26762619bf92",
+        "name": "Công an cấp Xã",
+        "code": "BCA_CAX"
+      }
+    ],
+    "departmentsAuthority": [
+      {
+        "id": "019d2be3-6a90-761e-acd7-26762619bf92",
+        "name": "Công an cấp Xã",
+        "code": "BCA_CAX"
+      }
+    ],
+    "departmentsAuthorized": [],
+    "departmentsCoordinating": [],
+    "unitGroupExecutingIds": [],
+    "unitGroupAuthorityIds": [],
+    "unitGroupAuthorizedIds": [],
+    "unitGroupCoordinatingIds": [],
+    "unitGroupsExecuting": [],
+    "unitGroupsAuthority": [],
+    "unitGroupsAuthorized": [],
+    "unitGroupsCoordinating": [],
+    "serviceGroupsDetails": [
+      {
+        "id": "019d9457-8302-72f5-b109-97f61a709eaf",
+        "name": "Tạm vắng",
+        "type": "CITIZEN"
+      }
+    ],
+    "legalBasisesDetails": [
+      {
+        "id": "019d2bb3-5d7b-7049-8fc6-cde21d6c7dad",
+        "name": "Thông tư số 54/2025/TT-BCA ngày 01/7/2025 của Bộ trưởng Bộ Công an quy định về quy trình đăng ký cư trú.",
+        "code": "54/2025/TT-BCA"
+      },
+      {
+        "id": "019d2bb3-5d7e-72d1-afeb-c1c82d7e48fe",
+        "name": "Nghị định quy định chi tiết một số điều và biện pháp thi hành Luật Cư trú",
+        "code": "154/2024/NĐ-CP"
+      },
+      {
+        "id": "01a0e5f3-d1fa-700d-bd8d-74c957958c2e",
+        "name": "Thông tư số 116/2026/TT-BCA ngày 29/6/2026 của Bộ trưởng Bộ Công an quy định chi tiết một số điều và biện pháp thi hành Luật Cư trú",
+        "code": "116/2026/TT-BCA"
+      },
+      {
+        "id": "019d2bb3-5d85-73da-8eb9-f36f498aefcf",
+        "name": "Luật Cư trú 2020",
+        "code": "68/2020/QH14"
+      }
+    ],
+    "resultsDetails": [
+      {
+        "id": "019d2bb2-1c37-76e8-b48c-58248726fd17",
+        "name": "Phiếu khai báo tạm vắng (CT03)",
+        "code": "KQ.G01.000061"
+      },
+      {
+        "id": "019d2bb2-1c37-76e8-b48c-6ca41f3fbddf",
+        "name": "Cập nhật thông tin trong Cơ sở dữ liệu về cư trú",
+        "code": "KQ.G01.000066"
+      },
+      {
+        "id": "019d2bb2-1c37-76e8-b48c-6a80cedea8e2",
+        "name": "Thông báo kết quả giải quyết thủ tục về cư trú, hủy bỏ thủ tục về cư trú",
+        "code": "KQ.G01.000065"
+      }
+    ],
+    "subjectTypesDetails": [
+      {
+        "id": "019b698a-6087-75ab-84ce-69f9a05c4feb",
+        "name": "Công dân Việt Nam",
+        "code": "ĐT1"
+      },
+      {
+        "id": "019b6992-72d8-7737-b634-a4a57284e881",
+        "name": "Hợp tác xã",
+        "code": "DT11"
+      },
+      {
+        "id": "019b6992-ebe9-706f-a8c8-b8938c4cb534",
+        "name": "Cán bộ, công chức, viên chức",
+        "code": "DT13"
+      },
+      {
+        "id": "019b698e-91f0-7769-93ad-b9a2b156f5f7",
+        "name": "Tổ chức (không bao gồm doanh nghiệp, HTX)",
+        "code": "ĐT9"
+      }
+    ],
+    "departmentPromulgateId": "019d2be3-6a72-700f-a652-ac5169305ab5",
+    "departmentPromulgateCode": "G01",
+    "departmentPromulgateName": "Bộ Công an",
+    "cases": [
+      {
+        "id": "019de97f-1f40-71ac-958c-c76ce6ef8c10",
+        "name": "Khai báo tạm vắng",
+        "code": "1.003677.01",
+        "processingDay": {
+          "qty": 2,
+          "type": "WORKING_DAY"
+        },
+        "profileComponents": []
+      },
+      {
+        "id": "01a0f078-b444-74ee-900a-6c8da28f2b53",
+        "name": "Khai báo tạm vắng",
+        "code": "1.003677.01",
+        "processingDay": {
+          "qty": 2,
+          "type": "WORKING_DAY"
+        },
+        "profileComponents": []
+      }
+    ],
+    "fees": [],
+    "createdAt": 1777426272792,
+    "updatedAt": 1790740833542,
+    "profileComponents": [],
+    "targetObjects": [],
+    "executingAgencies": "Công an cấp Xã",
+    "authorizedAgencies": "",
+    "dossierReceivingAddresses": "",
+    "delegatedAgencies": "Công an cấp Xã",
+    "coordinatingAgencies": "",
+    "requirementsAndConditions": "",
+    "procedureRelatedGroup": [],
+    "procedureProposal": {
+      "id": "01a0e5d7-5b6b-77a4-8cc4-24399dfb78c1",
+      "proposalNumber": "5860/QĐ-BCA-C06",
+      "decisionDate": 1789491600000,
+      "decisionNumber": null,
+      "publicationDate": 1790740833311,
+      "issuingAgency": {
+        "id": "019d2be3-6a72-700f-a652-ac5169305ab5",
+        "name": "Bộ Công an"
+      },
+      "proposalType": "STANDARD"
+    },
+    "isOfflineOnly": false,
+    "isNonTerritorial": false,
+    "returningMethods": [
+      {
+        "type": "ONLINE",
+        "value": [
+          "AT_SUBMISSION_PLACE",
+          "ONLINE"
+        ]
+      },
+      {
+        "type": "OFFLINE",
+        "value": [
+          "AT_SUBMISSION_PLACE",
+          "ONLINE"
+        ]
+      }
+    ]
+  }
+}

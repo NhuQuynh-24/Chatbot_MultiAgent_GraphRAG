@@ -1,0 +1,142 @@
+{
+  "sample": [
+    {
+      "ma_thu_tuc": "1.001193",
+      "ten": "Thủ tục đăng ký khai sinh",
+      "raw_docs": 33,
+      "kg_docs": 33,
+      "doc_match_rate": 100.0,
+      "raw_laws": 15,
+      "kg_laws": 15,
+      "law_match_rate": 100.0,
+      "kg_steps": 1,
+      "kg_conds": 1,
+      "kg_agencies": 1
+    },
+    {
+      "ma_thu_tuc": "1.000894",
+      "ten": "Thủ tục đăng ký kết hôn",
+      "raw_docs": 23,
+      "kg_docs": 23,
+      "doc_match_rate": 100.0,
+      "raw_laws": 16,
+      "kg_laws": 16,
+      "law_match_rate": 100.0,
+      "kg_steps": 1,
+      "kg_conds": 1,
+      "kg_agencies": 1
+    },
+    {
+      "ma_thu_tuc": "1.004873",
+      "ten": "Thủ tục cấp Giấy xác nhận tình trạng hôn nhân",
+      "raw_docs": 32,
+      "kg_docs": 32,
+      "doc_match_rate": 100.0,
+      "raw_laws": 16,
+      "kg_laws": 16,
+      "law_match_rate": 100.0,
+      "kg_steps": 1,
+      "kg_conds": 1,
+      "kg_agencies": 1
+    },
+    {
+      "ma_thu_tuc": "1.000656",
+      "ten": "Thủ tục đăng ký khai tử",
+      "raw_docs": 27,
+      "kg_docs": 27,
+      "doc_match_rate": 100.0,
+      "raw_laws": 15,
+      "kg_laws": 15,
+      "law_match_rate": 100.0,
+      "kg_steps": 1,
+      "kg_conds": 1,
+      "kg_agencies": 1
+    },
+    {
+      "ma_thu_tuc": "1.004884",
+      "ten": "Thủ tục đăng ký lại khai sinh",
+      "raw_docs": 16,
+      "kg_docs": 16,
+      "doc_match_rate": 100.0,
+      "raw_laws": 16,
+      "kg_laws": 16,
+      "law_match_rate": 100.0,
+      "kg_steps": 2,
+      "kg_conds": 0,
+      "kg_agencies": 1
+    },
+    {
+      "ma_thu_tuc": "1.116788",
+      "ten": "Đăng ký thường trú",
+      "raw_docs": 32,
+      "kg_docs": 32,
+      "doc_match_rate": 100.0,
+      "raw_laws": 8,
+      "kg_laws": 8,
+      "law_match_rate": 100.0,
+      "kg_steps": 14,
+      "kg_conds": 16,
+      "kg_agencies": 1
+    },
+    {
+      "ma_thu_tuc": "1.116789",
+      "ten": "Đăng ký tạm trú",
+      "raw_docs": 24,
+      "kg_docs": 24,
+      "doc_match_rate": 100.0,
+      "raw_laws": 8,
+      "kg_laws": 8,
+      "law_match_rate": 100.0,
+      "kg_steps": 14,
+      "kg_conds": 13,
+      "kg_agencies": 1
+    },
+    {
+      "ma_thu_tuc": "1.010041",
+      "ten": "Xác nhận thông tin về cư trú",
+      "raw_docs": 2,
+      "kg_docs": 2,
+      "doc_match_rate": 100.0,
+      "raw_laws": 4,
+      "kg_laws": 4,
+      "law_match_rate": 100.0,
+      "kg_steps": 4,
+      "kg_conds": 0,
+      "kg_agencies": 1
+    },
+    {
+      "ma_thu_tuc": "3.000722",
+      "ten": "Liên thông điện tử: đăng ký khai sinh, đăng ký thường trú, cấp thẻ bảo hiểm y tế, cấp thẻ căn cước cho trẻ em dưới 6 tuổi",
+      "raw_docs": 4,
+      "kg_docs": 4,
+      "doc_match_rate": 100.0,
+      "raw_laws": 1,
+      "kg_laws": 1,
+      "law_match_rate": 100.0,
+      "kg_steps": 5,
+      "kg_conds": 0,
+      "kg_agencies": 3
+    },
+    {
+      "ma_thu_tuc": "2.002913",
+      "ten": "Liên thông điện tử: Đăng ký khai tử, xóa đăng ký thường trú, giải quyết mai táng phí, tử tuất",
+      "raw_docs": 23,
+      "kg_docs": 23,
+      "doc_match_rate": 100.0,
+      "raw_laws": 1,
+      "kg_laws": 1,
+      "law_match_rate": 100.0,
+      "kg_steps": 4,
+      "kg_conds": 8,
+      "kg_agencies": 3
+    }
+  ],
+  "totals": {
+    "raw_docs": 216,
+    "kg_docs": 216,
+    "raw_laws": 100,
+    "kg_laws": 100,
+    "raw_steps": 0,
+    "kg_steps": 47
+  }
+}

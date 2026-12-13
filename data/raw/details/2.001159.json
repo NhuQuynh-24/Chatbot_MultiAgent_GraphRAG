@@ -1,0 +1,262 @@
+{
+  "catalog_meta": {
+    "stt": 42,
+    "ma_thu_tuc": "2.001159",
+    "ten_thu_tuc": "Thông báo lưu trú",
+    "linh_vuc": "Cư trú",
+    "co_quan_ban_hanh": "Bộ Công an",
+    "co_quan_thuc_hien": "Công an cấp xã",
+    "url": "https://dichvucong.gov.vn/thu-tuc-hanh-chinh/019d2bf7-adb7-7329-8d7c-db89ef073ced"
+  },
+  "api_data": {
+    "id": "019d2bf7-adb7-7329-8d7c-db89ef073ced",
+    "code": "2.001159",
+    "codeNotation": "2.001159",
+    "executionSteps": [
+      {
+        "name": "",
+        "description": "Bước 1: Cá nhân, tổ chức thông báo lưu trú tới cơ quan đăng ký cư trú.\n Bước 2: Cán bộ công an thực hiện tiếp nhận thông báo lưu trú."
+      }
+    ],
+    "executionMethods": [
+      {
+        "submissionMethod": "ONLINE",
+        "processingTime": 1,
+        "processingTimeUnit": "HOUR",
+        "description": "- Thông qua số điện thoại, trang thông tin điện tử của cơ quan đăng ký cư trú hoặc hộp thư điện tử do cơ quan đăng ký cư trú thông báo hoặc niêm yết.\n- Thông qua Cổng dịch vụ công quốc gia, Ứng dụng định danh quốc gia.\n- Thông qua phần mềm thông báo lưu trú.",
+        "fees": []
+      }
+    ],
+    "description": "Việc thông báo lưu trú được thực hiện trước 23 giờ của ngày bắt đầu lưu trú; trường hợp người đến lưu trú sau 23 giờ thì việc thông báo lưu trú được thực hiện trước 08 giờ ngày hôm sau.",
+    "name": "Thông báo lưu trú",
+    "decisionNo": "",
+    "executionCases": [
+      {
+        "name": "",
+        "profileComponents": [
+          {
+            "profileComponentId": "019d2bb8-7168-7766-84df-188712c2f156",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": false,
+            "isProcessingResult": false,
+            "name": "Khi có người đến lưu trú, đại diện hộ gia đình, cơ sở khám bệnh, chữa bệnh, cơ sở lưu trú du lịch, cơ sở lưu trú ở khu công nghiệp, cơ sở khác có chức năng lưu trú thì phải thực hiện việc thông báo lưu trú cho người đang lưu trú theo một trong các hình thức đã được quy định tại và theo quy định sau đây: - Chủ hộ hoặc thành viên hộ gia đình, đại diện cơ sở lưu trú ở khu công nghiệp, cơ sở lưu trú du lịch đề nghị người đến lưu trú xuất trình một trong các giấy tờ pháp lý thể hiện thông tin về số định danh cá nhân theo quy định của pháp luật và thực hiện việc thông báo lưu trú với cơ quan đăng ký cư trú; - Đại diện cơ sở khám bệnh, chữa bệnh có trách nhiệm lập danh sách người đến điều trị nội trú và thực hiện thông báo lưu trú với cơ quan đăng ký cư trú nơi đặt trụ sở cơ sở khám chữa bệnh",
+            "code": "000.00.00.G01-KQ002884",
+            "attachments": []
+          }
+        ]
+      }
+    ],
+    "formalityTargetType": [],
+    "formalityType": "NOT_ASSIGNED_REGULATION",
+    "state": "UPDATED",
+    "isInternal": false,
+    "type": "STANDARD",
+    "isWard": true,
+    "isProvince": false,
+    "isMinistry": false,
+    "isOtherAgency": false,
+    "isUndetermined": false,
+    "isVertical": true,
+    "isFullProcess": true,
+    "isSharedService": false,
+    "note": "",
+    "keywords": "",
+    "categoryIds": [
+      "019d2bbb-69ee-7079-a6b0-d9177954f319"
+    ],
+    "serviceGroupIds": [
+      "019d9444-d79c-703a-b7b4-80f592c79352"
+    ],
+    "legalBasisIds": [
+      "019d2bb3-5d85-73da-8eb9-f36f498aefcf",
+      "019d2bb3-5d7e-72d1-afeb-c1c82d7e48fe",
+      "019d2bb3-5d7b-7049-8fc6-cde21d6c7dad",
+      "01a0e5f3-d1fa-700d-bd8d-74c957958c2e"
+    ],
+    "resultIds": [
+      "019d2bb2-1c37-76e8-b48c-6ca41f3fbddf"
+    ],
+    "subjectTypeIds": [
+      "019b698a-6087-75ab-84ce-69f9a05c4feb",
+      "019b698b-07d7-7768-b827-9fcf3b2cbfec",
+      "019b698e-91f0-7769-93ad-b9a2b156f5f7",
+      "019b6992-72d8-7737-b634-a4a57284e881",
+      "019b6992-ebe9-706f-a8c8-b8938c4cb534"
+    ],
+    "departmentExecutingIds": [
+      "019d2be3-6a90-761e-acd7-26762619bf92"
+    ],
+    "departmentAuthorityIds": [
+      "019d2be3-6a90-761e-acd7-26762619bf92"
+    ],
+    "departmentAuthorizedIds": [],
+    "departmentCoordinatingIds": [],
+    "categoriesDetails": [
+      {
+        "id": "019d2bbb-69ee-7079-a6b0-d9177954f319",
+        "name": "Đăng ký, quản lý cư trú",
+        "code": "G01-CA05"
+      }
+    ],
+    "category": {
+      "id": "019d2bbb-69ee-7079-a6b0-d9177954f319",
+      "name": "Đăng ký, quản lý cư trú",
+      "code": "G01-CA05"
+    },
+    "departmentDetails": [],
+    "departmentsExecuting": [
+      {
+        "id": "019d2be3-6a90-761e-acd7-26762619bf92",
+        "name": "Công an cấp Xã",
+        "code": "BCA_CAX"
+      }
+    ],
+    "departmentsAuthority": [
+      {
+        "id": "019d2be3-6a90-761e-acd7-26762619bf92",
+        "name": "Công an cấp Xã",
+        "code": "BCA_CAX"
+      }
+    ],
+    "departmentsAuthorized": [],
+    "departmentsCoordinating": [],
+    "unitGroupExecutingIds": [],
+    "unitGroupAuthorityIds": [],
+    "unitGroupAuthorizedIds": [],
+    "unitGroupCoordinatingIds": [],
+    "unitGroupsExecuting": [],
+    "unitGroupsAuthority": [],
+    "unitGroupsAuthorized": [],
+    "unitGroupsCoordinating": [],
+    "serviceGroupsDetails": [
+      {
+        "id": "019d9444-d79c-703a-b7b4-80f592c79352",
+        "name": "Lưu trú",
+        "type": "CITIZEN"
+      }
+    ],
+    "legalBasisesDetails": [
+      {
+        "id": "019d2bb3-5d85-73da-8eb9-f36f498aefcf",
+        "name": "Luật Cư trú 2020",
+        "code": "68/2020/QH14"
+      },
+      {
+        "id": "019d2bb3-5d7b-7049-8fc6-cde21d6c7dad",
+        "name": "Thông tư số 54/2025/TT-BCA ngày 01/7/2025 của Bộ trưởng Bộ Công an quy định về quy trình đăng ký cư trú.",
+        "code": "54/2025/TT-BCA"
+      },
+      {
+        "id": "019d2bb3-5d7e-72d1-afeb-c1c82d7e48fe",
+        "name": "Nghị định quy định chi tiết một số điều và biện pháp thi hành Luật Cư trú",
+        "code": "154/2024/NĐ-CP"
+      },
+      {
+        "id": "01a0e5f3-d1fa-700d-bd8d-74c957958c2e",
+        "name": "Thông tư số 116/2026/TT-BCA ngày 29/6/2026 của Bộ trưởng Bộ Công an quy định chi tiết một số điều và biện pháp thi hành Luật Cư trú",
+        "code": "116/2026/TT-BCA"
+      }
+    ],
+    "resultsDetails": [
+      {
+        "id": "019d2bb2-1c37-76e8-b48c-6ca41f3fbddf",
+        "name": "Cập nhật thông tin trong Cơ sở dữ liệu về cư trú",
+        "code": "KQ.G01.000066"
+      }
+    ],
+    "subjectTypesDetails": [
+      {
+        "id": "019b698a-6087-75ab-84ce-69f9a05c4feb",
+        "name": "Công dân Việt Nam",
+        "code": "ĐT1"
+      },
+      {
+        "id": "019b698b-07d7-7768-b827-9fcf3b2cbfec",
+        "name": "Doanh nghiệp",
+        "code": "ĐT2"
+      },
+      {
+        "id": "019b698e-91f0-7769-93ad-b9a2b156f5f7",
+        "name": "Tổ chức (không bao gồm doanh nghiệp, HTX)",
+        "code": "ĐT9"
+      },
+      {
+        "id": "019b6992-72d8-7737-b634-a4a57284e881",
+        "name": "Hợp tác xã",
+        "code": "DT11"
+      },
+      {
+        "id": "019b6992-ebe9-706f-a8c8-b8938c4cb534",
+        "name": "Cán bộ, công chức, viên chức",
+        "code": "DT13"
+      }
+    ],
+    "departmentPromulgateId": "019d2be3-6a72-700f-a652-ac5169305ab5",
+    "departmentPromulgateCode": "G01",
+    "departmentPromulgateName": "Bộ Công an",
+    "cases": [
+      {
+        "id": "019de985-8deb-7574-95a6-25c59735f5a8",
+        "name": "Thông báo lưu trú",
+        "code": "2.001159.01",
+        "processingDay": {
+          "qty": 1,
+          "type": "HOUR"
+        },
+        "profileComponents": []
+      },
+      {
+        "id": "01a0f078-b937-725e-a058-d794df2f7766",
+        "name": "Thông báo lưu trú",
+        "code": "2.001159.01",
+        "processingDay": {
+          "qty": 1,
+          "type": "HOUR"
+        },
+        "profileComponents": []
+      }
+    ],
+    "fees": [],
+    "createdAt": 1777426272790,
+    "updatedAt": 1790740833532,
+    "profileComponents": [],
+    "targetObjects": [],
+    "executingAgencies": "Công an cấp Xã",
+    "authorizedAgencies": "",
+    "dossierReceivingAddresses": "",
+    "delegatedAgencies": "Công an cấp Xã",
+    "coordinatingAgencies": "",
+    "requirementsAndConditions": "Việc thông báo lưu trú được thực hiện trước 23 giờ của ngày bắt đầu lưu trú; trường hợp người đến lưu trú sau 23 giờ thì việc thông báo lưu trú được thực hiện trước 08 giờ ngày hôm sau.",
+    "procedureRelatedGroup": [],
+    "procedureProposal": {
+      "id": "01a0e5d7-5b6b-77a4-8cc4-24399dfb78c1",
+      "proposalNumber": "5860/QĐ-BCA-C06",
+      "decisionDate": 1789491600000,
+      "decisionNumber": null,
+      "publicationDate": 1790740833311,
+      "issuingAgency": {
+        "id": "019d2be3-6a72-700f-a652-ac5169305ab5",
+        "name": "Bộ Công an"
+      },
+      "proposalType": "STANDARD"
+    },
+    "isOfflineOnly": false,
+    "isNonTerritorial": false,
+    "returningMethods": [
+      {
+        "type": "ONLINE",
+        "value": [
+          "ONLINE"
+        ]
+      },
+      {
+        "type": "OFFLINE",
+        "value": [
+          "ONLINE"
+        ]
+      }
+    ]
+  }
+}

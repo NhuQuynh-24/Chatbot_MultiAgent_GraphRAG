@@ -1,0 +1,255 @@
+{
+  "catalog_meta": {
+    "stt": 48,
+    "ma_thu_tuc": "3.000722",
+    "ten_thu_tuc": "Liên thông điện tử: đăng ký khai sinh, đăng ký thường trú, cấp thẻ bảo hiểm y tế, cấp thẻ căn cước cho trẻ em dưới 6 tuổi",
+    "linh_vuc": "Liên thông Hộ tịch - Cư trú",
+    "co_quan_ban_hanh": "Bộ Tư pháp",
+    "co_quan_thuc_hien": "Công an cấp xã, UBND cấp xã, Cơ quan BHXH",
+    "url": "https://dichvucong.gov.vn/thu-tuc-hanh-chinh/019ff40e-c013-704a-be47-cee8794be2e2"
+  },
+  "api_data": {
+    "id": "019ff40e-c013-704a-be47-cee8794be2e2",
+    "code": "3.000722",
+    "codeNotation": "3.000722",
+    "executionSteps": [
+      {
+        "name": "",
+        "description": "- Bước 1: Người yêu cầu truy cập vào Cổng Dịch vụ công quốc gia (tại địa chỉ dichvucong.gov.vn) hoặc trên ứng dụng VNeID, lựa chọn dịch vụ công liên thông Đăng ký khai sinh, đăng ký thường trú, cấp thẻ bảo hiểm y tế, cấp thẻ căn cước cho trẻ em dưới 6 tuổi để thực hiện nộp hồ sơ trực tuyến và lệ phí theo quy định.\nCác thông tin trong tờ khai điện tử được điền tự động đối với các thông tin đã có trong Cơ sở dữ liệu quốc gia về dân cư, Cơ sở dữ liệu hộ tịch, Cơ sở dữ liệu quốc gia về Bảo hiểm và cơ sở dữ liệu, hệ thống thông tin có liên quan khác. Cá nhân đăng nhập Cổng Dịch vụ công quốc gia hoặc Ứng dụng định danh quốc gia (VNeID) đề nghị giải quyết thủ tục hành chính thì không phải thực hiện ký số biểu mẫu điện tử tương tác.\nThông báo hẹn trả kết quả giải quyết từng thủ tục hành chính trong quy trình liên thông được gửi cho người yêu cầu qua Cổng Dịch vụ công quốc gia hoặc ứng dụng VNeID hoặc gửi tin nhắn điện thoại tự động của Cổng Dịch vụ công quốc gia.\n- Bước 2. Cổng Dịch vụ công quốc gia nhận thông tin thanh toán thành công từ nền tảng thanh toán và tiến hành bóc tách thành phần hồ sơ, thực hiện chuyển hồ sơ (bao gồm biểu mẫu điện tử tương tác, các giấy tờ đính kèm) sang Hệ thống thông tin giải quyết TTHC của Bộ Tư pháp qua Nền tảng chia sẻ và điều phối dữ liệu. Hệ thống thông tin giải quyết TTHC của Bộ Tư pháp đồng bộ hồ sơ về Hệ thống đăng ký, quản lý hộ tịch điện tử của Bộ Tư pháp. Hệ thống đăng ký, quản lý hộ tịch điện tử của Bộ Tư pháp tiếp nhận hồ sơ và phản hồi trạng thái cho Cổng Dịch vụ công quốc gia qua Hệ thống thông tin giải quyết TTHC của Bộ Tư pháp.\n- Bước 3. Giải quyết hồ sơ đăng ký khai sinh và hỗ trợ kinh phí khi sinh con (nếu có)\nNgười thực hiện công tác hộ tịch tại Ủy ban nhân dân cấp xã thực hiện nghiệp vụ đăng ký khai sinh trong 24 giờ kể từ khi Hệ thống đăng ký, quản lý hộ tịch điện tử của Bộ Tư pháp nhận đủ hồ sơ hợp lệ.\nTrường hợp hồ sơ chưa đầy đủ hoặc không đủ điều kiện giải quyết: Người thực hiện công tác hộ tịch tại Ủy ban nhân dân cấp xã thực hiện thao tác trên Hệ thống đăng ký, quản lý hộ tịch điện tử của Bộ Tư pháp để gửi thông tin trạng thái hồ sơ đến Hệ thống thông tin giải quyết thủ tục hành chính của Bộ Tư pháp, sau đó Hệ thống thông tin giải quyết thủ tục hành chính của Bộ Tư pháp thông báo cho người yêu cầu qua Cổng Dịch vụ công quốc gia hoặc ứng dụng VNeID hoặc gửi tin nhắn điện thoại tự động của Cổng Dịch vụ công quốc gia, trong đó nêu rõ lý do đối với các trường hợp hồ sơ bị từ chối giải quyết hoặc nêu rõ loại giấy tờ, nội dung cần bổ sung trong thời gian không qua 24 giờ kể từ thời điểm nhận được hồ sơ điện tử trên hệ thống.\nTrường hợp cần bổ sung thành phần hồ sơ thì người yêu cầu có trách nhiệm hoàn thiện hồ sơ trong 07 ngày làm việc, nếu quá thời hạn này không bổ sung thì người thực hiện công tác hộ tịch tại Ủy ban nhân dân cấp xã thực hiện thao tác trên Hệ thống đăng ký, quản lý hộ tịch điện tử của Bộ Tư pháp để dừng xử lý do không bổ sung theo quy định. Thông tin về việc dừng xử lý được gửi đến Hệ thống thông tin giải quyết thủ tục hành chính của Bộ Tư pháp để thông báo cho người yêu cầu qua Cổng Dịch vụ công quốc gia hoặc ứng dụng VNeID hoặc gửi tin nhắn điện thoại tự động của Cổng Dịch vụ công quốc gia.\nSau khi tiếp nhận hồ sơ đăng ký khai sinh, Chủ tịch Ủy ban nhân dân xã, phường, đặc khu đồng thời xem xét, quyết định việc hỗ trợ tài chính khi sinh con và thực hiện chi trả cho phụ nữ sinh con theo quy định pháp luật dân số.\n- Bước 4. Giải quyết hồ sơ đăng ký thường trú và cấp thẻ bảo hiểm y tế cho trẻ em dưới 6 tuổi\nSau khi Hệ thống thông tin giải quyết thủ tục hành chính của Bộ Tư pháp chuyển bản điện tử Giấy khai sinh sang Cổng Dịch vụ công quốc gia, sau đó Cổng Dịch vụ công quốc gia phân tách, chuyển hồ sơ điện tử (bao gồm biểu mẫu, tờ khai người yêu cầu đã kê khai, bản điện tử Giấy khai sinh) đến Hệ thống thông tin quản lý cư trú để thực hiện đăng ký thường trú và Hệ thống thông tin ngành Bảo hiểm xã hội để thực hiện cấp thẻ bảo hiểm y tế cho trẻ em dưới 6 tuổi theo quy định pháp luật liên quan. \nThời gian giải quyết đăng ký thường trú không quá 02 ngày làm việc kể từ ngày nhận được hồ sơ điện tử đối với trường hợp: con về với cha, mẹ và cha, mẹ là chủ hộ, đồng thời là chủ sở hữu chỗ ở hợp pháp; con về với cha, mẹ nhưng cha, mẹ không phải là chủ sở hữu chỗ ở hợp pháp. Đối với các trường hợp khác yêu cầu phải xác minh theo quy định của Luật Cư trú thì thời hạn giải quyết không quá 05 ngày làm việc kể từ ngày nhận được hồ sơ điện tử, thông tin xác nhận qua ứng dụng VNeID.\nThời gian giải quyết cấp thẻ bảo hiểm y tế cho trẻ em dưới 6 tuổi không quá 02 ngày làm việc, kể từ ngày nhận được hồ sơ điện tử từ Phần mềm dịch vụ công liên thông.\n- Bước 5. Giải quyết hồ sơ cấp thẻ căn cước cho trẻ em dưới 6 tuổi (khi người đại diện hợp pháp có đề nghị cấp thẻ căn cước cho trẻ tại bước nộp hồ sơ trực tuyến)\nSau khi Hệ thống thông tin quản lý cư trú của Bộ Công an chuyển bản điện tử Thông báo kết quả giải quyết đăng ký thường trú sang Cổng Dịch vụ công quốc gia, sau đó Cổng Dịch vụ công quốc gia phân tách, chuyển hồ sơ điện tử (biểu mẫu, tờ khai người yêu cầu đã kê khai) đến Hệ thống sản xuất, cấp và quản lý căn cước của Bộ Công an để thực hiện cấp thẻ căn cước theo quy định của Luật Căn cước số 26/2023/QH15.\nThời gian giải quyết cấp thẻ căn cước không quá 05 ngày làm việc kể từ ngày nhận được hồ sơ điện tử trên hệ thống."
+      }
+    ],
+    "executionMethods": [
+      {
+        "submissionMethod": "ONLINE",
+        "processingTime": "Xem phần mô tả",
+        "processingTimeUnit": "OTHER",
+        "description": "Ba (03) ngày làm việc kể từ khi các cơ quan có thẩm quyền giải quyết nhận đầy đủ hồ sơ theo quy định, trường hợp phải xác minh thì không quá năm (05) ngày làm việc. Nếu tiếp nhận hồ sơ sau 15 giờ thì thời gian được tính bắt đầu từ ngày làm việc tiếp theo. \nPhí, lệ phí: Theo quy định của các TTHC tương ứng",
+        "fees": []
+      }
+    ],
+    "description": "Không",
+    "name": "Liên thông điện tử: đăng ký khai sinh, đăng ký thường trú, cấp thẻ bảo hiểm y tế, cấp thẻ căn cước cho trẻ em dưới 6 tuổi",
+    "decisionNo": "",
+    "executionCases": [
+      {
+        "name": "",
+        "profileComponents": [
+          {
+            "profileComponentId": "019ff3fd-e491-74db-98e0-05073cfb2ea4",
+            "originalQty": 1,
+            "copyQty": 1,
+            "required": false,
+            "hasElectronicForm": true,
+            "isProcessingResult": false,
+            "name": "Tờ khai điện tử (Mẫu số 01 kèm theo Nghị định số 301/2026/NĐ-CP)",
+            "code": "TP-G15.32-99950",
+            "attachments": [
+              {
+                "id": "019ff3fd-97e9-764e-8ddb-15fcf2ce452d",
+                "fileName": "Mau 1.doc",
+                "bucketName": "dvc",
+                "filePath": "configuring/019ff3fd-97e9-764e-8ddb-15fcf2ce452d/Mau 1.doc"
+              }
+            ]
+          },
+          {
+            "profileComponentId": "019ff3ff-31af-74f1-8a30-50bb9ba6c7c0",
+            "originalQty": 1,
+            "copyQty": 1,
+            "required": false,
+            "hasElectronicForm": false,
+            "isProcessingResult": false,
+            "name": "Dữ liệu điện tử có ký số của Giấy chứng sinh được liên thông từ cơ sở khám bệnh, chữa bệnh với Cổng Dịch vụ công quốc gia hoặc bản điện tử Giấy chứng sinh do người yêu cầu đăng ký khai sinh đính kèm trên Cổng Dịch vụ công quốc gia. Trường hợp không có giấy chứng sinh thì người yêu cầu đăng ký khai sinh có thể đính kèm bản chụp hoặc bản điện tử giấy tờ thay giấy chứng sinh theo quy định pháp luật về hộ tịch",
+            "code": "TP-G15.32-99955",
+            "attachments": []
+          },
+          {
+            "profileComponentId": "019ff400-90a6-717c-b654-bfcbf6d4ae35",
+            "originalQty": 1,
+            "copyQty": 1,
+            "required": false,
+            "hasElectronicForm": false,
+            "isProcessingResult": false,
+            "name": "Trường hợp đăng ký thường trú cho trẻ em khác nơi thường trú của cha, mẹ (nếu được cha, mẹ đồng ý) thì đính kèm các thành phần hồ sơ theo quy định pháp luật về cư trú.",
+            "code": "TP-G15.32-99957",
+            "attachments": []
+          },
+          {
+            "profileComponentId": "019ff401-45ad-7739-9231-cfe256b63fd8",
+            "originalQty": 0,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": false,
+            "isProcessingResult": false,
+            "name": "Các thành phần hồ sơ trên là bản giấy thì phải thực hiện số hóa theo quy định tại Nghị định số 118/2025/NĐ-CP, được sửa đổi, bổ sung bởi Nghị định số 367/2025/NĐ-CP ngày 31 tháng 12 năm 2025",
+            "code": "TP-G15.32-99954",
+            "attachments": []
+          }
+        ]
+      }
+    ],
+    "formalityTargetType": [],
+    "formalityType": "OTHER",
+    "state": "ACTIVE",
+    "isInternal": false,
+    "type": "INTERCONNECTED",
+    "isWard": true,
+    "isProvince": false,
+    "isMinistry": false,
+    "isOtherAgency": false,
+    "isUndetermined": false,
+    "isVertical": false,
+    "isFullProcess": false,
+    "isSharedService": false,
+    "note": "",
+    "keywords": "",
+    "categoryIds": [
+      "019ff3df-9c2b-71dd-bd10-cdfdedab533c"
+    ],
+    "serviceGroupIds": [],
+    "legalBasisIds": [
+      "019ff3f9-baa1-7103-aa2d-326a3fe17fc1"
+    ],
+    "resultIds": [
+      "019ff3f8-ff26-7600-9ac5-d440f1748d52",
+      "01a03d97-ce65-7339-ade0-f2d8dd0d6f26",
+      "01a03d98-3861-7774-9597-b26377991d78",
+      "01a03d98-b826-7768-8c30-84dce8e971c1"
+    ],
+    "subjectTypeIds": [
+      "019b698a-6087-75ab-84ce-69f9a05c4feb"
+    ],
+    "departmentExecutingIds": [
+      "019d2be3-6a90-761e-acd7-26762619bf92"
+    ],
+    "departmentAuthorityIds": [],
+    "departmentAuthorizedIds": [],
+    "departmentCoordinatingIds": [],
+    "categoriesDetails": [
+      {
+        "id": "019ff3df-9c2b-71dd-bd10-cdfdedab533c",
+        "name": "thủ tục hành chính liên thông",
+        "code": "G15-TP10"
+      }
+    ],
+    "category": {
+      "id": "019ff3df-9c2b-71dd-bd10-cdfdedab533c",
+      "name": "thủ tục hành chính liên thông",
+      "code": "G15-TP10"
+    },
+    "departmentDetails": [],
+    "departmentsExecuting": [
+      {
+        "id": "019d2be3-6a90-761e-acd7-26762619bf92",
+        "name": "Công an cấp Xã",
+        "code": "BCA_CAX"
+      }
+    ],
+    "departmentsAuthority": [],
+    "departmentsAuthorized": [],
+    "departmentsCoordinating": [],
+    "unitGroupExecutingIds": [
+      "019d9015-9d25-73eb-a102-a33e4fe610da",
+      "019e87cc-1144-71a8-990f-802dcb6f09ef"
+    ],
+    "unitGroupAuthorityIds": [],
+    "unitGroupAuthorizedIds": [],
+    "unitGroupCoordinatingIds": [],
+    "unitGroupsExecuting": [
+      {
+        "id": "019d9015-9d25-73eb-a102-a33e4fe610da",
+        "name": "Ủy ban nhân dân cấp xã"
+      },
+      {
+        "id": "019e87cc-1144-71a8-990f-802dcb6f09ef",
+        "name": "Cơ quan bảo hiểm xã hội"
+      }
+    ],
+    "unitGroupsAuthority": [],
+    "unitGroupsAuthorized": [],
+    "unitGroupsCoordinating": [],
+    "serviceGroupsDetails": [],
+    "legalBasisesDetails": [
+      {
+        "id": "019ff3f9-baa1-7103-aa2d-326a3fe17fc1",
+        "name": "Nghị định số 301/2026/NĐ-CP ngày 30 tháng 7 năm 2026 của Chính phủ sửa đổi, bổ sung một số điều của Nghị định số 63/2024/NĐ-CP ngày 10 tháng 6 năm 2024 của Chính phủ quy định việc thực hiện liên thông điện tử 02 nhóm thủ tục hành chính: đăng ký khai sinh, đăng ký thường trú, cấp thẻ bảo hiểm y tế cho trẻ em dưới 6 tuổi; đăng ký khai tử, xóa đăng ký thường trú, giải quyết mai táng phí, tử tuất.",
+        "code": "Nghị định số 301/2026/NĐ-CP "
+      }
+    ],
+    "resultsDetails": [
+      {
+        "id": "019ff3f8-ff26-7600-9ac5-d440f1748d52",
+        "name": "- Bản điện tử Giấy khai sinh được cập nhật vào kho quản lý dữ liệu điện tử của người yêu cầu trên Cổng Dịch vụ công quốc gia, ứng dụng VNeID và Hệ thống thông tin giải quyết TTHC của Bộ Tư pháp. Bản chính và bản sao giấy khai sinh trả cho người yêu cầu tại Bộ phận một cửa của cơ quan giải quyết đăng ký khai sinh.",
+        "code": "KQ.G15.9965"
+      },
+      {
+        "id": "01a03d97-ce65-7339-ade0-f2d8dd0d6f26",
+        "name": "- Kết quả giải quyết đăng ký thường trú được gửi cho người yêu cầu và cập nhật vào kho quản lý dữ liệu điện tử của người yêu cầu trên Cổng Dịch vụ công quốc gia, ứng dụng VNeID và Hệ thống thông tin giải quyết TTHC của Bộ Công an. Bản giấy Thông báo kết quả giải quyết đăng ký cư trú được trả cho người yêu cầu theo cách thức đã lựa chọn tại Tờ khai.",
+        "code": "KQ.G15.9964"
+      },
+      {
+        "id": "01a03d98-3861-7774-9597-b26377991d78",
+        "name": "- Kết quả giải quyết cấp thẻ bảo hiểm y tế cho trẻ em dưới 6 tuổi được gửi cho người yêu cầu và cập nhật vào kho quản lý dữ liệu điện tử của người yêu cầu trên Cổng Dịch vụ công quốc gia, ứng dụng VNeID và Hệ thống thông tin giải quyết TTHC của Bộ Tài chính. Thẻ bảo hiểm y tế được trả cho người yêu cầu theo cách thức đã lựa chọn tại Tờ khai.",
+        "code": "KQ.G15.9962"
+      },
+      {
+        "id": "01a03d98-b826-7768-8c30-84dce8e971c1",
+        "name": "- Kết quả giải quyết cấp thẻ căn cước cho trẻ em dưới 6 tuổi được gửi cho người yêu cầu và cập nhật vào kho quản lý dữ liệu điện tử của người yêu cầu trên Cổng Dịch vụ công quốc gia, ứng dụng VNeID và Hệ thống thông tin giải quyết TTHC của Bộ Công an. Thẻ căn cước được trả cho người yêu cầu theo cách thức đã lựa chọn tại Tờ khai.",
+        "code": "KQ.G15.9961"
+      }
+    ],
+    "subjectTypesDetails": [
+      {
+        "id": "019b698a-6087-75ab-84ce-69f9a05c4feb",
+        "name": "Công dân Việt Nam",
+        "code": "ĐT1"
+      }
+    ],
+    "departmentPromulgateId": "019d2be3-6a72-700f-a652-d603f1537007",
+    "departmentPromulgateCode": "G15",
+    "departmentPromulgateName": "Bộ Tư pháp",
+    "cases": [],
+    "fees": [],
+    "createdAt": 1787800941411,
+    "updatedAt": 1787800941411,
+    "profileComponents": [],
+    "targetObjects": [],
+    "executingAgencies": "Công an cấp Xã",
+    "authorizedAgencies": "",
+    "dossierReceivingAddresses": "",
+    "delegatedAgencies": "",
+    "coordinatingAgencies": "",
+    "requirementsAndConditions": "Không",
+    "relatedFormalities": [
+      {
+        "id": "019d2bf8-622a-704b-929b-0e9b8f54343f",
+        "name": "Thủ tục đề nghị công nhận tổ chức tôn giáo có địa bàn hoạt động ở một tỉnh (Cấp Tỉnh)"
+      }
+    ],
+    "procedureRelatedGroup": [],
+    "procedureProposal": {
+      "id": "01a036af-f021-7419-9d78-919416a8a103",
+      "proposalNumber": "1868/QĐ-BTP",
+      "decisionDate": 1786294800000,
+      "decisionNumber": null,
+      "publicationDate": 1787800941364,
+      "issuingAgency": {
+        "id": "019d2be3-6a72-700f-a652-d603f1537007",
+        "name": "Bộ Tư pháp"
+      },
+      "proposalType": "STANDARD"
+    },
+    "isOfflineOnly": false,
+    "isNonTerritorial": false,
+    "returningMethods": [
+      {
+        "type": "ONLINE",
+        "value": [
+          "AT_HOME",
+          "ONLINE",
+          "AT_SUBMISSION_PLACE"
+        ]
+      }
+    ]
+  }
+}

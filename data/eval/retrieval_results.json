@@ -1,0 +1,1999 @@
+{
+  "summary": {
+    "baseline_rag": {
+      "overall": {
+        "count": 50,
+        "recall_at_1": 0.6833,
+        "recall_at_3": 0.87,
+        "recall_at_5": 0.87,
+        "mrr": 0.9,
+        "avg_latency_ms": 402.0
+      },
+      "by_group": {
+        "tra_cuu_don_gian": {
+          "count": 15,
+          "recall_at_1": 0.7333,
+          "recall_at_3": 0.8889,
+          "recall_at_5": 0.8889,
+          "mrr": 0.8333,
+          "avg_latency_ms": 465.8
+        },
+        "suy_luan_nhieu_buoc": {
+          "count": 12,
+          "recall_at_1": 0.4306,
+          "recall_at_3": 0.7639,
+          "recall_at_5": 0.7639,
+          "mrr": 1.0,
+          "avg_latency_ms": 373.9
+        },
+        "kiem_tra_ho_so": {
+          "count": 12,
+          "recall_at_1": 0.6667,
+          "recall_at_3": 0.8333,
+          "recall_at_5": 0.8333,
+          "mrr": 0.8333,
+          "avg_latency_ms": 385.2
+        },
+        "huong_dan_thuc_hien": {
+          "count": 11,
+          "recall_at_1": 0.9091,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0,
+          "mrr": 0.9545,
+          "avg_latency_ms": 364.1
+        }
+      }
+    },
+    "graphrag": {
+      "overall": {
+        "count": 50,
+        "recall_at_1": 0.7533,
+        "recall_at_3": 0.93,
+        "recall_at_5": 0.98,
+        "mrr": 0.944,
+        "avg_latency_ms": 193.9
+      },
+      "by_group": {
+        "tra_cuu_don_gian": {
+          "count": 15,
+          "recall_at_1": 0.8667,
+          "recall_at_3": 0.9556,
+          "recall_at_5": 0.9778,
+          "mrr": 0.9333,
+          "avg_latency_ms": 398.7
+        },
+        "suy_luan_nhieu_buoc": {
+          "count": 12,
+          "recall_at_1": 0.4306,
+          "recall_at_3": 0.8472,
+          "recall_at_5": 0.9444,
+          "mrr": 1.0,
+          "avg_latency_ms": 131.6
+        },
+        "kiem_tra_ho_so": {
+          "count": 12,
+          "recall_at_1": 0.875,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0,
+          "mrr": 0.9583,
+          "avg_latency_ms": 96.2
+        },
+        "huong_dan_thuc_hien": {
+          "count": 11,
+          "recall_at_1": 0.8182,
+          "recall_at_3": 0.9091,
+          "recall_at_5": 1.0,
+          "mrr": 0.8818,
+          "avg_latency_ms": 89.2
+        }
+      }
+    }
+  },
+  "details": {
+    "baseline_rag": [
+      {
+        "id": "Q01",
+        "group": "tra_cuu_don_gian",
+        "retrieved_codes": [
+          "1.000689",
+          "1.001193",
+          "1.001695",
+          "1.004772",
+          "1.000110"
+        ],
+        "expected_codes": [
+          "1.001193"
+        ],
+        "recall_at_1": 0.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 0.5,
+        "latency_ms": 1651.9
+      },
+      {
+        "id": "Q02",
+        "group": "tra_cuu_don_gian",
+        "retrieved_codes": [
+          "1.000894",
+          "1.000094",
+          "2.000806",
+          "2.002189",
+          "2.000513"
+        ],
+        "expected_codes": [
+          "1.000894"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 431.5
+      },
+      {
+        "id": "Q03",
+        "group": "tra_cuu_don_gian",
+        "retrieved_codes": [
+          "1.004873",
+          "1.000894",
+          "1.000593"
+        ],
+        "expected_codes": [
+          "1.004873"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 361.5
+      },
+      {
+        "id": "Q04",
+        "group": "tra_cuu_don_gian",
+        "retrieved_codes": [
+          "1.004884",
+          "1.004772",
+          "2.000522"
+        ],
+        "expected_codes": [
+          "1.004884"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 351.4
+      },
+      {
+        "id": "Q05",
+        "group": "tra_cuu_don_gian",
+        "retrieved_codes": [
+          "2.002913",
+          "1.000656",
+          "1.000419",
+          "1.005461"
+        ],
+        "expected_codes": [
+          "1.000656"
+        ],
+        "recall_at_1": 0.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 0.5,
+        "latency_ms": 396.8
+      },
+      {
+        "id": "Q06",
+        "group": "tra_cuu_don_gian",
+        "retrieved_codes": [
+          "1.004884",
+          "2.000522",
+          "1.001193"
+        ],
+        "expected_codes": [
+          "1.004859"
+        ],
+        "recall_at_1": 0.0,
+        "recall_at_3": 0.0,
+        "recall_at_5": 0.0,
+        "mrr": 0.0,
+        "latency_ms": 384.0
+      },
+      {
+        "id": "Q07",
+        "group": "tra_cuu_don_gian",
+        "retrieved_codes": [
+          "1.004837",
+          "3.000323",
+          "1.001669"
+        ],
+        "expected_codes": [
+          "1.004837"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 373.7
+      },
+      {
+        "id": "Q08",
+        "group": "tra_cuu_don_gian",
+        "retrieved_codes": [
+          "2.000635",
+          "2.000547"
+        ],
+        "expected_codes": [
+          "2.000635"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 389.5
+      },
+      {
+        "id": "Q09",
+        "group": "tra_cuu_don_gian",
+        "retrieved_codes": [
+          "2.002189",
+          "2.000806",
+          "2.000513"
+        ],
+        "expected_codes": [
+          "2.002189"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 400.8
+      },
+      {
+        "id": "Q10",
+        "group": "tra_cuu_don_gian",
+        "retrieved_codes": [
+          "1.116788",
+          "1.116789",
+          "3.000722",
+          "2.000779",
+          "1.001695"
+        ],
+        "expected_codes": [
+          "1.116788"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 361.3
+      },
+      {
+        "id": "Q11",
+        "group": "tra_cuu_don_gian",
+        "retrieved_codes": [
+          "1.010041",
+          "2.000779",
+          "1.003677"
+        ],
+        "expected_codes": [
+          "1.010041"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 388.4
+      },
+      {
+        "id": "Q12",
+        "group": "tra_cuu_don_gian",
+        "retrieved_codes": [
+          "1.003677",
+          "1.010040"
+        ],
+        "expected_codes": [
+          "1.003677"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 383.7
+      },
+      {
+        "id": "Q13",
+        "group": "tra_cuu_don_gian",
+        "retrieved_codes": [
+          "2.001159",
+          "1.003677"
+        ],
+        "expected_codes": [
+          "2.001159"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 371.3
+      },
+      {
+        "id": "Q14",
+        "group": "tra_cuu_don_gian",
+        "retrieved_codes": [
+          "1.116789"
+        ],
+        "expected_codes": [
+          "1.116789"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 349.3
+      },
+      {
+        "id": "Q15",
+        "group": "tra_cuu_don_gian",
+        "retrieved_codes": [
+          "1.010040",
+          "1.116789"
+        ],
+        "expected_codes": [
+          "1.116788",
+          "1.116789",
+          "1.010041"
+        ],
+        "recall_at_1": 0.0,
+        "recall_at_3": 0.3333333333333333,
+        "recall_at_5": 0.3333333333333333,
+        "mrr": 0.5,
+        "latency_ms": 392.1
+      },
+      {
+        "id": "Q16",
+        "group": "suy_luan_nhieu_buoc",
+        "retrieved_codes": [
+          "1.004873",
+          "1.000894"
+        ],
+        "expected_codes": [
+          "1.000894",
+          "1.004873"
+        ],
+        "recall_at_1": 0.5,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 423.2
+      },
+      {
+        "id": "Q17",
+        "group": "suy_luan_nhieu_buoc",
+        "retrieved_codes": [
+          "1.116788",
+          "1.116789",
+          "1.013314"
+        ],
+        "expected_codes": [
+          "1.116788",
+          "1.013314"
+        ],
+        "recall_at_1": 0.5,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 375.9
+      },
+      {
+        "id": "Q18",
+        "group": "suy_luan_nhieu_buoc",
+        "retrieved_codes": [
+          "1.116788",
+          "1.013313",
+          "1.013314"
+        ],
+        "expected_codes": [
+          "1.116788",
+          "1.013313"
+        ],
+        "recall_at_1": 0.5,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 327.3
+      },
+      {
+        "id": "Q19",
+        "group": "suy_luan_nhieu_buoc",
+        "retrieved_codes": [
+          "3.000722",
+          "1.000689"
+        ],
+        "expected_codes": [
+          "3.000722",
+          "1.001193",
+          "1.116788"
+        ],
+        "recall_at_1": 0.3333333333333333,
+        "recall_at_3": 0.3333333333333333,
+        "recall_at_5": 0.3333333333333333,
+        "mrr": 1.0,
+        "latency_ms": 374.1
+      },
+      {
+        "id": "Q20",
+        "group": "suy_luan_nhieu_buoc",
+        "retrieved_codes": [
+          "2.002913",
+          "1.116788"
+        ],
+        "expected_codes": [
+          "2.002913",
+          "1.000656",
+          "1.116788"
+        ],
+        "recall_at_1": 0.3333333333333333,
+        "recall_at_3": 0.6666666666666666,
+        "recall_at_5": 0.6666666666666666,
+        "mrr": 1.0,
+        "latency_ms": 379.9
+      },
+      {
+        "id": "Q21",
+        "group": "suy_luan_nhieu_buoc",
+        "retrieved_codes": [
+          "2.000635",
+          "1.004884",
+          "1.004772",
+          "2.000547"
+        ],
+        "expected_codes": [
+          "1.004884",
+          "2.000635"
+        ],
+        "recall_at_1": 0.5,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 387.1
+      },
+      {
+        "id": "Q22",
+        "group": "suy_luan_nhieu_buoc",
+        "retrieved_codes": [
+          "1.000689",
+          "1.001022",
+          "1.001695"
+        ],
+        "expected_codes": [
+          "1.000689",
+          "1.001193",
+          "1.001022"
+        ],
+        "recall_at_1": 0.3333333333333333,
+        "recall_at_3": 0.6666666666666666,
+        "recall_at_5": 0.6666666666666666,
+        "mrr": 1.0,
+        "latency_ms": 369.8
+      },
+      {
+        "id": "Q23",
+        "group": "suy_luan_nhieu_buoc",
+        "retrieved_codes": [
+          "1.000894",
+          "1.000593",
+          "1.116788",
+          "1.004746"
+        ],
+        "expected_codes": [
+          "1.116788",
+          "1.000894"
+        ],
+        "recall_at_1": 0.5,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 359.7
+      },
+      {
+        "id": "Q24",
+        "group": "suy_luan_nhieu_buoc",
+        "retrieved_codes": [
+          "1.010040",
+          "1.116789"
+        ],
+        "expected_codes": [
+          "1.010040",
+          "1.116788",
+          "1.116789"
+        ],
+        "recall_at_1": 0.3333333333333333,
+        "recall_at_3": 0.6666666666666666,
+        "recall_at_5": 0.6666666666666666,
+        "mrr": 1.0,
+        "latency_ms": 372.2
+      },
+      {
+        "id": "Q25",
+        "group": "suy_luan_nhieu_buoc",
+        "retrieved_codes": [
+          "1.010041",
+          "1.013314",
+          "1.013313"
+        ],
+        "expected_codes": [
+          "1.010041",
+          "1.116788",
+          "1.116789"
+        ],
+        "recall_at_1": 0.3333333333333333,
+        "recall_at_3": 0.3333333333333333,
+        "recall_at_5": 0.3333333333333333,
+        "mrr": 1.0,
+        "latency_ms": 365.8
+      },
+      {
+        "id": "Q26",
+        "group": "suy_luan_nhieu_buoc",
+        "retrieved_codes": [
+          "2.000806",
+          "1.004873",
+          "1.000094"
+        ],
+        "expected_codes": [
+          "2.000806",
+          "1.004873"
+        ],
+        "recall_at_1": 0.5,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 364.5
+      },
+      {
+        "id": "Q27",
+        "group": "suy_luan_nhieu_buoc",
+        "retrieved_codes": [
+          "1.004746",
+          "1.000894",
+          "2.000513"
+        ],
+        "expected_codes": [
+          "1.004746",
+          "2.000635"
+        ],
+        "recall_at_1": 0.5,
+        "recall_at_3": 0.5,
+        "recall_at_5": 0.5,
+        "mrr": 1.0,
+        "latency_ms": 387.3
+      },
+      {
+        "id": "Q28",
+        "group": "kiem_tra_ho_so",
+        "retrieved_codes": [
+          "1.000894",
+          "2.000806",
+          "1.000593"
+        ],
+        "expected_codes": [
+          "1.000894",
+          "1.004873"
+        ],
+        "recall_at_1": 0.5,
+        "recall_at_3": 0.5,
+        "recall_at_5": 0.5,
+        "mrr": 1.0,
+        "latency_ms": 349.1
+      },
+      {
+        "id": "Q29",
+        "group": "kiem_tra_ho_so",
+        "retrieved_codes": [
+          "1.001193",
+          "1.003583",
+          "1.000689"
+        ],
+        "expected_codes": [
+          "1.001193"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 358.5
+      },
+      {
+        "id": "Q30",
+        "group": "kiem_tra_ho_so",
+        "retrieved_codes": [
+          "1.116788",
+          "1.010040"
+        ],
+        "expected_codes": [
+          "1.116788"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 368.9
+      },
+      {
+        "id": "Q31",
+        "group": "kiem_tra_ho_so",
+        "retrieved_codes": [
+          "1.116788",
+          "1.116789"
+        ],
+        "expected_codes": [
+          "1.116788",
+          "1.013314"
+        ],
+        "recall_at_1": 0.5,
+        "recall_at_3": 0.5,
+        "recall_at_5": 0.5,
+        "mrr": 1.0,
+        "latency_ms": 362.5
+      },
+      {
+        "id": "Q32",
+        "group": "kiem_tra_ho_so",
+        "retrieved_codes": [
+          "1.116788"
+        ],
+        "expected_codes": [
+          "1.116788"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 403.8
+      },
+      {
+        "id": "Q33",
+        "group": "kiem_tra_ho_so",
+        "retrieved_codes": [
+          "1.116788",
+          "1.004845",
+          "2.000554"
+        ],
+        "expected_codes": [
+          "1.116788"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 381.8
+      },
+      {
+        "id": "Q34",
+        "group": "kiem_tra_ho_so",
+        "retrieved_codes": [
+          "1.116789"
+        ],
+        "expected_codes": [
+          "1.116789"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 377.7
+      },
+      {
+        "id": "Q35",
+        "group": "kiem_tra_ho_so",
+        "retrieved_codes": [
+          "1.000419",
+          "1.000656",
+          "1.001766",
+          "1.005461"
+        ],
+        "expected_codes": [
+          "1.000656"
+        ],
+        "recall_at_1": 0.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 0.5,
+        "latency_ms": 365.9
+      },
+      {
+        "id": "Q36",
+        "group": "kiem_tra_ho_so",
+        "retrieved_codes": [
+          "1.004873"
+        ],
+        "expected_codes": [
+          "1.004873"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 335.5
+      },
+      {
+        "id": "Q37",
+        "group": "kiem_tra_ho_so",
+        "retrieved_codes": [
+          "1.004884",
+          "2.000522",
+          "2.000748"
+        ],
+        "expected_codes": [
+          "1.004859"
+        ],
+        "recall_at_1": 0.0,
+        "recall_at_3": 0.0,
+        "recall_at_5": 0.0,
+        "mrr": 0.0,
+        "latency_ms": 558.3
+      },
+      {
+        "id": "Q38",
+        "group": "kiem_tra_ho_so",
+        "retrieved_codes": [
+          "2.000522",
+          "1.004884",
+          "1.004772"
+        ],
+        "expected_codes": [
+          "1.004884"
+        ],
+        "recall_at_1": 0.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 0.5,
+        "latency_ms": 382.9
+      },
+      {
+        "id": "Q39",
+        "group": "kiem_tra_ho_so",
+        "retrieved_codes": [
+          "1.001022",
+          "2.000779"
+        ],
+        "expected_codes": [
+          "1.001022"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 377.0
+      },
+      {
+        "id": "Q40",
+        "group": "huong_dan_thuc_hien",
+        "retrieved_codes": [
+          "3.000722"
+        ],
+        "expected_codes": [
+          "3.000722"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 351.4
+      },
+      {
+        "id": "Q41",
+        "group": "huong_dan_thuc_hien",
+        "retrieved_codes": [
+          "3.000722",
+          "1.001193"
+        ],
+        "expected_codes": [
+          "1.001193"
+        ],
+        "recall_at_1": 0.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 0.5,
+        "latency_ms": 355.7
+      },
+      {
+        "id": "Q42",
+        "group": "huong_dan_thuc_hien",
+        "retrieved_codes": [
+          "1.116788",
+          "1.116789"
+        ],
+        "expected_codes": [
+          "1.116788"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 379.3
+      },
+      {
+        "id": "Q43",
+        "group": "huong_dan_thuc_hien",
+        "retrieved_codes": [
+          "1.116788",
+          "2.000554",
+          "1.001022",
+          "1.004845"
+        ],
+        "expected_codes": [
+          "1.116788"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 336.8
+      },
+      {
+        "id": "Q44",
+        "group": "huong_dan_thuc_hien",
+        "retrieved_codes": [
+          "1.116788",
+          "2.002913",
+          "1.116789"
+        ],
+        "expected_codes": [
+          "1.116788"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 354.7
+      },
+      {
+        "id": "Q45",
+        "group": "huong_dan_thuc_hien",
+        "retrieved_codes": [
+          "1.116788",
+          "1.116789",
+          "1.010040",
+          "2.001159"
+        ],
+        "expected_codes": [
+          "1.116788"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 373.4
+      },
+      {
+        "id": "Q46",
+        "group": "huong_dan_thuc_hien",
+        "retrieved_codes": [
+          "1.116789"
+        ],
+        "expected_codes": [
+          "1.116789"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 356.9
+      },
+      {
+        "id": "Q47",
+        "group": "huong_dan_thuc_hien",
+        "retrieved_codes": [
+          "1.000894",
+          "2.000806",
+          "1.000094",
+          "2.002189"
+        ],
+        "expected_codes": [
+          "1.000894"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 374.4
+      },
+      {
+        "id": "Q48",
+        "group": "huong_dan_thuc_hien",
+        "retrieved_codes": [
+          "1.010041",
+          "1.116788",
+          "1.010040"
+        ],
+        "expected_codes": [
+          "1.010041"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 378.5
+      },
+      {
+        "id": "Q49",
+        "group": "huong_dan_thuc_hien",
+        "retrieved_codes": [
+          "2.002913",
+          "1.001766"
+        ],
+        "expected_codes": [
+          "2.002913"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 369.7
+      },
+      {
+        "id": "Q50",
+        "group": "huong_dan_thuc_hien",
+        "retrieved_codes": [
+          "2.001159",
+          "1.010040"
+        ],
+        "expected_codes": [
+          "2.001159"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 374.7
+      }
+    ],
+    "graphrag": [
+      {
+        "id": "Q01",
+        "group": "tra_cuu_don_gian",
+        "retrieved_codes": [
+          "1.001193",
+          "1.001695",
+          "3.000722",
+          "1.000689",
+          "1.116788",
+          "2.000528",
+          "1.004884",
+          "2.000522"
+        ],
+        "expected_codes": [
+          "1.001193"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 3860.0
+      },
+      {
+        "id": "Q02",
+        "group": "tra_cuu_don_gian",
+        "retrieved_codes": [
+          "1.000894",
+          "2.000806",
+          "1.116788",
+          "1.004873",
+          "2.000513",
+          "1.000094",
+          "1.004746",
+          "2.002189"
+        ],
+        "expected_codes": [
+          "1.000894"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 288.8
+      },
+      {
+        "id": "Q03",
+        "group": "tra_cuu_don_gian",
+        "retrieved_codes": [
+          "1.004873",
+          "1.000894",
+          "2.000806",
+          "1.116788",
+          "1.010041",
+          "1.013314"
+        ],
+        "expected_codes": [
+          "1.004873"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 162.1
+      },
+      {
+        "id": "Q04",
+        "group": "tra_cuu_don_gian",
+        "retrieved_codes": [
+          "1.004884",
+          "1.001193",
+          "2.000635",
+          "3.000722",
+          "1.000689",
+          "1.116788",
+          "2.002913"
+        ],
+        "expected_codes": [
+          "1.004884"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 144.8
+      },
+      {
+        "id": "Q05",
+        "group": "tra_cuu_don_gian",
+        "retrieved_codes": [
+          "1.000656",
+          "1.005461",
+          "2.002913",
+          "1.000419"
+        ],
+        "expected_codes": [
+          "1.000656"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 123.5
+      },
+      {
+        "id": "Q06",
+        "group": "tra_cuu_don_gian",
+        "retrieved_codes": [
+          "1.004859",
+          "2.000748",
+          "2.000547"
+        ],
+        "expected_codes": [
+          "1.004859"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 270.6
+      },
+      {
+        "id": "Q07",
+        "group": "tra_cuu_don_gian",
+        "retrieved_codes": [
+          "3.000323",
+          "1.004837",
+          "3.000322",
+          "1.004845",
+          "1.001669"
+        ],
+        "expected_codes": [
+          "1.004837"
+        ],
+        "recall_at_1": 0.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 0.5,
+        "latency_ms": 135.2
+      },
+      {
+        "id": "Q08",
+        "group": "tra_cuu_don_gian",
+        "retrieved_codes": [
+          "2.000635",
+          "2.002516",
+          "1.004884",
+          "1.004746",
+          "3.000722"
+        ],
+        "expected_codes": [
+          "2.000635"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 187.6
+      },
+      {
+        "id": "Q09",
+        "group": "tra_cuu_don_gian",
+        "retrieved_codes": [
+          "2.002189",
+          "2.000554",
+          "2.000806",
+          "2.000513",
+          "2.000547"
+        ],
+        "expected_codes": [
+          "2.002189"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 124.4
+      },
+      {
+        "id": "Q10",
+        "group": "tra_cuu_don_gian",
+        "retrieved_codes": [
+          "1.116788",
+          "2.002913",
+          "1.013313",
+          "3.000722",
+          "1.010040",
+          "1.010041",
+          "1.013314",
+          "1.000894"
+        ],
+        "expected_codes": [
+          "1.116788"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 152.1
+      },
+      {
+        "id": "Q11",
+        "group": "tra_cuu_don_gian",
+        "retrieved_codes": [
+          "1.010041",
+          "1.010040",
+          "1.116789",
+          "1.116788",
+          "2.002516"
+        ],
+        "expected_codes": [
+          "1.010041"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 116.5
+      },
+      {
+        "id": "Q12",
+        "group": "tra_cuu_don_gian",
+        "retrieved_codes": [
+          "1.003677",
+          "1.010040",
+          "1.116789",
+          "1.116788",
+          "2.001159"
+        ],
+        "expected_codes": [
+          "1.003677"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 100.2
+      },
+      {
+        "id": "Q13",
+        "group": "tra_cuu_don_gian",
+        "retrieved_codes": [
+          "2.001159",
+          "1.010040",
+          "1.116789",
+          "1.116788",
+          "1.003677",
+          "1.010041"
+        ],
+        "expected_codes": [
+          "2.001159"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 91.6
+      },
+      {
+        "id": "Q14",
+        "group": "tra_cuu_don_gian",
+        "retrieved_codes": [
+          "1.116789",
+          "1.013314",
+          "1.010040",
+          "1.010041",
+          "1.013313",
+          "1.116788",
+          "1.003677"
+        ],
+        "expected_codes": [
+          "1.116789"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 128.1
+      },
+      {
+        "id": "Q15",
+        "group": "tra_cuu_don_gian",
+        "retrieved_codes": [
+          "2.001159",
+          "1.116789",
+          "1.010040",
+          "1.010041",
+          "1.013313",
+          "1.116788"
+        ],
+        "expected_codes": [
+          "1.116788",
+          "1.116789",
+          "1.010041"
+        ],
+        "recall_at_1": 0.0,
+        "recall_at_3": 0.3333333333333333,
+        "recall_at_5": 0.6666666666666666,
+        "mrr": 0.5,
+        "latency_ms": 95.3
+      },
+      {
+        "id": "Q16",
+        "group": "suy_luan_nhieu_buoc",
+        "retrieved_codes": [
+          "1.004873",
+          "1.000894",
+          "2.000806",
+          "1.116788",
+          "1.013314"
+        ],
+        "expected_codes": [
+          "1.000894",
+          "1.004873"
+        ],
+        "recall_at_1": 0.5,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 125.4
+      },
+      {
+        "id": "Q17",
+        "group": "suy_luan_nhieu_buoc",
+        "retrieved_codes": [
+          "1.116788",
+          "1.013314",
+          "1.013313",
+          "1.000894",
+          "1.010040",
+          "1.010041",
+          "1.001193",
+          "2.002913"
+        ],
+        "expected_codes": [
+          "1.116788",
+          "1.013314"
+        ],
+        "recall_at_1": 0.5,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 123.0
+      },
+      {
+        "id": "Q18",
+        "group": "suy_luan_nhieu_buoc",
+        "retrieved_codes": [
+          "1.116788",
+          "1.000419",
+          "1.013313",
+          "1.013314",
+          "3.000722",
+          "1.010041",
+          "1.000894",
+          "2.002913"
+        ],
+        "expected_codes": [
+          "1.116788",
+          "1.013313"
+        ],
+        "recall_at_1": 0.5,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 97.6
+      },
+      {
+        "id": "Q19",
+        "group": "suy_luan_nhieu_buoc",
+        "retrieved_codes": [
+          "3.000722",
+          "1.116788",
+          "1.001193",
+          "1.013313",
+          "1.000894",
+          "2.002913",
+          "1.010040",
+          "1.013314"
+        ],
+        "expected_codes": [
+          "3.000722",
+          "1.001193",
+          "1.116788"
+        ],
+        "recall_at_1": 0.3333333333333333,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 121.3
+      },
+      {
+        "id": "Q20",
+        "group": "suy_luan_nhieu_buoc",
+        "retrieved_codes": [
+          "1.116788",
+          "1.013314",
+          "1.013313",
+          "3.000722",
+          "2.002913",
+          "1.001193",
+          "1.010040",
+          "1.000894"
+        ],
+        "expected_codes": [
+          "2.002913",
+          "1.000656",
+          "1.116788"
+        ],
+        "recall_at_1": 0.3333333333333333,
+        "recall_at_3": 0.3333333333333333,
+        "recall_at_5": 0.6666666666666666,
+        "mrr": 1.0,
+        "latency_ms": 169.8
+      },
+      {
+        "id": "Q21",
+        "group": "suy_luan_nhieu_buoc",
+        "retrieved_codes": [
+          "2.000635",
+          "1.004884",
+          "1.004746",
+          "1.001193"
+        ],
+        "expected_codes": [
+          "1.004884",
+          "2.000635"
+        ],
+        "recall_at_1": 0.5,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 103.0
+      },
+      {
+        "id": "Q22",
+        "group": "suy_luan_nhieu_buoc",
+        "retrieved_codes": [
+          "1.000689",
+          "1.001695",
+          "1.001022",
+          "1.001193"
+        ],
+        "expected_codes": [
+          "1.000689",
+          "1.001193",
+          "1.001022"
+        ],
+        "recall_at_1": 0.3333333333333333,
+        "recall_at_3": 0.6666666666666666,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 220.0
+      },
+      {
+        "id": "Q23",
+        "group": "suy_luan_nhieu_buoc",
+        "retrieved_codes": [
+          "1.116788",
+          "1.013314",
+          "1.013313",
+          "1.001193",
+          "1.000894",
+          "2.002913",
+          "3.000722",
+          "1.010040"
+        ],
+        "expected_codes": [
+          "1.116788",
+          "1.000894"
+        ],
+        "recall_at_1": 0.5,
+        "recall_at_3": 0.5,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 177.4
+      },
+      {
+        "id": "Q24",
+        "group": "suy_luan_nhieu_buoc",
+        "retrieved_codes": [
+          "1.116789",
+          "1.116788",
+          "1.010040",
+          "1.013313",
+          "1.010041",
+          "3.000722",
+          "1.013314",
+          "2.002913"
+        ],
+        "expected_codes": [
+          "1.010040",
+          "1.116788",
+          "1.116789"
+        ],
+        "recall_at_1": 0.3333333333333333,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 119.1
+      },
+      {
+        "id": "Q25",
+        "group": "suy_luan_nhieu_buoc",
+        "retrieved_codes": [
+          "1.116788",
+          "1.010041",
+          "1.013313",
+          "1.000894",
+          "1.001193",
+          "3.000722",
+          "1.013314",
+          "2.002913"
+        ],
+        "expected_codes": [
+          "1.010041",
+          "1.116788",
+          "1.116789"
+        ],
+        "recall_at_1": 0.3333333333333333,
+        "recall_at_3": 0.6666666666666666,
+        "recall_at_5": 0.6666666666666666,
+        "mrr": 1.0,
+        "latency_ms": 112.2
+      },
+      {
+        "id": "Q26",
+        "group": "suy_luan_nhieu_buoc",
+        "retrieved_codes": [
+          "2.000806",
+          "1.004873",
+          "1.000894",
+          "2.000513"
+        ],
+        "expected_codes": [
+          "2.000806",
+          "1.004873"
+        ],
+        "recall_at_1": 0.5,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 122.9
+      },
+      {
+        "id": "Q27",
+        "group": "suy_luan_nhieu_buoc",
+        "retrieved_codes": [
+          "1.004746",
+          "1.000894",
+          "2.000635",
+          "1.004873",
+          "1.116788",
+          "1.000593"
+        ],
+        "expected_codes": [
+          "1.004746",
+          "2.000635"
+        ],
+        "recall_at_1": 0.5,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 87.8
+      },
+      {
+        "id": "Q28",
+        "group": "kiem_tra_ho_so",
+        "retrieved_codes": [
+          "2.000806",
+          "1.000894",
+          "1.004873",
+          "1.116788",
+          "2.000513"
+        ],
+        "expected_codes": [
+          "1.000894",
+          "1.004873"
+        ],
+        "recall_at_1": 0.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 0.5,
+        "latency_ms": 94.5
+      },
+      {
+        "id": "Q29",
+        "group": "kiem_tra_ho_so",
+        "retrieved_codes": [
+          "1.001193",
+          "1.000689",
+          "1.116788",
+          "3.000722",
+          "1.001022",
+          "2.000528",
+          "1.003583",
+          "1.001695"
+        ],
+        "expected_codes": [
+          "1.001193"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 85.5
+      },
+      {
+        "id": "Q30",
+        "group": "kiem_tra_ho_so",
+        "retrieved_codes": [
+          "1.116788",
+          "1.013314",
+          "1.013313",
+          "2.002913",
+          "3.000722",
+          "1.010040",
+          "1.001193",
+          "1.010041"
+        ],
+        "expected_codes": [
+          "1.116788"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 117.7
+      },
+      {
+        "id": "Q31",
+        "group": "kiem_tra_ho_so",
+        "retrieved_codes": [
+          "1.116788",
+          "1.013314",
+          "1.013313",
+          "2.002913",
+          "3.000722",
+          "1.010040",
+          "1.001193",
+          "1.000894"
+        ],
+        "expected_codes": [
+          "1.116788",
+          "1.013314"
+        ],
+        "recall_at_1": 0.5,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 98.9
+      },
+      {
+        "id": "Q32",
+        "group": "kiem_tra_ho_so",
+        "retrieved_codes": [
+          "1.116788",
+          "1.013314",
+          "1.013313",
+          "2.002913",
+          "3.000722",
+          "1.010041",
+          "1.010040",
+          "1.000894"
+        ],
+        "expected_codes": [
+          "1.116788"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 89.4
+      },
+      {
+        "id": "Q33",
+        "group": "kiem_tra_ho_so",
+        "retrieved_codes": [
+          "1.116788",
+          "2.000547",
+          "1.013313",
+          "3.000722",
+          "1.000894",
+          "1.001193",
+          "2.002913",
+          "1.013314"
+        ],
+        "expected_codes": [
+          "1.116788"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 104.4
+      },
+      {
+        "id": "Q34",
+        "group": "kiem_tra_ho_so",
+        "retrieved_codes": [
+          "1.116789",
+          "1.116788",
+          "1.010040",
+          "1.013313",
+          "1.010041",
+          "2.002913",
+          "3.000722",
+          "1.013314"
+        ],
+        "expected_codes": [
+          "1.116789"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 101.8
+      },
+      {
+        "id": "Q35",
+        "group": "kiem_tra_ho_so",
+        "retrieved_codes": [
+          "1.000656",
+          "1.005461",
+          "2.002913",
+          "1.000419"
+        ],
+        "expected_codes": [
+          "1.000656"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 94.1
+      },
+      {
+        "id": "Q36",
+        "group": "kiem_tra_ho_so",
+        "retrieved_codes": [
+          "1.004873",
+          "2.000806",
+          "1.000894",
+          "2.000554",
+          "1.013314"
+        ],
+        "expected_codes": [
+          "1.004873"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 103.9
+      },
+      {
+        "id": "Q37",
+        "group": "kiem_tra_ho_so",
+        "retrieved_codes": [
+          "1.004859",
+          "1.004884",
+          "2.000635",
+          "1.000689",
+          "1.001695"
+        ],
+        "expected_codes": [
+          "1.004859"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 87.5
+      },
+      {
+        "id": "Q38",
+        "group": "kiem_tra_ho_so",
+        "retrieved_codes": [
+          "1.004884",
+          "2.000522",
+          "2.000635",
+          "1.004772",
+          "2.000547",
+          "1.000689"
+        ],
+        "expected_codes": [
+          "1.004884"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 82.5
+      },
+      {
+        "id": "Q39",
+        "group": "kiem_tra_ho_so",
+        "retrieved_codes": [
+          "1.001022",
+          "1.000689",
+          "1.001193",
+          "2.000779"
+        ],
+        "expected_codes": [
+          "1.001022"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 94.1
+      },
+      {
+        "id": "Q40",
+        "group": "huong_dan_thuc_hien",
+        "retrieved_codes": [
+          "3.000722",
+          "1.116788",
+          "1.001193",
+          "1.013313",
+          "2.002913",
+          "1.010040",
+          "1.000894",
+          "1.010041"
+        ],
+        "expected_codes": [
+          "3.000722"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 89.8
+      },
+      {
+        "id": "Q41",
+        "group": "huong_dan_thuc_hien",
+        "retrieved_codes": [
+          "1.001193",
+          "3.000722",
+          "1.000689",
+          "1.116788",
+          "2.000528",
+          "1.004884",
+          "1.004772",
+          "2.002913"
+        ],
+        "expected_codes": [
+          "1.001193"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 76.5
+      },
+      {
+        "id": "Q42",
+        "group": "huong_dan_thuc_hien",
+        "retrieved_codes": [
+          "1.116788",
+          "1.116789",
+          "1.013313",
+          "2.002913",
+          "3.000722",
+          "1.000894",
+          "1.001193",
+          "1.013314"
+        ],
+        "expected_codes": [
+          "1.116788"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 115.0
+      },
+      {
+        "id": "Q43",
+        "group": "huong_dan_thuc_hien",
+        "retrieved_codes": [
+          "1.116788",
+          "2.000547",
+          "1.013313",
+          "3.000722",
+          "2.002913",
+          "1.000894",
+          "1.001193",
+          "1.010040"
+        ],
+        "expected_codes": [
+          "1.116788"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 76.3
+      },
+      {
+        "id": "Q44",
+        "group": "huong_dan_thuc_hien",
+        "retrieved_codes": [
+          "1.116788",
+          "1.013314",
+          "1.013313",
+          "2.002913",
+          "3.000722",
+          "1.010040",
+          "1.010041",
+          "1.000894"
+        ],
+        "expected_codes": [
+          "1.116788"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 93.8
+      },
+      {
+        "id": "Q45",
+        "group": "huong_dan_thuc_hien",
+        "retrieved_codes": [
+          "1.116788",
+          "1.010040",
+          "1.013313",
+          "2.002913",
+          "3.000722",
+          "1.010041",
+          "1.013314",
+          "1.000894"
+        ],
+        "expected_codes": [
+          "1.116788"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 77.5
+      },
+      {
+        "id": "Q46",
+        "group": "huong_dan_thuc_hien",
+        "retrieved_codes": [
+          "1.116789",
+          "1.013314",
+          "1.010040",
+          "1.013313",
+          "1.010041",
+          "1.116788",
+          "1.003677"
+        ],
+        "expected_codes": [
+          "1.116789"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 129.9
+      },
+      {
+        "id": "Q47",
+        "group": "huong_dan_thuc_hien",
+        "retrieved_codes": [
+          "1.004746",
+          "2.000806",
+          "2.000635",
+          "1.004873",
+          "1.000894",
+          "1.000593",
+          "1.000094",
+          "2.000513"
+        ],
+        "expected_codes": [
+          "1.000894"
+        ],
+        "recall_at_1": 0.0,
+        "recall_at_3": 0.0,
+        "recall_at_5": 1.0,
+        "mrr": 0.2,
+        "latency_ms": 87.8
+      },
+      {
+        "id": "Q48",
+        "group": "huong_dan_thuc_hien",
+        "retrieved_codes": [
+          "1.010041",
+          "1.010040",
+          "1.116789",
+          "1.116788",
+          "2.002516"
+        ],
+        "expected_codes": [
+          "1.010041"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 73.7
+      },
+      {
+        "id": "Q49",
+        "group": "huong_dan_thuc_hien",
+        "retrieved_codes": [
+          "1.116788",
+          "2.002913",
+          "1.013313",
+          "3.000722",
+          "1.001193",
+          "1.010040",
+          "1.000894",
+          "1.010041"
+        ],
+        "expected_codes": [
+          "2.002913"
+        ],
+        "recall_at_1": 0.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 0.5,
+        "latency_ms": 80.7
+      },
+      {
+        "id": "Q50",
+        "group": "huong_dan_thuc_hien",
+        "retrieved_codes": [
+          "2.001159",
+          "1.003677",
+          "1.010040"
+        ],
+        "expected_codes": [
+          "2.001159"
+        ],
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "latency_ms": 80.6
+      }
+    ]
+  }
+}

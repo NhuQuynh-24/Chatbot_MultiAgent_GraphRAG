@@ -1,0 +1,22 @@
+{
+  "tong_so_thu_tuc": 49,
+  "phan_bo_linh_vuc": {
+    "Hộ tịch": 39,
+    "Cư trú": 8,
+    "Liên thông Hộ tịch - Cư trú": 2
+  },
+  "tong_thanh_phan_ho_so": 996,
+  "tong_buoc_thuc_hien": 104,
+  "tong_dieu_kien": 9,
+  "so_van_ban_phap_ly_duy_nhat": 34,
+  "so_co_quan_thuc_hien_duy_nhat": 6,
+  "so_lien_ket_cheo_thu_tuc": 19,
+  "danh_sach_co_quan": [
+    "Công an cấp xã",
+    "Cơ quan bảo hiểm xã hội",
+    "Cơ quan quản lý cơ sở dữ liệu hộ tịch điện tử",
+    "Phòng Tư pháp",
+    "Sở Tư pháp",
+    "Ủy ban nhân dân cấp xã"
+  ]
+}

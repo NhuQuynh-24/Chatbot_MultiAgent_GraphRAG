@@ -1,0 +1,450 @@
+{
+  "catalog_meta": {
+    "stt": 13,
+    "ma_thu_tuc": "1.004746",
+    "ten_thu_tuc": "Thủ tục đăng ký lại kết hôn",
+    "linh_vuc": "Hộ tịch",
+    "co_quan_ban_hanh": "Bộ Tư pháp",
+    "co_quan_thuc_hien": "UBND cấp xã",
+    "url": "https://dichvucong.gov.vn/thu-tuc-hanh-chinh/019d2bfd-6711-733d-b674-f82cb6606242"
+  },
+  "api_data": {
+    "id": "019d2bfd-6711-733d-b674-f82cb6606242",
+    "code": "1.004746",
+    "codeNotation": "1.004746",
+    "executionSteps": [
+      {
+        "name": "",
+        "description": "- Nếu lựa chọn hình thức nộp hồ sơ trực tiếp, người yêu cầu đăng ký lại kết hôn nộp hồ sơ đăng ký lại kết hôn tại Trung tâm phục vụ hành chính công có thẩm quyền nộp lệ phí nếu thuộc trường hợp phải nộp lệ phí đăng ký lại kết hôn. \n- Nếu lựa chọn hình thức nộp hồ sơ trực tuyến, người yêu cầu đăng ký lại kết hôn truy cập Cổng dịch vụ công quốc gia hoặc Ứng dụng định danh quốc gia.\nNgười yêu cầu đăng ký lại kết hôn trực tuyến cung cấp thông tin theo mẫu hộ tịch điện tử tương tác đăng ký lại kết hôn, đính kèm bản chụp hoặc bản sao điện tử các giấy tờ, tài liệu theo quy định; nộp phí, lệ phí thông qua chức năng thanh toán trực tuyến hoặc bằng cách thức khác theo quy định pháp luật, hoàn tất việc nộp hồ sơ.\n- Cán bộ tiếp nhận hồ sơ tại Trung tâm Phục vụ hành chính công có trách nhiệm kiểm tra tính chính xác, đầy đủ, thống nhất, hợp lệ của hồ sơ. \n(i) Trường hợp hồ sơ đầy đủ, hợp lệ thì tiếp nhận hồ sơ, có Phiếu hẹn, trả kết quả cho người yêu cầu (nếu người yêu cầu nộp hồ sơ trực tiếp) hoặc gửi ngay Phiếu hẹn, trả kết quả qua thư điện tử hoặc gửi tin nhắn hẹn trả kết quả qua điện thoại di động cho người yêu cầu (nếu người yêu cầu nộp hồ sơ trực tuyến), đồng thời chuyển hồ sơ để công chức tư pháp - hộ tịch xử lý; trường hợp tiếp nhận hồ sơ tại Trung tâm Phục vụ hành chính công cấp tỉnh, cán bộ tiếp nhận hồ sơ chuyển hồ sơ đến Ủy ban nhân dân cấp xã có thẩm quyền xử lý.\n(ii) Trường hợp hồ sơ chưa đầy đủ, hợp lệ thì cán bộ tiếp nhận hồ sơ thông báo cho người yêu cầu bổ sung, hoàn thiện hồ sơ, nêu rõ loại giấy tờ, nội dung cần bổ sung để người yêu cầu bổ sung, hoàn thiện. Sau khi hồ sơ được bổ sung, thực hiện lại bước (i);\n (iii) Nếu người yêu cầu đăng ký lại kết hôn không bổ sung, hoàn thiện được hồ sơ thì báo cáo Lãnh đạo Trung tâm Phục vụ hành chính công có văn bản từ chối giải quyết yêu cầu đăng ký lại kết hôn. \n- Công chức tư pháp - hộ tịch thẩm tra hồ sơ (thẩm tra tính thống nhất, hợp lệ của các thông tin trong hồ sơ, giấy tờ, tài liệu do người yêu cầu nộp, xuất trình hoặc đính kèm). \n+ Trường hợp hồ sơ cần bổ sung, hoàn thiện hoặc không đủ điều kiện giải quyết, phải từ chối thì công chức tư pháp - hộ tịch gửi thông báo về tình trạng hồ sơ tới Trung tâm Phục vụ hành chính công để thông báo cho người nộp hồ sơ – thực hiện lại bước (ii) hoặc (iii); \n+ Trường hợp cần phải kiểm tra, xác minh làm rõ hoặc do nguyên nhân khác mà không thể trả kết quả đúng thời gian đã hẹn thì công chức tư pháp - hộ tịch lập Phiếu xin lỗi và hẹn lại ngày trả kết quả, trong đó nêu rõ lý do chậm trả kết quả và thời gian hẹn trả kết quả, chuyển Trung tâm Phục vụ hành chính công để trả cho người yêu cầu (nếu người yêu cầu nộp hồ sơ trực tiếp), hoặc gửi Phiếu xin lỗi và hẹn lại ngày trả kết quả qua thư điện tử hoặc gửi tin nhắn qua điện thoại di động cho người yêu cầu (nếu người yêu cầu nộp hồ sơ trực tuyến).\nNếu việc đăng ký lại kết hôn thực hiện tại Ủy ban nhân dân cấp xã không phải là nơi đã đăng ký kết hôn trước đây thì công chức tư pháp - hộ tịch thực hiện tra cứu thông tin về việc đăng ký kết hôn trước đây của người yêu cầu trên Cơ sở dữ liệu hộ tịch điện tử thông qua nghiệp vụ cấp bản sao, kết quả tra cứu là căn cứ xác định đủ điều kiện hoặc không đủ điều kiện đăng ký lại.\n- Khi thấy hồ sơ đầy đủ, hợp lệ, đúng quy định:\n+  Trường hợp tiếp nhận hồ sơ đăng ký lại kết hôn theo hình thức trực tiếp, thì công chức tư pháp - hộ tịch thực hiện ghi vào Sổ đăng ký kết hôn, cập nhật thông tin đăng ký lại kết hôn trên Phần mềm đăng ký, quản lý hộ tịch điện tử dùng chung.         \n+ Trường hợp tiếp nhận hồ sơ đăng ký lại kết hôn theo hình thức trực tuyến, công chức tư pháp - hộ tịch gửi lại biểu mẫu Giấy chứng nhận kết hôn điện tử với thông tin đầy đủ cho người yêu cầu qua thư điện tử hoặc thiết bị số.     \nNgười yêu cầu có trách nhiệm kiểm tra tính chính xác, đầy đủ của các thông tin trên biểu mẫu Giấy chứng nhận kết hôn điện tử và xác nhận (tối đa một ngày).\nNếu người yêu cầu xác nhận thông tin đã thống nhất, đầy đủ hoặc không có phản hồi sau thời hạn một ngày thì công chức tư pháp - hộ tịch thực hiện ghi vào Sổ đăng ký kết hôn, cập nhật thông tin đăng ký lại kết hôn trên Phần mềm đăng ký, quản lý hộ tịch điện tử dùng chung.         \n- Công chức tư pháp - hộ tịch in Giấy chứng nhận kết hôn, trình Lãnh đạo Ủy ban nhân dân cấp xã ký, chuyển tới Trung tâm Phục vụ hành chính công để trả kết quả cho người yêu cầu.\n- Người yêu cầu đăng ký lại kết hôn (hai bên nam, nữ phải có mặt, xuất trình giấy tờ tuỳ thân để đối chiếu) kiểm tra thông tin trên Giấy chứng nhận kết hôn, trong Sổ đăng ký kết hôn, và ký tên vào Sổ đăng ký kết hôn, ký tên vào Giấy chứng nhận kết hôn, mỗi bên nam, nữ nhận 01 bản chính Giấy chứng nhận kết hôn.\n"
+      },
+      {
+        "name": "*Lưu ý:",
+        "description": "* Lưu ý \n- Cá nhân có quyền lựa chọn thực hiện thủ tục hành chính về hộ tịch tại cơ quan đăng ký hộ tịch nơi cư trú; nơi cư trú của cá nhân được xác định theo quy định của pháp luật về cư trú. Trường hợp cá nhân lựa chọn thực hiện thủ tục hành chính về hộ tịch không phải tại Ủy ban nhân dân cấp xã nơi thường trú hoặc nơi tạm trú thì Ủy ban nhân dân cấp xã nơi tiếp nhận yêu cầu có trách nhiệm hỗ trợ người dân nộp hồ sơ đăng ký hộ tịch trực tuyến đến đúng cơ quan có thẩm quyền theo quy định.\n- Đối với giấy tờ nộp, xuất trình nếu người yêu cầu nộp hồ sơ theo hình thức trực tiếp:\n+ Người yêu cầu đăng ký hộ tịch có thể nộp bản sao được chứng thực từ bản chính hoặc bản sao được cấp từ sổ gốc (sau đây gọi là bản sao) hoặc bản chụp kèm theo bản chính, bản điện tử các giấy tờ này, bao gồm cả giấy tờ được tích hợp, hiển thị trên Ứng dụng định danh quốc gia. \nTrường hợp người yêu cầu nộp bản chụp kèm theo bản chính giấy tờ thì người tiếp nhận có trách nhiệm kiểm tra, đối chiếu bản chụp với bản chính và ký xác nhận, không được yêu cầu nộp bản sao giấy tờ đó.\nĐối với giấy tờ xuất trình khi đăng ký hộ tịch, người tiếp nhận có trách nhiệm kiểm tra, đối chiếu, ghi lại thông tin hoặc chụp lại, ký xác nhận để lưu trong hồ sơ và trả lại cho người xuất trình, không được yêu cầu nộp bản sao hoặc bản chụp giấy tờ đó.\n+ Người tiếp nhận có trách nhiệm tiếp nhận đúng, đủ hồ sơ đăng ký hộ tịch theo quy định của pháp luật hộ tịch, không được yêu cầu người đăng ký hộ tịch nộp thêm giấy tờ mà pháp luật hộ tịch không quy định phải nộp.\nNgười tiếp nhận hồ sơ thực hiện khai thác thông tin trong Cơ sở dữ liệu quốc gia về dân cư theo quy định pháp luật nếu người yêu cầu đăng ký hộ tịch đã cung cấp họ, chữ đệm, tên; ngày, tháng, năm sinh; số định danh cá nhân/thẻ căn cước công dân/thẻ căn cước/căn cước điện tử. Trường hợp các thông tin cần khai thác không có trong Cơ sở dữ liệu quốc gia về dân cư thì đề nghị người yêu cầu kê khai đầy đủ. \n+ Trường hợp người yêu cầu đăng ký hộ tịch cung cấp thông tin về giấy tờ hộ tịch của cá nhân đã được đăng ký, cơ quan đăng ký hộ tịch có trách nhiệm tra cứu thông tin trên Hệ thống thông tin giải quyết thủ tục hành chính cấp tỉnh thông qua kết nối với Cơ sở dữ liệu hộ tịch điện tử, Cơ sở dữ liệu quốc gia về dân cư. Trường hợp không tra cứu được do không có thông tin trong Cơ sở dữ liệu hộ tịch điện tử, Cơ sở dữ liệu quốc gia về dân cư thì cơ quan đăng ký hộ tịch yêu cầu người đi đăng ký hộ tịch nộp/xuất trình giấy tờ liên quan để chứng minh.\n+ Trường hợp giấy tờ, tài liệu là giấy tờ hộ tịch hoặc giấy tờ cá nhân thuộc nhóm giấy tờ có thể được thay thế bằng dữ liệu (giấy tờ tùy thân; giấy tờ chứng minh về nơi cư trú; Thẻ bảo hiểm y tế) thì cung cấp các thông tin về giấy tờ, tài liệu đó theo hướng dẫn của cơ quan chủ quản cơ sở dữ liệu, cơ quan đăng ký hộ tịch có trách nhiệm tra cứu, khai thác thông tin, giấy tờ, tài liệu đó thông qua kết nối với Cơ sở dữ liệu hộ tịch điện tử, Cơ sở dữ liệu quốc gia về dân cư, cơ sở dữ liệu khác có liên quan.\n- Khi đến cơ quan đăng ký hộ tịch nhận kết quả (Giấy chứng nhận kết hôn), hai bên nam, nữ có yêu cầu đăng ký lại kết hôn xuất trình giấy tờ tuỳ thân, nộp các giấy tờ là thành phần hồ sơ đăng ký lại kết hôn theo quy định pháp luật hộ tịch. \n- Giấy tờ do cơ quan có thẩm quyền của nước ngoài cấp, công chứng hoặc xác nhận để sử dụng cho việc đăng ký hộ tịch tại Việt Nam phải được hợp pháp hóa lãnh sự theo quy định của pháp luật, trừ trường hợp được miễn theo điều ước quốc tế mà Việt Nam là thành viên.\n- Trường hợp người yêu cầu đăng ký lại kết hôn không cung cấp được giấy tờ nêu trên quy định hoặc giấy tờ nộp, xuất trình bị tẩy xóa, sửa chữa, làm giả thì cơ quan đăng ký hộ tịch có thẩm quyền hủy bỏ kết quả đăng ký lại kết hôn.\n"
+      }
+    ],
+    "executionMethods": [
+      {
+        "submissionMethod": "ONLINE",
+        "processingTime": 5,
+        "processingTimeUnit": "OTHER",
+        "fees": [
+          {
+            "type": "SERVICE_FEE",
+            "value": 0,
+            "description": "Mức lệ phí cụ thể do Hội đồng nhân dân tỉnh, thành phố trực thuộc Trung ương quyết định. Miễn lệ phí cho người thuộc gia đình có công với cách mạng; người thuộc hộ nghèo; người khuyết tật."
+          }
+        ]
+      },
+      {
+        "submissionMethod": "POSTAL",
+        "processingTime": 5,
+        "processingTimeUnit": "OTHER",
+        "fees": [
+          {
+            "type": "SERVICE_FEE",
+            "value": 0,
+            "description": "(Mức lệ phí cụ thể do Hội đồng nhân dân tỉnh, thành phố trực thuộc Trung ương quyết định. Miễn lệ phí cho người thuộc gia đình có công với cách mạng; người thuộc hộ nghèo; người khuyết tật.)"
+          }
+        ]
+      },
+      {
+        "submissionMethod": "DIRECT",
+        "processingTime": 5,
+        "processingTimeUnit": "OTHER",
+        "fees": [
+          {
+            "type": "SERVICE_FEE",
+            "value": 0,
+            "description": "Mức lệ phí cụ thể do Hội đồng nhân dân tỉnh, thành phố trực thuộc Trung ương quyết định. Miễn lệ phí cho người thuộc gia đình có công với cách mạng; người thuộc hộ nghèo; người khuyết tật."
+          }
+        ]
+      }
+    ],
+    "description": "",
+    "name": "Thủ tục đăng ký lại kết hôn",
+    "decisionNo": "",
+    "executionCases": [
+      {
+        "name": "* Giấy tờ phải nộp:",
+        "profileComponents": [
+          {
+            "profileComponentId": "019d2bb8-71b7-70f3-80d9-1c249cf54c98",
+            "originalQty": 0,
+            "copyQty": 1,
+            "required": false,
+            "hasElectronicForm": false,
+            "source": "",
+            "name": "Bản sao Giấy chứng nhận kết hôn được cấp trước đây. Nếu không có bản sao Giấy chứng nhận kết hôn thì nộp bản sao hồ sơ, giấy tờ cá nhân có các thông tin liên quan đến nội dung đăng ký kết hôn.",
+            "code": "000.00.00.G15-KQ003520",
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "name": "* Giấy tờ phải xuất trình:",
+        "profileComponents": [
+          {
+            "profileComponentId": "019d2bb8-71b8-7770-8066-b5f171d93b53",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": false,
+            "source": "",
+            "name": "- Hộ chiếu/Thẻ căn cước công dân/Thẻ căn cước/Căn cước điện tử/Giấy chứng nhận căn cước hoặc các giấy tờ khác có dán ảnh và thông tin cá nhân do cơ quan có thẩm quyền cấp, còn giá trị sử dụng (sau đây gọi tắt là giấy tờ tùy thân) để chứng minh về nhân thân khi làm thủ tục trực tiếp tại cơ quan đăng ký hộ tịch.",
+            "code": "000.00.00.G15-KQ004946",
+            "attachments": []
+          },
+          {
+            "profileComponentId": "019d2bb8-71b8-7770-8067-b4b0bb4767db",
+            "originalQty": 0,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": false,
+            "source": "",
+            "name": "Trường hợp các thông tin cá nhân trong các giấy tờ này đã có trong Cơ sở dữ liệu quốc gia về dân cư, Cơ sở dữ liệu hộ tịch điện tử, được hệ thống điền tự động thì không phải tải lên (theo hình thức trực tuyến)",
+            "code": "000.00.00.G15-KQ005010",
+            "attachments": []
+          },
+          {
+            "profileComponentId": "019d2bb8-71b7-70f3-80df-2ef33cc2edf2",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": false,
+            "source": "",
+            "name": "- Giấy tờ chứng minh nơi cư trú để xác định thẩm quyền (nếu việc đăng ký lại kết hôn thực hiện tại Ủy ban nhân dân cấp xã không phải là nơi đăng ký kết hôn trước đây) trong trường hợp cơ quan đăng ký hộ tịch không thể khai thác được thông tin về nơi cư trú của công dân theo các phương thức quy định tại khoản 2 Điều 14 Nghị định số 104/2022/NĐ-CP ngày 21/12/2022 của Chính phủ. Trường hợp các thông tin về giấy tờ chứng minh nơi cư trú đã được khai thác từ Cơ sở dữ liệu quốc gia về dân cư bằng các phương thức này thì người có yêu cầu không phải xuất trình (theo hình thức trực tiếp) hoặc tải lên (theo hình thức trực tuyến).",
+            "code": "000.00.00.G15-KQ003907",
+            "attachments": []
+          },
+          {
+            "profileComponentId": "019d2bb8-71b9-719f-84e6-46f6b26ad52b",
+            "originalQty": 0,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": false,
+            "source": "",
+            "name": "- Trường hợp gửi hồ sơ qua hệ thống bưu chính thì phải gửi kèm theo bản sao có chứng thực các giấy tờ phải xuất trình nêu trên.",
+            "code": "000.00.00.G15-KQ1475",
+            "attachments": []
+          },
+          {
+            "profileComponentId": "019d2bb8-71b8-7770-8067-b1486d98aa54",
+            "originalQty": 0,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": false,
+            "source": "",
+            "name": "Trường hợp không khai thác được thông tin hoặc thông tin khai thác được không đầy đủ, không chính xác thì cơ quan đăng ký hộ tịch yêu cầu người đi đăng ký hộ tịch xuất trình bản chính giấy tờ để chứng minh, đồng thời đề nghị người đi đăng ký hộ tịch cập nhật, điều chỉnh thông tin trong các cơ sở dữ liệu theo quy định của pháp luật.",
+            "code": "000.00.00.G15-KQ005009",
+            "attachments": []
+          },
+          {
+            "profileComponentId": "019d2bb8-71b8-7770-8067-ac55a4e7f9d0",
+            "originalQty": 0,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": false,
+            "source": "",
+            "name": "Trường hợp giấy tờ tùy thân sử dụng là: Hộ chiếu, Thẻ căn cước, Căn cước công dân, Giấy chứng nhận căn cước thì người có yêu cầu đăng ký hộ tịch chỉ cần cung cấp thông tin số định danh cá nhân hoặc thông tin về giấy tờ (số, ngày/tháng/năm cấp), cơ quan đăng ký hộ tịch có trách nhiệm tra cứu thông tin thông qua kết nối với Cơ sở dữ liệu hộ tịch điện tử, Cơ sở dữ liệu quốc gia về dân cư hoặc cơ sở dữ liệu khác có liên quan để đối chiếu, khai thác dữ liệu.",
+            "code": "000.00.00.G15-KQ005008",
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "name": "",
+        "profileComponents": [
+          {
+            "profileComponentId": "019d2bb8-71b7-70f3-80d9-10f98b9229e9",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": false,
+            "source": "",
+            "name": "- Tờ khai đăng ký lại kết hôn theo mẫu (nếu người có yêu cầu lựa chọn nộp hồ sơ theo hình thức trực tiếp);",
+            "code": "000.00.00.G15-KQ003517",
+            "attachments": []
+          },
+          {
+            "profileComponentId": "019d2bb8-71b7-70f3-80e0-59a53a9422c5",
+            "originalQty": 1,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": false,
+            "source": "",
+            "name": "- Mẫu hộ tịch điện tử tương tác đăng ký lại kết hôn",
+            "code": "000.00.00.G15-KQ003982",
+            "attachments": []
+          },
+          {
+            "profileComponentId": "019d2bb8-71b7-70f3-80e0-e25dc8dc453a",
+            "originalQty": 0,
+            "copyQty": 0,
+            "required": false,
+            "hasElectronicForm": false,
+            "source": "",
+            "name": "- Người có yêu cầu đăng ký lại kết hôn thực hiện việc nộp/xuất trình (theo hình thức trực tiếp) hoặc tải lên (theo hình thức trực tuyến) các giấy tờ sau:",
+            "code": "000.00.00.G15-KQ004016",
+            "attachments": []
+          }
+        ]
+      }
+    ],
+    "formalityTargetType": [],
+    "formalityType": "ASSIGNED_REGULATION",
+    "state": "UPDATED",
+    "isInternal": false,
+    "type": "STANDARD",
+    "isWard": true,
+    "isProvince": false,
+    "isMinistry": false,
+    "isOtherAgency": false,
+    "isUndetermined": false,
+    "isVertical": false,
+    "isFullProcess": false,
+    "isSharedService": false,
+    "note": "",
+    "keywords": "",
+    "categoryIds": [
+      "019d2bbb-69ee-7079-a6b4-536173b5e483"
+    ],
+    "serviceGroupIds": [],
+    "legalBasisIds": [
+      "019d2bb3-5d7e-72d1-afe8-3ac91da2e6b0",
+      "019d2bb3-5d86-7760-a638-17aea53606d5",
+      "019d2bb3-5d7e-72d1-afe7-8a1cb4887092",
+      "019d2bb3-5d7e-72d1-afe5-4a3d84ebccdb",
+      "019d2bb3-5d7d-7398-be52-4d0d0e816882",
+      "019d2bb3-5d7e-72d1-afe9-9d8e94b33af1",
+      "019d2bb3-5d7e-72d1-afe9-c76312281acc",
+      "019d2bb3-5d87-7195-a446-a009449a7d98",
+      "019d2bb3-5d86-7760-a63b-4a861344d691",
+      "019d2bb3-5d7f-719e-b470-22af3c5ee091",
+      "019d2bb3-5d86-7760-a63c-96a998f803cc",
+      "019d2bb3-5d86-7760-a642-cb60cc107a28",
+      "019d2bb3-5d7d-7398-be4f-24cb929dcc49",
+      "019d2bb3-5d84-71c5-b673-b79d48c2c30b",
+      "019d2bb3-5d7e-72d1-afe4-f1309f15bfa5"
+    ],
+    "resultIds": [
+      "019d2bb2-1c78-7725-a74f-cd6a5c4eaa86"
+    ],
+    "subjectTypeIds": [
+      "019b698a-6087-75ab-84ce-69f9a05c4feb"
+    ],
+    "departmentExecutingIds": [
+      "019d2be3-6a81-771b-b67e-e228d0bb056f"
+    ],
+    "departmentAuthorityIds": [
+      "019d2be3-6a81-771b-b67e-e228d0bb056f"
+    ],
+    "departmentAuthorizedIds": [],
+    "departmentCoordinatingIds": [],
+    "categoriesDetails": [
+      {
+        "id": "019d2bbb-69ee-7079-a6b4-536173b5e483",
+        "name": "Hộ tịch",
+        "code": "G15-TP07"
+      }
+    ],
+    "departmentDetails": [],
+    "departmentsExecuting": [
+      {
+        "id": "019d2be3-6a81-771b-b67e-e228d0bb056f",
+        "name": "Ủy ban Nhân dân xã, phường, thị trấn.",
+        "code": "000.00.UB.003"
+      }
+    ],
+    "departmentsAuthority": [
+      {
+        "id": "019d2be3-6a81-771b-b67e-e228d0bb056f",
+        "name": "Ủy ban Nhân dân xã, phường, thị trấn.",
+        "code": "000.00.UB.003"
+      }
+    ],
+    "departmentsAuthorized": [],
+    "departmentsCoordinating": [],
+    "unitGroupExecutingIds": [],
+    "unitGroupAuthorityIds": [],
+    "unitGroupAuthorizedIds": [],
+    "unitGroupCoordinatingIds": [],
+    "unitGroupsExecuting": [],
+    "unitGroupsAuthority": [],
+    "unitGroupsAuthorized": [],
+    "unitGroupsCoordinating": [],
+    "serviceGroupsDetails": [],
+    "legalBasisesDetails": [
+      {
+        "id": "019d2bb3-5d7e-72d1-afe5-4a3d84ebccdb",
+        "name": "Thông tư số 03/2023/TT-BTP ngày 02/8/2023 của Bộ trưởng Bộ Tư pháp",
+        "code": "Thông tư số 03/2023/TT-BTP"
+      },
+      {
+        "id": "019d2bb3-5d86-7760-a63c-96a998f803cc",
+        "name": "Thông tư sửa đổi, bổ sung một số điều của Thông tư số 85/2019/TT-BTC ngày 29/11/2019 của Bộ Tài chính hướng dẫn về phí và lệ phí thuộc thẩm quyền quyết định của Hội đồng nhân dân tỉnh, thành phố trực thuộc Trung ương.",
+        "code": "106/2021/TT-BTC"
+      },
+      {
+        "id": "019d2bb3-5d7e-72d1-afe4-f1309f15bfa5",
+        "name": "Sửa đổi, bổ sung một số điều của Thông tư số 02/2020/TT-BTP ngày 08/4/2020 của Bộ trưởng Bộ Tư pháp ban hành, hướng dẫn sử dụng, quản lý mẫu sổ quốc tịch và mẫu giấy tờ về quốc tịch và Thông tư số 04/2020/TT-BTP ngày 28/5/2020 của Bộ trưởng Bộ Tư pháp quy định chi tiết thi hành một số điều của Luật Hộ tịch và Nghị định  số 123/2015/NĐ-CP ngày 15/11/2015 của Chính phủ quy định chi tiết  một số điều và biện pháp thi hành Luật Hộ tịch",
+        "code": "04/2024/TT-BTP"
+      },
+      {
+        "id": "019d2bb3-5d86-7760-a638-17aea53606d5",
+        "name": "Thông tư quy định chi tiết một số điều và biện pháp thi hành Nghị định số 87/2020/NĐ-CP ngày 28 tháng 7 năm 2020 của Chính phủ quy định về Cơ sở dữ liệu hộ tịch điện tử, đăng ký hộ tịch trực tuyến",
+        "code": "01/2022/TT-BTP"
+      },
+      {
+        "id": "019d2bb3-5d7e-72d1-afe7-8a1cb4887092",
+        "name": "Nghị định sửa đổi, bổ sung một số điều của các Nghị định trong lĩnh vực hộ tịch, quốc tịch, chứng thực.",
+        "code": "07/2025/NĐ-CP"
+      },
+      {
+        "id": "019d2bb3-5d7d-7398-be52-4d0d0e816882",
+        "name": "Hướng dẫn Luật hộ tịch và Nghị định 123/2015/NĐ-CP hướng dẫn Luật hộ tịch do Bộ trưởng Bộ Tư pháp ban hành",
+        "code": "04/2020/TT-BTP"
+      },
+      {
+        "id": "019d2bb3-5d7e-72d1-afe9-9d8e94b33af1",
+        "name": "Nghị định số 120/2025/NĐ-CP ngày 11/6/2025 của Chính phủ quy định về phân định thẩm quyền của chính quyền địa phương 02 cấp trong lĩnh vực quản lý nhà nước của Bộ Tư pháp.",
+        "code": "120/2025/NĐ-CP"
+      },
+      {
+        "id": "019d2bb3-5d7f-719e-b470-22af3c5ee091",
+        "name": "Nghị quyết số 66.7/2025/NQ-CP của Chính phủ: Quy định cắt giảm, đơn giản hóa thủ tục hành chính dựa trên dữ liệu",
+        "code": "66.7/2025/NQ-CP"
+      },
+      {
+        "id": "019d2bb3-5d84-71c5-b673-b79d48c2c30b",
+        "name": "Luật 60/2014/QH13",
+        "code": "60/2014/QH13"
+      },
+      {
+        "id": "019d2bb3-5d7e-72d1-afe9-c76312281acc",
+        "name": "Nghị định số 123/2015/NĐ-CP ngày 15/11/2015 của  Chính phủ quy định chi tiết một số điều và biện pháp thi  hành Luật Hộ tịch",
+        "code": "123/2015/NĐ-CP"
+      },
+      {
+        "id": "019d2bb3-5d87-7195-a446-a009449a7d98",
+        "name": " Nghị định quy định về Cơ sở dữ liệu hộ tịch điện tử, đăng ký hộ tịch trực tuyến",
+        "code": "87/2020/NĐ-CP"
+      },
+      {
+        "id": "019d2bb3-5d86-7760-a63b-4a861344d691",
+        "name": "Thông tư số 08/2025/TT-BTP ngày 12/6/2025 của Bộ trưởng Bộ Tư pháp quy định về phân định thẩm quyền của chính quyền địa phương 02 cấp và phân cấp trong lĩnh vực quản lý nhà nước của Bộ Tư pháp",
+        "code": "08/2025/TT-BTP"
+      },
+      {
+        "id": "019d2bb3-5d86-7760-a642-cb60cc107a28",
+        "name": "Nghị định sửa đổi, bổ sung một số nghị định để cắt giảm, đơn giản hóa thủ tục hành chính, điều kiện kinh doanh  thuộc phạm vi quản lý của Bộ Tư pháp",
+        "code": "18/2026/NĐ-CP"
+      },
+      {
+        "id": "019d2bb3-5d7d-7398-be4f-24cb929dcc49",
+        "name": "Thông tư Hướng dẫn về phí và lệ phí thuộc thẩm quyền quyết định của Hội đồng nhân dân tỉnh, thành phố trực thuộc Trung ương",
+        "code": "85/2019/TT-BTC"
+      },
+      {
+        "id": "019d2bb3-5d7e-72d1-afe8-3ac91da2e6b0",
+        "name": "Nghị định sửa đổi, bổ sung một số điều của các Nghị định liên quan đến việc nộp xuất trình sổ hộ khẩu, sổ tạm trú giấy khi thực hiện thủ tục hành chính, cung cấp dịch vụ công",
+        "code": "104/2022/NĐ-CP"
+      }
+    ],
+    "resultsDetails": [
+      {
+        "id": "019d2bb2-1c78-7725-a74f-cd6a5c4eaa86",
+        "name": "Giấy chứng nhận kết hôn",
+        "code": "KQ.G15.000032"
+      }
+    ],
+    "subjectTypesDetails": [
+      {
+        "id": "019b698a-6087-75ab-84ce-69f9a05c4feb",
+        "name": "Công dân Việt Nam",
+        "code": "ĐT1"
+      }
+    ],
+    "departmentPromulgateId": "019d2be3-6a72-700f-a652-d603f1537007",
+    "departmentPromulgateCode": "G15",
+    "departmentPromulgateName": "Bộ Tư pháp",
+    "cases": [
+      {
+        "id": "019db0b3-8eb7-7550-a05c-5657d90657f7",
+        "name": "Thủ tục đăng ký lại kết hôn",
+        "code": "1.004746.03",
+        "processingDay": {
+          "qty": 25,
+          "type": "DAY"
+        },
+        "profileComponents": []
+      },
+      {
+        "id": "019db0b4-184c-764f-8644-da5a93854eb9",
+        "name": "Thủ tục đăng ký lại kết hôn",
+        "code": "1.004746.04",
+        "processingDay": {
+          "qty": 25,
+          "type": "DAY"
+        },
+        "profileComponents": []
+      },
+      {
+        "id": "019db0b7-fd49-741c-bbf3-f28461ed61c2",
+        "name": "Thủ tục đăng ký lại kết hôn",
+        "code": "1.004746.05",
+        "processingDay": {
+          "qty": 25,
+          "type": "DAY"
+        },
+        "profileComponents": []
+      },
+      {
+        "id": "019db0b1-2b1f-700a-a3bb-c8922aeddaee",
+        "name": "Thủ tục đăng ký lại kết hôn",
+        "code": "1.004746.02",
+        "processingDay": {
+          "qty": 25,
+          "type": "DAY"
+        },
+        "profileComponents": []
+      },
+      {
+        "id": "019db0b0-bfb7-708a-bb44-bba0f0ae7b4c",
+        "name": "Thủ tục đăng ký lại kết hôn",
+        "code": "1.004746.01",
+        "processingDay": {
+          "qty": 25,
+          "type": "DAY"
+        },
+        "profileComponents": []
+      }
+    ],
+    "fees": [],
+    "createdAt": 1775659979835,
+    "updatedAt": 1775659979835,
+    "profileComponents": [],
+    "targetObjects": [],
+    "executingAgencies": "Ủy ban Nhân dân xã, phường, thị trấn.",
+    "authorizedAgencies": "",
+    "dossierReceivingAddresses": "",
+    "delegatedAgencies": "Ủy ban Nhân dân xã, phường, thị trấn.",
+    "coordinatingAgencies": "",
+    "requirementsAndConditions": "",
+    "procedureRelatedGroup": [],
+    "procedureProposal": {
+      "id": "019d2c21-2d08-76c5-8640-94799cfa55f0",
+      "proposalNumber": "QĐ/0001-BTP",
+      "decisionDate": 1564592400000,
+      "decisionNumber": null,
+      "publicationDate": 1776419921750,
+      "issuingAgency": {
+        "id": "019d2be3-6a72-700f-a652-d603f1537007",
+        "name": "Bộ Tư pháp"
+      },
+      "proposalType": "STANDARD"
+    },
+    "isOfflineOnly": false,
+    "isNonTerritorial": false,
+    "returningMethods": []
+  }
+}
