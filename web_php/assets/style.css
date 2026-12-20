@@ -686,8 +686,44 @@ html, body {
 
 .bot-body p { margin-bottom: 8px; }
 .bot-body p:last-child { margin-bottom: 0; }
-.bot-body ul, .bot-body ol { margin: 4px 0 8px 20px; }
+.bot-body ol { margin: 4px 0 8px 20px; }
+.bot-body ul.md-list,
+.bot-body ul.md-sublist {
+  list-style: none;
+  margin: 4px 0 8px 0;
+  padding-left: 0;
+}
+.bot-body ul.md-list > li {
+  position: relative;
+  padding-left: 16px;
+  margin-bottom: 5px;
+}
+.bot-body ul.md-list > li::before {
+  content: "-";
+  position: absolute;
+  left: 2px;
+  top: 0;
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+.bot-body ul.md-sublist {
+  margin: 2px 0 8px 18px;
+}
+.bot-body ul.md-sublist > li {
+  position: relative;
+  padding-left: 16px;
+  margin-bottom: 4px;
+}
+.bot-body ul.md-sublist > li::before {
+  content: "+";
+  position: absolute;
+  left: 1px;
+  top: 0;
+  color: var(--primary);
+  font-weight: 700;
+}
 .bot-body li { margin-bottom: 4px; }
+.bot-body em { font-style: italic; color: var(--text-secondary); }
 .bot-body h3, .bot-body h4 { font-size: 14.5px; margin: 10px 0 4px; font-weight: 700; }
 .bot-body code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: 13px; }
 .bot-body a { color: var(--primary); text-decoration: underline; }

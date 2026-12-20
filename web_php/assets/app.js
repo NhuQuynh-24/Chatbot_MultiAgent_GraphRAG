@@ -107,13 +107,23 @@ function renderMarkdown(md) {
   const escaped = escapeHtml(md);
   const lines = escaped.split("\n");
   let html = "";
-  let listType = null;
+  let listType = null; // "ul" | "sub-ul" | "ol" | null
+  let inColonGroup = false;
 
   const closeList = () => {
     if (listType) {
-      html += `</${listType}>`;
+      html += listType === "ol" ? "</ol>" : "</ul>";
       listType = null;
     }
+  };
+
+  const openList = (nextType) => {
+    if (listType === nextType) return;
+    closeList();
+    if (nextType === "ul") html += '<ul class="md-list">';
+    else if (nextType === "sub-ul") html += '<ul class="md-sublist">';
+    else if (nextType === "ol") html += "<ol>";
+    listType = nextType;
   };
 
   const inline = (line) =>
@@ -121,47 +131,66 @@ function renderMarkdown(md) {
       .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
       .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>')
       .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<em>$2</em>")
       .replace(/`([^`]+)`/g, "<code>$1</code>");
 
   for (const raw of lines) {
+    const indent = (raw.match(/^\s*/)[0] || "").replace(/\t/g, "    ").length;
     const line = raw.trim();
     if (!line) {
       closeList();
+      inColonGroup = false;
       continue;
     }
     if (/^---+$/.test(line)) {
       closeList();
+      inColonGroup = false;
       continue;
     }
     if (line.startsWith("### ")) {
       closeList();
+      inColonGroup = false;
       html += `<h4>${inline(line.slice(4))}</h4>`;
       continue;
     }
     if (line.startsWith("## ")) {
       closeList();
+      inColonGroup = false;
       html += `<h3>${inline(line.slice(3))}</h3>`;
       continue;
     }
-    if (/^[-*+•]\s+/.test(line)) {
-      if (listType !== "ul") {
-        closeList();
-        html += "<ul>";
-        listType = "ul";
+    const bulletMatch = line.match(/^([-*+•])\s+(.*)$/);
+    if (bulletMatch) {
+      const marker = bulletMatch[1];
+      const content = bulletMatch[2].trim();
+      const plain = content.replace(/\*\*/g, "").replace(/\*/g, "").trim();
+      const endsWithColon = plain.endsWith(":");
+      const startsNewField = /^\*\*[^*]+:\*\*/.test(content) || /^[^:]{2,36}:\s+\S/.test(plain);
+
+      const isSub =
+        indent >= 2 ||
+        marker === "+" ||
+        (inColonGroup && !endsWithColon && !startsNewField);
+
+      if (isSub) {
+        openList("sub-ul");
+      } else {
+        openList("ul");
+        inColonGroup = endsWithColon;
       }
-      html += `<li>${inline(line.replace(/^[-*+•]\s+/, ""))}</li>`;
+      html += `<li>${inline(content)}</li>`;
       continue;
     }
     if (/^\d+\.\s+/.test(line)) {
-      if (listType !== "ol") {
-        closeList();
-        html += "<ol>";
-        listType = "ol";
-      }
-      html += `<li>${inline(line.replace(/^\d+\.\s+/, ""))}</li>`;
+      const content = line.replace(/^\d+\.\s+/, "").trim();
+      const plain = content.replace(/\*\*/g, "").replace(/\*/g, "").trim();
+      openList("ol");
+      inColonGroup = plain.endsWith(":");
+      html += `<li>${inline(content)}</li>`;
       continue;
     }
     closeList();
+    inColonGroup = false;
     html += `<p>${inline(line)}</p>`;
   }
   closeList();
