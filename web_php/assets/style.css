@@ -1090,6 +1090,133 @@ details.trace-inline ol {
   line-height: 1.5;
 }
 
+/* ==================== VOICE INPUT (MICRO) & OUTPUT (LOA) ==================== */
+.btn-mic {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.12s;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-mic:hover {
+  border-color: var(--primary);
+  background: var(--bg-pill);
+}
+
+.btn-mic.recording {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+  animation: micPulse 1.3s ease-in-out infinite;
+}
+
+.btn-mic:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@keyframes micPulse {
+  0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5); }
+  70% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+}
+
+.voice-status {
+  margin-top: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.voice-status[hidden] { display: none; }
+
+.voice-status.recording {
+  color: #dc2626;
+}
+
+.voice-status.error {
+  color: #dc2626;
+}
+
+.chat-voice-bar {
+  max-width: 920px;
+  margin: 0 auto 8px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--bg-pill);
+  border: 1px solid var(--border-pill);
+}
+
+.chat-voice-bar.recording {
+  background: rgba(220, 38, 38, 0.08);
+  border-color: rgba(220, 38, 38, 0.32);
+}
+
+.voice-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.voice-toggle-ico {
+  display: inline-flex;
+  align-items: center;
+}
+
+.voice-toggle-btn.active {
+  background: var(--bg-pill);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.bot-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.speak-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
+}
+
+.speak-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--bg-pill);
+}
+
+.speak-btn.speaking {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
 @media (max-width: 900px) {
   .app-shell { grid-template-columns: 1fr; }
   .nav-sidebar { display: none; }

@@ -10,6 +10,8 @@ const state = {
   procedures: [],
   activeDomain: "",
   isBusy: false,
+  autoSpeak: localStorage.getItem("tthc_auto_speak") === "1",
+  lastInputWasVoice: false,
 };
 
 /* ==================== DOM REFS ==================== */
@@ -25,8 +27,14 @@ const views = {
 
 const homeSearchForm = document.getElementById("home-search-form");
 const homeSearchInput = document.getElementById("home-search-input");
+const homeMicBtn = document.getElementById("home-mic-btn");
+const homeVoiceStatusEl = document.getElementById("home-voice-status");
 const chatForm = document.getElementById("chat-form");
 const chatInput = document.getElementById("chat-input");
+const chatMicBtn = document.getElementById("chat-mic-btn");
+const chatVoiceStatusEl = document.getElementById("chat-voice-status");
+const autoSpeakBtn = document.getElementById("auto-speak-btn");
+const autoSpeakLabelEl = document.getElementById("auto-speak-label");
 const sendBtn = document.getElementById("send-btn");
 const backHomeBtn = document.getElementById("back-home-btn");
 const newChatBtn = document.getElementById("new-chat-btn");
@@ -166,6 +174,306 @@ const ICON_BOT  = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" s
 const ICON_USER = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.6-3.5 4.4-5 8-5s6.4 1.5 8 5"/></svg>`;
 const ICON_DOC  = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`;
 const ICON_LAW  = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4z"/><path d="M19 7l-2 6h4z"/><path d="M8 21h8"/></svg>`;
+const ICON_SPEAK = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+const ICON_STOP  = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`;
+
+/* ==================== VOICE: SPEECH-TO-TEXT (MICRO) & TEXT-TO-SPEECH (LOA) ==================== */
+const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+let activeRecognition = null;
+let activeMicTarget = null; // "home" | "chat" | null
+let activeSpeakBtn = null;
+let speakSessionCounter = 0;
+
+function showVoiceStatus(target, text, mode = "") {
+  const el = target === "home" ? homeVoiceStatusEl : chatVoiceStatusEl;
+  if (!el) return;
+  if (!text) {
+    el.hidden = true;
+    el.textContent = "";
+    el.classList.remove("recording", "error");
+    return;
+  }
+  el.textContent = text;
+  el.classList.remove("recording", "error");
+  if (mode) el.classList.add(mode);
+  el.hidden = false;
+}
+
+function setMicButtonState(target, isRecording) {
+  const btn = target === "home" ? homeMicBtn : chatMicBtn;
+  if (!btn) return;
+  btn.classList.toggle("recording", isRecording);
+  btn.setAttribute("aria-pressed", isRecording ? "true" : "false");
+  btn.title = isRecording
+    ? "Đang nghe... Bấm lần nữa để dừng"
+    : "Bấm để nói câu hỏi bằng giọng nói tiếng Việt";
+}
+
+function stopVoiceInput() {
+  if (activeRecognition) {
+    try {
+      activeRecognition.stop();
+    } catch {}
+    activeRecognition = null;
+  }
+  if (activeMicTarget) {
+    setMicButtonState(activeMicTarget, false);
+    activeMicTarget = null;
+  }
+}
+
+function startVoiceInput(target) {
+  if (state.isBusy) return;
+  // Đang ghi âm ở nút này → bấm lại để dừng
+  if (activeRecognition && activeMicTarget === target) {
+    stopVoiceInput();
+    showVoiceStatus(target, "", "");
+    return;
+  }
+
+  stopSpeaking();
+  stopVoiceInput();
+
+  if (!SpeechRecognitionAPI) {
+    showVoiceStatus(
+      target,
+      "Trình duyệt này chưa hỗ trợ nhận diện giọng nói. Hãy mở bằng Google Chrome hoặc Microsoft Edge.",
+      "error"
+    );
+    return;
+  }
+
+  const inputEl = target === "home" ? homeSearchInput : chatInput;
+  const recognition = new SpeechRecognitionAPI();
+  recognition.lang = "vi-VN";
+  recognition.interimResults = true;
+  recognition.continuous = false;
+  recognition.maxAlternatives = 1;
+
+  let finalTranscript = "";
+  let latestInterim = "";
+
+  recognition.onstart = () => {
+    activeRecognition = recognition;
+    activeMicTarget = target;
+    setMicButtonState(target, true);
+    showVoiceStatus(target, "Đang nghe tiếng Việt... Hãy nói câu hỏi của bạn (bấm lại Micro để dừng).", "recording");
+  };
+
+  recognition.onresult = (event) => {
+    finalTranscript = "";
+    latestInterim = "";
+    for (let i = 0; i < event.results.length; i++) {
+      const piece = event.results[i][0].transcript;
+      if (event.results[i].isFinal) {
+        finalTranscript += piece + " ";
+      } else {
+        latestInterim += piece;
+      }
+    }
+    const combined = (finalTranscript + latestInterim).trim();
+    if (combined && inputEl) {
+      inputEl.value = combined;
+      showVoiceStatus(target, `Đang nghe: "${combined}"`, "recording");
+    }
+  };
+
+  recognition.onerror = (event) => {
+    let msg = "Không nhận được giọng nói, bạn vui lòng thử bấm Micro nói lại nhé.";
+    if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+      msg = "Trình duyệt chưa được cấp quyền Micro. Hãy bấm biểu tượng ổ khóa trên thanh địa chỉ và cho phép Micro.";
+    } else if (event.error === "no-speech") {
+      msg = "Chưa nghe thấy giọng nói. Hãy bấm Micro và nói gần máy hơn một chút.";
+    } else if (event.error === "audio-capture") {
+      msg = "Không tìm thấy thiết bị Micro trên máy tính của bạn.";
+    } else if (event.error === "aborted") {
+      msg = "";
+    }
+    setMicButtonState(target, false);
+    activeRecognition = null;
+    activeMicTarget = null;
+    showVoiceStatus(target, msg, msg ? "error" : "");
+  };
+
+  recognition.onend = () => {
+    const spoken = (finalTranscript || latestInterim || (inputEl ? inputEl.value : "")).trim();
+    const wasTarget = target;
+    setMicButtonState(wasTarget, false);
+    activeRecognition = null;
+    activeMicTarget = null;
+
+    if (spoken) {
+      showVoiceStatus(wasTarget, "", "");
+      if (inputEl) inputEl.value = "";
+      state.lastInputWasVoice = true;
+      sendQuestion(spoken, wasTarget === "home");
+    } else {
+      setTimeout(() => showVoiceStatus(wasTarget, "", ""), 2500);
+    }
+  };
+
+  try {
+    recognition.start();
+  } catch (err) {
+    showVoiceStatus(target, "Không khởi động được Micro: " + err.message, "error");
+  }
+}
+
+function cleanTextForSpeech(md) {
+  let text = String(md || "");
+  text = text
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, "$1")
+    .replace(/https?:\/\/\S+/g, "")
+    .replace(/[`*_~#>]/g, "")
+    .replace(/^\s*[-•+]\s+/gm, "")
+    .replace(/\bUBND\b/g, "Ủy ban nhân dân")
+    .replace(/\bCCCD\b/g, "căn cước công dân")
+    .replace(/\bCMND\b/g, "chứng minh nhân dân")
+    .replace(/\bBHYT\b/g, "bảo hiểm y tế")
+    .replace(/\bBHXH\b/g, "bảo hiểm xã hội")
+    .replace(/\bTTHC\b/g, "thủ tục hành chính")
+    .replace(/\bDVCQG\b/g, "Dịch vụ công Quốc gia")
+    .replace(/\bĐKTT\b/g, "đăng ký thường trú")
+    .replace(/\bGXN\b/g, "giấy xác nhận")
+    .replace(/\bTTHN\b/g, "tình trạng hôn nhân")
+    .replace(/\bNĐ-CP\b/g, "Nghị định Chính phủ")
+    .replace(/\bTT-BCA\b/g, "Thông tư Bộ Công an")
+    .replace(/\bTT-BTP\b/g, "Thông tư Bộ Tư pháp")
+    .replace(/\bQĐ-BCA-C06\b/g, "Quyết định Bộ Công an")
+    .replace(/\s+/g, " ")
+    .trim();
+  return text;
+}
+
+function splitSpeechChunks(text, maxLen = 180) {
+  const sentences = text.split(/(?<=[.!?;:\n])\s+/).filter(Boolean);
+  const chunks = [];
+  let buf = "";
+  for (const s of sentences) {
+    if ((buf + " " + s).trim().length <= maxLen) {
+      buf = (buf + " " + s).trim();
+    } else {
+      if (buf) chunks.push(buf);
+      if (s.length <= maxLen) {
+        buf = s;
+      } else {
+        const parts = s.split(/,\s+/);
+        let sub = "";
+        for (const p of parts) {
+          if ((sub + ", " + p).length <= maxLen) {
+            sub = sub ? sub + ", " + p : p;
+          } else {
+            if (sub) chunks.push(sub);
+            sub = p;
+          }
+        }
+        buf = sub;
+      }
+    }
+  }
+  if (buf) chunks.push(buf);
+  return chunks;
+}
+
+function pickVietnameseVoice() {
+  if (!("speechSynthesis" in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  const viVoices = voices.filter((v) => (v.lang || "").toLowerCase().startsWith("vi"));
+  if (!viVoices.length) return null;
+  return (
+    viVoices.find((v) => /hoaimy|namminh|google|natural|online/i.test(v.name)) ||
+    viVoices[0]
+  );
+}
+
+function resetSpeakButton(btn) {
+  if (!btn) return;
+  btn.classList.remove("speaking");
+  btn.innerHTML = `${ICON_SPEAK}<span>Nghe đọc</span>`;
+  btn.setAttribute("aria-pressed", "false");
+}
+
+function stopSpeaking() {
+  speakSessionCounter++;
+  if ("speechSynthesis" in window) {
+    try {
+      window.speechSynthesis.cancel();
+    } catch {}
+  }
+  if (activeSpeakBtn) {
+    resetSpeakButton(activeSpeakBtn);
+    activeSpeakBtn = null;
+  }
+}
+
+function speakAnswer(rawText, triggerBtn = null) {
+  if (!("speechSynthesis" in window)) {
+    showVoiceStatus("chat", "Trình duyệt không hỗ trợ đọc giọng nói (SpeechSynthesis).", "error");
+    return;
+  }
+
+  // Nếu đang đọc đúng tin nhắn này → dừng lại
+  if (triggerBtn && activeSpeakBtn === triggerBtn && window.speechSynthesis.speaking) {
+    stopSpeaking();
+    return;
+  }
+
+  stopSpeaking();
+  const cleaned = cleanTextForSpeech(rawText);
+  if (!cleaned) return;
+
+  const chunks = splitSpeechChunks(cleaned, 180);
+  if (!chunks.length) return;
+
+  const mySession = ++speakSessionCounter;
+  const voice = pickVietnameseVoice();
+
+  if (triggerBtn) {
+    activeSpeakBtn = triggerBtn;
+    triggerBtn.classList.add("speaking");
+    triggerBtn.innerHTML = `${ICON_STOP}<span>Dừng đọc</span>`;
+    triggerBtn.setAttribute("aria-pressed", "true");
+  }
+
+  let idx = 0;
+  const speakNext = () => {
+    if (mySession !== speakSessionCounter) return;
+    if (idx >= chunks.length) {
+      if (activeSpeakBtn === triggerBtn) {
+        resetSpeakButton(triggerBtn);
+        activeSpeakBtn = null;
+      }
+      return;
+    }
+    const utter = new SpeechSynthesisUtterance(chunks[idx++]);
+    utter.lang = "vi-VN";
+    utter.rate = 1.0;
+    utter.pitch = 1.0;
+    if (voice) utter.voice = voice;
+    utter.onend = speakNext;
+    utter.onerror = () => {
+      if (mySession === speakSessionCounter && activeSpeakBtn === triggerBtn) {
+        resetSpeakButton(triggerBtn);
+        activeSpeakBtn = null;
+      }
+    };
+    window.speechSynthesis.speak(utter);
+  };
+
+  speakNext();
+}
+
+function syncAutoSpeakUI() {
+  if (!autoSpeakBtn || !autoSpeakLabelEl) return;
+  autoSpeakBtn.classList.toggle("active", state.autoSpeak);
+  autoSpeakBtn.setAttribute("aria-pressed", state.autoSpeak ? "true" : "false");
+  autoSpeakLabelEl.textContent = state.autoSpeak ? "Tự đọc: Bật" : "Tự đọc: Tắt";
+}
+
+if ("speechSynthesis" in window) {
+  window.speechSynthesis.onvoiceschanged = () => pickVietnameseVoice();
+}
+syncAutoSpeakUI();
 
 /* ==================== THEME (SÁNG / TỐI) ==================== */
 function syncThemeUI() {
@@ -443,6 +751,7 @@ async function restoreSession() {
 
 /* ==================== CHAT UI ==================== */
 function clearChatMessages(title = "Cuộc trò chuyện mới") {
+  stopSpeaking();
   state.conversationId = null;
   chatConvTitleEl.textContent = title;
   messagesEl.querySelectorAll(".msg-row").forEach((el) => el.remove());
@@ -511,10 +820,16 @@ function buildBotBubbleHtml(answer, meta = {}) {
     `;
   }
 
+  const encodedAnswer = encodeURIComponent(answer || "");
   return `
     <div class="msg-avatar">${ICON_BOT}</div>
     <div class="bot-bubble">
       <div class="bot-body">${renderMarkdown(answer || "")}</div>
+      <div class="bot-actions">
+        <button type="button" class="speak-btn" data-speak="${encodedAnswer}" aria-pressed="false" title="Nghe đọc câu trả lời bằng giọng nói tiếng Việt">
+          ${ICON_SPEAK}<span>Nghe đọc</span>
+        </button>
+      </div>
       ${citeHtml}
     </div>
   `;
@@ -524,6 +839,11 @@ async function sendQuestion(text, startFresh = false) {
   const q = text.trim();
   if (!q || state.isBusy) return;
 
+  stopSpeaking();
+  stopVoiceInput();
+  const shouldAutoSpeakThis = state.autoSpeak || state.lastInputWasVoice;
+  state.lastInputWasVoice = false;
+
   if (state.view !== "chat") switchView("chat");
   if (startFresh) clearChatMessages(q.slice(0, 55));
   if (!state.conversationId && chatConvTitleEl.textContent === "Cuộc trò chuyện mới") {
@@ -532,6 +852,8 @@ async function sendQuestion(text, startFresh = false) {
 
   state.isBusy = true;
   sendBtn.disabled = true;
+  if (chatMicBtn) chatMicBtn.disabled = true;
+  if (homeMicBtn) homeMicBtn.disabled = true;
   appendUserMessage(q);
   const loadingRow = appendLoadingBubble();
 
@@ -554,6 +876,10 @@ async function sendQuestion(text, startFresh = false) {
       loadConversations();
     }
     loadingRow.innerHTML = buildBotBubbleHtml(data.answer, data);
+    if (shouldAutoSpeakThis && data.answer) {
+      const btn = loadingRow.querySelector(".speak-btn");
+      speakAnswer(data.answer, btn);
+    }
   } catch (err) {
     loadingRow.innerHTML = `
       <div class="msg-avatar">⚠️</div>
@@ -564,6 +890,8 @@ async function sendQuestion(text, startFresh = false) {
   } finally {
     state.isBusy = false;
     sendBtn.disabled = false;
+    if (chatMicBtn) chatMicBtn.disabled = false;
+    if (homeMicBtn) homeMicBtn.disabled = false;
     messagesEl.scrollTop = messagesEl.scrollHeight;
     chatInput.focus();
   }
@@ -763,6 +1091,28 @@ chatForm.addEventListener("submit", (e) => {
   if (!q) return;
   chatInput.value = "";
   sendQuestion(q, false);
+});
+
+if (homeMicBtn) {
+  homeMicBtn.addEventListener("click", () => startVoiceInput("home"));
+}
+if (chatMicBtn) {
+  chatMicBtn.addEventListener("click", () => startVoiceInput("chat"));
+}
+if (autoSpeakBtn) {
+  autoSpeakBtn.addEventListener("click", () => {
+    state.autoSpeak = !state.autoSpeak;
+    localStorage.setItem("tthc_auto_speak", state.autoSpeak ? "1" : "0");
+    if (!state.autoSpeak) stopSpeaking();
+    syncAutoSpeakUI();
+  });
+}
+
+messagesEl.addEventListener("click", (e) => {
+  const btn = e.target.closest(".speak-btn");
+  if (!btn) return;
+  const raw = decodeURIComponent(btn.getAttribute("data-speak") || "");
+  speakAnswer(raw, btn);
 });
 
 document.querySelectorAll(".suggest-btn, .featured-btn, .ask-faq-btn").forEach((btn) => {

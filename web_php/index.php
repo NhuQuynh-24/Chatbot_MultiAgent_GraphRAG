@@ -162,11 +162,25 @@ $faqs = [
                 <input
                   id="home-search-input"
                   type="text"
-                  placeholder="Nhập câu hỏi của bạn... (VD: Đăng ký khai sinh cần giấy tờ gì?)"
+                  placeholder="Nhập hoặc bấm Micro để nói câu hỏi... (VD: Đăng ký khai sinh cần giấy tờ gì?)"
                   autocomplete="off"
                 />
+                <button
+                  type="button"
+                  id="home-mic-btn"
+                  class="btn-mic"
+                  title="Bấm để nói câu hỏi bằng giọng nói tiếng Việt"
+                  aria-label="Nói câu hỏi bằng giọng nói"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                    <line x1="12" y1="19" x2="12" y2="22"/>
+                  </svg>
+                </button>
                 <button type="submit" class="btn-blue">Tìm kiếm</button>
               </form>
+              <div id="home-voice-status" class="voice-status" hidden></div>
             </div>
             <div class="hero-mascot" aria-hidden="true">
               <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -232,6 +246,22 @@ $faqs = [
             <span id="chat-save-badge" class="save-pill">Khách (chưa lưu)</span>
           </div>
           <div class="chat-topbar-right">
+            <button
+              type="button"
+              id="auto-speak-btn"
+              class="btn-ghost voice-toggle-btn"
+              title="Bật/Tắt tự động đọc câu trả lời bằng giọng nói tiếng Việt"
+              aria-pressed="false"
+            >
+              <span class="voice-toggle-ico" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                </svg>
+              </span>
+              <span id="auto-speak-label">Tự đọc: Tắt</span>
+            </button>
             <select id="mode-select" class="compact-select" title="Chọn kiến trúc AI để so sánh">
               <option value="multi_agent" selected>Multi-Agent + GraphRAG</option>
               <option value="graphrag">GraphRAG (Hybrid + Neo4j)</option>
@@ -250,19 +280,33 @@ $faqs = [
               </svg>
             </div>
             <h3>Bắt đầu hỏi đáp về Thủ tục Hộ tịch &amp; Cư trú</h3>
-            <p>Hỏi ngắn gọn bằng tiếng Việt tự nhiên. Hệ thống sẽ trả lời súc tích kèm thẻ <strong>Nguồn trích dẫn</strong> ở ngay bên dưới.</p>
+            <p>Gõ câu hỏi hoặc bấm <strong>nút Micro</strong> để nói trực tiếp bằng tiếng Việt tự nhiên. Hệ thống sẽ trả lời ngắn gọn, dễ hiểu kèm thẻ <strong>Nguồn trích dẫn</strong> và nút <strong>Loa nghe đọc</strong>.</p>
           </div>
         </div>
 
         <div class="chat-composer-wrap">
+          <div id="chat-voice-status" class="voice-status chat-voice-bar" hidden></div>
           <form id="chat-form" class="chat-composer">
             <input
               id="chat-input"
               type="text"
-              placeholder="Nhập câu hỏi tiếp theo..."
+              placeholder="Nhập hoặc bấm Micro để nói câu hỏi tiếp theo..."
               autocomplete="off"
               required
             />
+            <button
+              type="button"
+              id="chat-mic-btn"
+              class="btn-mic"
+              title="Bấm để nói câu hỏi bằng giọng nói tiếng Việt"
+              aria-label="Nói câu hỏi bằng giọng nói"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                <line x1="12" y1="19" x2="12" y2="22"/>
+              </svg>
+            </button>
             <button id="send-btn" type="submit" class="btn-blue">Gửi</button>
             <button id="back-home-btn" type="button" class="btn-outline">Quay lại</button>
           </form>
@@ -352,6 +396,12 @@ $faqs = [
                 <li><strong>Kiểm tra thành phần hồ sơ:</strong> Đối chiếu giấy tờ người dân hiện có, báo giấy còn thiếu và hỏi lại nếu thiếu tình huống.</li>
                 <li><strong>Hướng dẫn thực hiện:</strong> Tóm tắt quy trình từng bước, nơi nộp (UBND cấp xã / Công an cấp xã / VNeID), thời hạn và lệ phí.</li>
               </ul>
+            </div>
+            <div class="card">
+              <h3 class="card-heading">Hỏi đáp bằng Giọng nói (Micro &amp; Loa đọc)</h3>
+              <p class="muted-p">
+                Người dân (đặc biệt là người lớn tuổi hoặc ở địa bàn vùng cao ít quen gõ phím) có thể bấm nút <strong>Micro</strong> để nói trực tiếp câu hỏi bằng tiếng Việt, và bấm nút <strong>Nghe đọc</strong> (hoặc bật <strong>Tự đọc</strong>) để nghe trợ lý đọc lại hướng dẫn chi tiết.
+              </p>
             </div>
             <div class="card">
               <h3 class="card-heading">Đăng nhập Google &amp; Lưu lịch sử</h3>
