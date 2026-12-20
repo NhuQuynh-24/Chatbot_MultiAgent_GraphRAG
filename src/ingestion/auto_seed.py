@@ -12,7 +12,7 @@ from neo4j import GraphDatabase
 ROOT_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT_DIR))
 
-from src.config import NEO4J_URI, NEO4J_USER, NEO4J_PASSWORD
+from src.config import NEO4J_URI, NEO4J_USER, NEO4J_PASSWORD, NEO4J_DATABASE
 from src.ingestion.load_neo4j import load_graph
 
 
@@ -41,7 +41,7 @@ def wait_and_seed(max_wait_sec: int = 90) -> None:
         raise RuntimeError(f"Không thể kết nối Neo4j tại {NEO4J_URI} sau {max_wait_sec}s.")
 
     try:
-        with driver.session() as session:
+        with driver.session(database=NEO4J_DATABASE) as session:
             row = session.run("MATCH (t:ThuTuc) RETURN count(t) AS cnt").single()
             cnt = int(row["cnt"]) if row else 0
     finally:

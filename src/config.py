@@ -15,10 +15,11 @@ PROCEDURES_JSON_PATH = PROCESSED_DIR / "procedures.json"
 LEGAL_DOCS_JSON_PATH = PROCESSED_DIR / "legal_documents.json"
 VECTOR_INDEX_DIR = PROCESSED_DIR / "vector_index"
 
-# Cấu hình Neo4j
+# Cấu hình Neo4j (hỗ trợ cả Docker cục bộ và Neo4j AuraDB Cloud)
 NEO4J_URI = os.getenv("NEO4J_URI", "bolt://localhost:7687")
-NEO4J_USER = os.getenv("NEO4J_USER", "neo4j")
+NEO4J_USER = os.getenv("NEO4J_USER") or os.getenv("NEO4J_USERNAME") or "neo4j"
 NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD", "password123")
+NEO4J_DATABASE = os.getenv("NEO4J_DATABASE") or "neo4j"
 
 # Cấu hình Gemini API
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "")

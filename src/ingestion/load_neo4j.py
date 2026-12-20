@@ -12,7 +12,7 @@ from neo4j import GraphDatabase
 ROOT_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT_DIR))
 
-from src.config import NEO4J_URI, NEO4J_USER, NEO4J_PASSWORD, PROCEDURES_JSON_PATH
+from src.config import NEO4J_URI, NEO4J_USER, NEO4J_PASSWORD, NEO4J_DATABASE, PROCEDURES_JSON_PATH
 
 
 CONSTRAINTS_AND_INDEXES = [
@@ -31,7 +31,7 @@ def load_graph(reset: bool = True) -> None:
     procedures = json.loads(PROCEDURES_JSON_PATH.read_text(encoding="utf-8"))
     driver = GraphDatabase.driver(NEO4J_URI, auth=(NEO4J_USER, NEO4J_PASSWORD))
 
-    with driver.session() as session:
+    with driver.session(database=NEO4J_DATABASE) as session:
         if reset:
             session.run("MATCH (n) DETACH DELETE n")
             print("[OK] Đã xóa dữ liệu đồ thị cũ để nạp mới.")

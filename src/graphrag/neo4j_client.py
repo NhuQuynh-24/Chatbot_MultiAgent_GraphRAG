@@ -8,7 +8,7 @@ from functools import lru_cache
 import re
 from neo4j import GraphDatabase
 
-from src.config import NEO4J_URI, NEO4J_USER, NEO4J_PASSWORD
+from src.config import NEO4J_URI, NEO4J_USER, NEO4J_PASSWORD, NEO4J_DATABASE
 
 
 class Neo4jKnowledgeGraph:
@@ -17,7 +17,9 @@ class Neo4jKnowledgeGraph:
         uri: str = NEO4J_URI,
         user: str = NEO4J_USER,
         password: str = NEO4J_PASSWORD,
+        database: str = NEO4J_DATABASE,
     ) -> None:
+        self.database = database
         self.driver = GraphDatabase.driver(
             uri,
             auth=(user, password),
@@ -28,7 +30,7 @@ class Neo4jKnowledgeGraph:
         self.driver.close()
 
     def health_check(self) -> dict:
-        with self.driver.session() as session:
+        with self.driver.session(database=self.database) as session:
             nodes = session.run(
                 "MATCH (n) RETURN labels(n)[0] AS label, count(*) AS cnt"
             ).data()
@@ -42,7 +44,7 @@ class Neo4jKnowledgeGraph:
         }
 
     def list_procedures(self) -> list[dict]:
-        with self.driver.session() as session:
+        with self.driver.session(database=self.database) as session:
             return session.run(
                 """
                 MATCH (t:ThuTuc)
@@ -72,7 +74,7 @@ class Neo4jKnowledgeGraph:
             return []
         lucene_query = " OR ".join(terms)
 
-        with self.driver.session() as session:
+        with self.driver.session(database=self.database) as session:
             rows = session.run(
                 """
                 CALL db.index.fulltext.queryNodes('thu_tuc_fulltext', $q) YIELD node, score
@@ -93,7 +95,7 @@ class Neo4jKnowledgeGraph:
         Truy vấn 1-hop toàn bộ thông tin có cấu trúc của một thủ tục từ Neo4j:
         ThuTuc + CoQuan + VanBanPhapLy + DieuKien + GiayTo (kèm trường hợp) + BuocThucHien.
         """
-        with self.driver.session() as session:
+        with self.driver.session(database=self.database) as session:
             proc_row = session.run(
                 """
                 MATCH (t:ThuTuc {ma_thu_tuc: $ma})
@@ -176,7 +178,7 @@ class Neo4jKnowledgeGraph:
           1. Thủ tục liên thông / liên quan trực tiếp (cả 2 chiều) kèm cơ quan, thời hạn, lệ phí, căn cứ pháp lý.
           2. Giấy tờ yêu cầu là KẾT QUẢ CỦA một thủ tục khác (ThuTuc -> GiayTo -> LA_KET_QUA_CUA -> ThuTuc2).
         """
-        with self.driver.session() as session:
+        with self.driver.session(database=self.database) as session:
             related_procs = session.run(
                 """
                 MATCH (t:ThuTuc {ma_thu_tuc: $ma})-[r:LIEN_QUAN_DEN|LIEN_THONG_VOI]-(other:ThuTuc)
@@ -226,7 +228,7 @@ class Neo4jKnowledgeGraph:
         keyword: str | None = None,
     ) -> list[dict]:
         """Tra cứu văn bản pháp lý và các thủ tục áp dụng (dùng cho Tool 4 ở Tuần 6)."""
-        with self.driver.session() as session:
+        with self.driver.session(database=self.database) as session:
             if ma_thu_tuc:
                 return session.run(
                     """
