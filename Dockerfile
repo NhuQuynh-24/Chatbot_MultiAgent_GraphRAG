@@ -11,9 +11,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     CHAT_DB_PATH=/app/data/chat_history.db \
     PHP_CLI_SERVER_WORKERS=4
 
-# Cài PHP CLI + cURL extension để chạy trực tiếp web_php/
+# Cài PHP CLI + cURL extension + ca-certificates (cho TLS Neo4j AuraDB)
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends php-cli php-curl curl && \
+    apt-get install -y --no-install-recommends ca-certificates php-cli php-curl curl && \
     rm -rf /var/lib/apt/lists/*
 
 # Tạo user thường UID 1000 (bắt buộc theo chuẩn bảo mật Hugging Face Spaces)

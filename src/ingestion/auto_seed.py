@@ -27,8 +27,9 @@ def wait_and_seed(max_wait_sec: int = 90) -> None:
                 auth=(NEO4J_USER, NEO4J_PASSWORD),
                 notifications_min_severity="OFF",
             )
-            driver.verify_connectivity()
-            print(f"[auto_seed] Đã kết nối Neo4j tại {NEO4J_URI}.", flush=True)
+            with driver.session(database=NEO4J_DATABASE) as test_sess:
+                test_sess.run("RETURN 1").consume()
+            print(f"[auto_seed] Đã kết nối Neo4j tại {NEO4J_URI} (db={NEO4J_DATABASE}).", flush=True)
             break
         except Exception as exc:
             print(f"[auto_seed] Đang chờ Neo4j sẵn sàng... ({exc})", flush=True)
