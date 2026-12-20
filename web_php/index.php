@@ -60,9 +60,13 @@ $faqs = [
   </script>
 </head>
 <body>
+  <!-- Backdrop cho menu trượt trên điện thoại -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
   <div class="app-shell">
     <!-- Left Navigation Sidebar (Phong cách xanh công vụ gọn gàng) -->
-    <aside class="nav-sidebar">
+    <aside id="nav-sidebar" class="nav-sidebar">
+      <button type="button" id="mobile-close-menu-btn" class="mobile-close-btn" aria-label="Đóng menu">✕</button>
       <div class="nav-brand">
         <div class="emblem" aria-hidden="true">
           <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -152,6 +156,24 @@ $faqs = [
 
     <!-- Main Workspace -->
     <div class="workspace">
+      <!-- Thanh điều hướng gọn trên điện thoại (chỉ hiện <= 900px) -->
+      <header class="mobile-header">
+        <button type="button" id="mobile-menu-btn" class="mobile-icon-btn" aria-label="Mở menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+        <div class="mobile-brand">
+          <strong>Hỏi đáp Hộ tịch &amp; Cư trú</strong>
+          <span>Multi-Agent + GraphRAG</span>
+        </div>
+        <button type="button" id="mobile-home-btn" class="mobile-icon-btn" aria-label="Trang chủ" title="Về trang chủ">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>
+          </svg>
+        </button>
+      </header>
+
       <!-- VIEW 1: TRANG CHỦ (Giống ảnh mẫu 1) -->
       <section id="view-home" class="view active">
         <div class="home-wrap">

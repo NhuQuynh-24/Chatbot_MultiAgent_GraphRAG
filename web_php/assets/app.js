@@ -16,6 +16,11 @@ const state = {
 
 /* ==================== DOM REFS ==================== */
 const navItems = document.querySelectorAll(".nav-item");
+const navSidebarEl = document.getElementById("nav-sidebar");
+const sidebarBackdropEl = document.getElementById("sidebar-backdrop");
+const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+const mobileCloseMenuBtn = document.getElementById("mobile-close-menu-btn");
+const mobileHomeBtn = document.getElementById("mobile-home-btn");
 const views = {
   home: document.getElementById("view-home"),
   chat: document.getElementById("view-chat"),
@@ -521,7 +526,23 @@ themeToggleBtn.addEventListener("click", () => {
 syncThemeUI();
 
 /* ==================== NAVIGATION ==================== */
+function closeMobileDrawer() {
+  if (navSidebarEl) navSidebarEl.classList.remove("open");
+  if (sidebarBackdropEl) sidebarBackdropEl.hidden = true;
+}
+
+function openMobileDrawer() {
+  if (navSidebarEl) navSidebarEl.classList.add("open");
+  if (sidebarBackdropEl) sidebarBackdropEl.hidden = false;
+}
+
+if (mobileMenuBtn) mobileMenuBtn.addEventListener("click", openMobileDrawer);
+if (mobileCloseMenuBtn) mobileCloseMenuBtn.addEventListener("click", closeMobileDrawer);
+if (sidebarBackdropEl) sidebarBackdropEl.addEventListener("click", closeMobileDrawer);
+if (mobileHomeBtn) mobileHomeBtn.addEventListener("click", () => switchView("home"));
+
 function switchView(viewName) {
+  closeMobileDrawer();
   state.view = viewName;
   Object.entries(views).forEach(([k, el]) => {
     if (el) el.classList.toggle("active", k === viewName);
@@ -643,6 +664,7 @@ authTabs.forEach((btn) => {
 });
 
 function openLoginModal() {
+  closeMobileDrawer();
   switchAuthTab("login");
   loginModal.hidden = false;
 
