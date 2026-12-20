@@ -1291,7 +1291,7 @@ details.trace-inline ol {
     justify-content: space-between;
     gap: 10px;
     padding: 10px 12px;
-    background: linear-gradient(135deg, var(--sidebar-bg) 0%, var(--sidebar-bg-2) 100%);
+    background: linear-gradient(135deg, var(--sidebar-bg, #003b8e) 0%, var(--sidebar-bg-deep, #002c6c) 100%);
     color: #ffffff;
     flex-shrink: 0;
     box-shadow: 0 2px 10px rgba(0, 35, 95, 0.2);
