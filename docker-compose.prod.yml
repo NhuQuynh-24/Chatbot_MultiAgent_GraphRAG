@@ -1,0 +1,20 @@
+# Dùng kèm docker-compose.yml khi chạy trên server.
+services:
+  neo4j:
+    ports: !reset []
+    environment:
+      - NEO4J_server_memory_pagecache_size=256m
+    logging: &log
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  api:
+    ports: !reset []
+    logging: *log
+
+  web:
+    ports: !override
+      - "127.0.0.1:8080:80"
+    logging: *log
