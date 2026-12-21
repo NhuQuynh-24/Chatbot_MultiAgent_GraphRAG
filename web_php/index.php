@@ -69,7 +69,7 @@ $faqs = [
   <div class="app-shell">
     <!-- Left Navigation Sidebar (Phong cách chuẩn Cổng Dịch vụ công Quốc gia) -->
     <aside id="nav-sidebar" class="nav-sidebar">
-      <button type="button" id="mobile-close-menu-btn" class="mobile-close-btn" aria-label="Đóng menu">✕</button>
+      <button type="button" id="mobile-close-menu-btn" class="mobile-close-btn" aria-label="Đóng menu">← Thu gọn</button>
       <div class="nav-brand">
         <div class="emblem" aria-hidden="true">
           <svg width="32" height="32" viewBox="0 0 36 36" fill="none">

@@ -112,8 +112,9 @@ function renderMarkdown(md) {
   const escaped = escapeHtml(md);
   const lines = escaped.split("\n");
   let html = "";
-  let listType = null; // "ul" | "sub-ul" | "ol" | null
-  let inColonGroup = false;
+  let listType = null; // "ul" | "sub-ul" | "sub-ul-3" | "ol" | null
+  let inColonGroupLevel = 0; // 0 | 1 | 2
+  let lastColonIndent = -1;
 
   const closeList = () => {
     if (listType) {
@@ -122,11 +123,17 @@ function renderMarkdown(md) {
     }
   };
 
+  const resetColonGroup = () => {
+    inColonGroupLevel = 0;
+    lastColonIndent = -1;
+  };
+
   const openList = (nextType) => {
     if (listType === nextType) return;
     closeList();
     if (nextType === "ul") html += '<ul class="md-list">';
     else if (nextType === "sub-ul") html += '<ul class="md-sublist">';
+    else if (nextType === "sub-ul-3") html += '<ul class="md-sublist-3">';
     else if (nextType === "ol") html += "<ol>";
     listType = nextType;
   };
@@ -144,23 +151,23 @@ function renderMarkdown(md) {
     const line = raw.trim();
     if (!line) {
       closeList();
-      inColonGroup = false;
+      resetColonGroup();
       continue;
     }
     if (/^---+$/.test(line)) {
       closeList();
-      inColonGroup = false;
+      resetColonGroup();
       continue;
     }
     if (line.startsWith("### ")) {
       closeList();
-      inColonGroup = false;
+      resetColonGroup();
       html += `<h4>${inline(line.slice(4))}</h4>`;
       continue;
     }
     if (line.startsWith("## ")) {
       closeList();
-      inColonGroup = false;
+      resetColonGroup();
       html += `<h3>${inline(line.slice(3))}</h3>`;
       continue;
     }
@@ -172,16 +179,43 @@ function renderMarkdown(md) {
       const endsWithColon = plain.endsWith(":");
       const startsNewField = /^\*\*[^*]+:\*\*/.test(content) || /^[^:]{2,36}:\s+\S/.test(plain);
 
-      const isSub =
-        indent >= 2 ||
-        marker === "+" ||
-        (inColonGroup && !endsWithColon && !startsNewField);
+      if (lastColonIndent >= 0 && indent < lastColonIndent) {
+        resetColonGroup();
+      }
 
-      if (isSub) {
+      let level = 1;
+      if (indent >= 4) {
+        level = 3;
+      } else if (indent >= 2) {
+        level = inColonGroupLevel === 2 && !endsWithColon && !startsNewField ? 3 : 2;
+      } else if (marker === "+") {
+        level = inColonGroupLevel === 2 && !endsWithColon && !startsNewField ? 3 : 2;
+      } else if (inColonGroupLevel === 2 && !endsWithColon && !startsNewField) {
+        level = 3;
+      } else if (inColonGroupLevel === 1 && !endsWithColon && !startsNewField) {
+        level = 2;
+      } else {
+        level = 1;
+      }
+
+      if (level === 3) {
+        openList("sub-ul-3");
+      } else if (level === 2) {
         openList("sub-ul");
+        if (endsWithColon) {
+          inColonGroupLevel = 2;
+          lastColonIndent = indent;
+        } else if (inColonGroupLevel !== 1) {
+          resetColonGroup();
+        }
       } else {
         openList("ul");
-        inColonGroup = endsWithColon;
+        if (endsWithColon) {
+          inColonGroupLevel = 1;
+          lastColonIndent = indent;
+        } else {
+          resetColonGroup();
+        }
       }
       html += `<li>${inline(content)}</li>`;
       continue;
@@ -190,12 +224,17 @@ function renderMarkdown(md) {
       const content = line.replace(/^\d+\.\s+/, "").trim();
       const plain = content.replace(/\*\*/g, "").replace(/\*/g, "").trim();
       openList("ol");
-      inColonGroup = plain.endsWith(":");
+      if (plain.endsWith(":")) {
+        inColonGroupLevel = 1;
+        lastColonIndent = indent;
+      } else {
+        resetColonGroup();
+      }
       html += `<li>${inline(content)}</li>`;
       continue;
     }
     closeList();
-    inColonGroup = false;
+    resetColonGroup();
     html += `<p>${inline(line)}</p>`;
   }
   closeList();
@@ -204,7 +243,20 @@ function renderMarkdown(md) {
 
 const ICON_MOON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>`;
 const ICON_SUN  = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/></svg>`;
-const ICON_BOT  = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4"/><circle cx="9" cy="14" r="1" fill="currentColor"/><circle cx="15" cy="14" r="1" fill="currentColor"/></svg>`;
+const ICON_BOT = `<svg width="36" height="36" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <line x1="24" y1="14" x2="24" y2="9.5" stroke="#C9922A" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M24 3.2L25.5 6.8L29.3 7.1L26.4 9.5L27.3 13.2L24 11.2L20.7 13.2L21.6 9.5L18.7 7.1L22.5 6.8L24 3.2Z" fill="#E0B34C" stroke="#9A6B12" stroke-width="0.7" stroke-linejoin="round"/>
+  <rect x="5.5" y="21.5" width="4.8" height="10" rx="2.4" fill="#D4A037"/>
+  <rect x="37.7" y="21.5" width="4.8" height="10" rx="2.4" fill="#D4A037"/>
+  <rect x="9.5" y="13.5" width="29" height="25.5" rx="9.5" fill="#A91B26" stroke="#E0B34C" stroke-width="1.8"/>
+  <path d="M14 15.6H34C35.8 15.6 37 16.8 37 18.4V19.2H11V18.4C11 16.8 12.2 15.6 14 15.6Z" fill="#C92A37" opacity="0.65"/>
+  <rect x="13.5" y="19" width="21" height="12.8" rx="5.5" fill="#231013"/>
+  <circle cx="19.3" cy="25.3" r="2.5" fill="#FFE082"/>
+  <circle cx="28.7" cy="25.3" r="2.5" fill="#FFE082"/>
+  <circle cx="20.1" cy="24.4" r="0.9" fill="#FFFFFF"/>
+  <circle cx="29.5" cy="24.4" r="0.9" fill="#FFFFFF"/>
+  <path d="M20.2 34.4C22.2 36 25.8 36 27.8 34.4" stroke="#FFE6A3" stroke-width="2" stroke-linecap="round"/>
+</svg>`;
 const ICON_USER = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.6-3.5 4.4-5 8-5s6.4 1.5 8 5"/></svg>`;
 const ICON_DOC  = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`;
 const ICON_LAW  = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4z"/><path d="M19 7l-2 6h4z"/><path d="M8 21h8"/></svg>`;
@@ -616,13 +668,14 @@ function mountGoogleButtonInto(slotEl, widthPx = 220) {
 function renderAuthSidebar() {
   if (state.user) {
     const initial = (state.user.name || state.user.email || "U").charAt(0).toUpperCase();
-    const avatarInner = state.user.picture
+    const hasPhoto = Boolean(state.user.picture);
+    const avatarInner = hasPhoto
       ? `<img src="${escapeHtml(state.user.picture)}" alt="avatar" referrerpolicy="no-referrer" />`
       : escapeHtml(initial);
 
     authBoxEl.innerHTML = `
       <div class="user-profile">
-        <div class="user-avatar">${avatarInner}</div>
+        <div class="user-avatar${hasPhoto ? " has-photo" : ""}">${avatarInner}</div>
         <div class="user-meta">
           <strong>${escapeHtml(state.user.name)}</strong>
           <span>${escapeHtml(state.user.email)}</span>
@@ -809,14 +862,23 @@ function clearChatMessages(title = "Cuộc trò chuyện mới") {
   if (chatEmptyEl) chatEmptyEl.style.display = "block";
 }
 
+function buildUserAvatarElHtml() {
+  if (state.user && state.user.picture) {
+    return `<div class="msg-avatar user-msg-avatar has-photo"><img src="${escapeHtml(state.user.picture)}" alt="${escapeHtml(state.user.name || "Avatar")}" referrerpolicy="no-referrer" /></div>`;
+  }
+  const inner = state.user
+    ? escapeHtml((state.user.name || state.user.email || "U").charAt(0).toUpperCase())
+    : ICON_USER;
+  return `<div class="msg-avatar user-msg-avatar">${inner}</div>`;
+}
+
 function appendUserMessage(text) {
   if (chatEmptyEl) chatEmptyEl.style.display = "none";
   const row = document.createElement("div");
   row.className = "msg-row user";
-  const avatarInner = state.user ? escapeHtml((state.user.name || "U").charAt(0).toUpperCase()) : ICON_USER;
   row.innerHTML = `
     <div class="user-bubble">${escapeHtml(text).replace(/\n/g, "<br/>")}</div>
-    <div class="msg-avatar">${avatarInner}</div>
+    ${buildUserAvatarElHtml()}
   `;
   messagesEl.appendChild(row);
   messagesEl.scrollTop = messagesEl.scrollHeight;
@@ -826,7 +888,7 @@ function appendLoadingBubble() {
   const row = document.createElement("div");
   row.className = "msg-row bot";
   row.innerHTML = `
-    <div class="msg-avatar">${ICON_BOT}</div>
+    <div class="msg-avatar bot-avatar">${ICON_BOT}</div>
     <div class="bot-bubble">
       <div class="bot-body"><p style="color:var(--text-muted);">Đang tra cứu đồ thị tri thức và tổng hợp câu trả lời...</p></div>
     </div>
@@ -873,7 +935,7 @@ function buildBotBubbleHtml(answer, meta = {}) {
 
   const encodedAnswer = encodeURIComponent(answer || "");
   return `
-    <div class="msg-avatar">${ICON_BOT}</div>
+    <div class="msg-avatar bot-avatar">${ICON_BOT}</div>
     <div class="bot-bubble">
       <div class="bot-body">${renderMarkdown(answer || "")}</div>
       <div class="bot-actions">
