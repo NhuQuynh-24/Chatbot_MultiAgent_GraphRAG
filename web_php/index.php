@@ -50,6 +50,9 @@ $faqs = [
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title><?= htmlspecialchars(APP_TITLE, ENT_QUOTES, 'UTF-8') ?></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/style.css?v=<?= @filemtime(__DIR__ . '/assets/style.css') ?: time() ?>" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script>
@@ -64,13 +67,16 @@ $faqs = [
   <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
 
   <div class="app-shell">
-    <!-- Left Navigation Sidebar (Phong cách xanh công vụ gọn gàng) -->
+    <!-- Left Navigation Sidebar (Phong cách chuẩn Cổng Dịch vụ công Quốc gia) -->
     <aside id="nav-sidebar" class="nav-sidebar">
       <button type="button" id="mobile-close-menu-btn" class="mobile-close-btn" aria-label="Đóng menu">✕</button>
       <div class="nav-brand">
         <div class="emblem" aria-hidden="true">
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/><path d="M9 10h.01"/><path d="M15 10h.01"/>
+          <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+            <circle cx="18" cy="18" r="16" stroke="#D4A037" stroke-width="1.6" stroke-dasharray="2.5 2"/>
+            <path d="M18 6.5L20.3 13.1H27.2L21.6 17.2L23.7 23.8L18 19.7L12.3 23.8L14.4 17.2L8.8 13.1H15.7L18 6.5Z" fill="#D4A037" stroke="#A67618" stroke-width="0.6" stroke-linejoin="round"/>
+            <path d="M10 27.5H26" stroke="#9B1C26" stroke-width="2" stroke-linecap="round"/>
+            <path d="M13 30.2H23" stroke="#D4A037" stroke-width="1.6" stroke-linecap="round"/>
           </svg>
         </div>
         <div class="nav-brand-title">
@@ -179,7 +185,12 @@ $faqs = [
         <div class="home-wrap">
           <div class="hero-card">
             <div class="hero-left">
+              <div class="hero-kicker">
+                <span class="kicker-star" aria-hidden="true">★</span>
+                TRỢ LÝ DỊCH VỤ CÔNG TRỰC TUYẾN · HỘ TỊCH &amp; CƯ TRÚ 2026
+              </div>
               <h1>Xin chào! Bạn cần hỗ trợ thông tin gì về Hộ tịch &amp; Cư trú?</h1>
+              <p class="hero-desc">Tra cứu nhanh điều kiện, kiểm tra hồ sơ thiếu – đủ và hướng dẫn quy trình thực hiện có căn cứ pháp lý xác thực.</p>
               <form id="home-search-form" class="hero-search">
                 <input
                   id="home-search-input"
@@ -200,13 +211,18 @@ $faqs = [
                     <line x1="12" y1="19" x2="12" y2="22"/>
                   </svg>
                 </button>
-                <button type="submit" class="btn-blue">Tìm kiếm</button>
+                <button type="submit" class="btn-blue">Tra cứu ngay</button>
               </form>
               <div id="home-voice-status" class="voice-status" hidden></div>
+              <div class="hero-stats" aria-label="Thông số hệ thống">
+                <span class="hero-stat-pill"><strong>49</strong> thủ tục chuẩn DVCQG</span>
+                <span class="hero-stat-pill"><strong>Multi-Agent</strong> + GraphRAG</span>
+                <span class="hero-stat-pill"><strong>Giọng nói</strong> Micro &amp; Loa đọc</span>
+              </div>
             </div>
             <div class="hero-mascot" aria-hidden="true">
-              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/><circle cx="9" cy="14" r="1" fill="currentColor"/><circle cx="15" cy="14" r="1" fill="currentColor"/><path d="M9 17.5h6"/><path d="M2 13h2"/><path d="M20 13h2"/>
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-6h6v6"/><path d="M9 11h.01"/><path d="M15 11h.01"/>
               </svg>
             </div>
           </div>
@@ -433,8 +449,8 @@ $faqs = [
       </section>
 
       <footer class="bottom-strip">
-        <span class="red-dot">●</span>
-        CÔNG NGHỆ PHỤC VỤ NGƯỜI DÂN – MINH BẠCH THỦ TỤC – ĐỒNG HÀNH CÙNG CHÍNH QUYỀN SỐ
+        <span class="gold-star" aria-hidden="true">★</span>
+        CÔNG NGHỆ PHỤC VỤ NGƯỜI DÂN · MINH BẠCH THỦ TỤC · ĐỒNG HÀNH CÙNG CHÍNH QUYỀN SỐ
       </footer>
     </div>
   </div>
