@@ -402,9 +402,6 @@ $faqs = [
               <h2>Hướng dẫn sử dụng &amp; Kiến trúc hệ thống</h2>
               <p>Đồ án tốt nghiệp: Hệ thống Multi-Agent kết hợp GraphRAG hỗ trợ Thủ tục Hành chính công.</p>
             </div>
-            <a href="<?= htmlspecialchars(PUBLIC_API_URL, ENT_QUOTES, 'UTF-8') ?>/docs" target="_blank" rel="noopener" class="btn-outline">
-              Mở API Swagger ↗
-            </a>
           </div>
           <div class="guide-grid">
             <div class="card">
