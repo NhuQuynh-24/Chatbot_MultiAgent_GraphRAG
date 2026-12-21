@@ -243,19 +243,17 @@ function renderMarkdown(md) {
 
 const ICON_MOON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>`;
 const ICON_SUN  = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/></svg>`;
-const ICON_BOT = `<svg width="36" height="36" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <line x1="24" y1="14" x2="24" y2="9.5" stroke="#C9922A" stroke-width="2.6" stroke-linecap="round"/>
-  <path d="M24 3.2L25.5 6.8L29.3 7.1L26.4 9.5L27.3 13.2L24 11.2L20.7 13.2L21.6 9.5L18.7 7.1L22.5 6.8L24 3.2Z" fill="#E0B34C" stroke="#9A6B12" stroke-width="0.7" stroke-linejoin="round"/>
-  <rect x="5.5" y="21.5" width="4.8" height="10" rx="2.4" fill="#D4A037"/>
-  <rect x="37.7" y="21.5" width="4.8" height="10" rx="2.4" fill="#D4A037"/>
-  <rect x="9.5" y="13.5" width="29" height="25.5" rx="9.5" fill="#A91B26" stroke="#E0B34C" stroke-width="1.8"/>
-  <path d="M14 15.6H34C35.8 15.6 37 16.8 37 18.4V19.2H11V18.4C11 16.8 12.2 15.6 14 15.6Z" fill="#C92A37" opacity="0.65"/>
-  <rect x="13.5" y="19" width="21" height="12.8" rx="5.5" fill="#231013"/>
-  <circle cx="19.3" cy="25.3" r="2.5" fill="#FFE082"/>
-  <circle cx="28.7" cy="25.3" r="2.5" fill="#FFE082"/>
-  <circle cx="20.1" cy="24.4" r="0.9" fill="#FFFFFF"/>
-  <circle cx="29.5" cy="24.4" r="0.9" fill="#FFFFFF"/>
-  <path d="M20.2 34.4C22.2 36 25.8 36 27.8 34.4" stroke="#FFE6A3" stroke-width="2" stroke-linecap="round"/>
+const ICON_BOT = `<svg width="28" height="28" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M18 3.2L19.1 6.3L22.2 7.4L19.1 8.5L18 11.6L16.9 8.5L13.8 7.4L16.9 6.3L18 3.2Z" fill="#FFE082"/>
+  <rect x="6.5" y="12.5" width="23" height="17.5" rx="8.75" fill="#FFFFFF"/>
+  <rect x="10.2" y="16.5" width="15.6" height="9.2" rx="4.6" fill="#2A0E12"/>
+  <circle cx="14.6" cy="21" r="1.9" fill="#FFE082"/>
+  <circle cx="21.4" cy="21" r="1.9" fill="#FFE082"/>
+  <circle cx="15.2" cy="20.3" r="0.65" fill="#FFFFFF"/>
+  <circle cx="22" cy="20.3" r="0.65" fill="#FFFFFF"/>
+  <path d="M15.4 27.6C16.8 28.6 19.2 28.6 20.6 27.6" stroke="#B51A27" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="4.8" cy="21" r="1.8" fill="#FFE082"/>
+  <circle cx="31.2" cy="21" r="1.8" fill="#FFE082"/>
 </svg>`;
 const ICON_USER = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.6-3.5 4.4-5 8-5s6.4 1.5 8 5"/></svg>`;
 const ICON_DOC  = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`;

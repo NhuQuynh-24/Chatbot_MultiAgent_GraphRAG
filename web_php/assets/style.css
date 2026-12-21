@@ -898,20 +898,28 @@ select {
 }
 
 .msg-avatar.bot-avatar {
-  background: linear-gradient(145deg, #fffbf2 0%, #f8ebd0 100%);
-  border: 2px solid var(--gold);
-  box-shadow: 0 4px 14px rgba(176, 28, 39, 0.16);
+  background: radial-gradient(circle at 30% 25%, #e23645 0%, #b01824 58%, #770d16 100%);
+  border: 2px solid #e6ba58;
+  box-shadow:
+    0 6px 16px rgba(142, 25, 34, 0.34),
+    0 2px 5px rgba(0, 0, 0, 0.14),
+    inset 0 2px 4px rgba(255, 255, 255, 0.32),
+    inset 0 -3px 6px rgba(62, 6, 12, 0.38);
 }
 
 [data-theme="dark"] .msg-avatar.bot-avatar {
-  background: linear-gradient(145deg, #2b1d20 0%, #1c1214 100%);
-  border-color: var(--gold);
+  background: radial-gradient(circle at 30% 25%, #dc3545 0%, #9b1622 60%, #5c0a12 100%);
+  border-color: #eab955;
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.52),
+    inset 0 2px 4px rgba(255, 255, 255, 0.25);
 }
 
 .msg-avatar.bot-avatar svg {
-  width: 36px;
-  height: 36px;
+  width: 29px;
+  height: 29px;
   display: block;
+  filter: drop-shadow(0 2px 3px rgba(55, 5, 10, 0.42));
 }
 
 .msg-row.user .msg-avatar {
@@ -1024,18 +1032,19 @@ select {
 
 .bot-body ul.md-sublist-3 > li {
   position: relative;
-  padding-left: 15px;
+  padding-left: 14px;
   margin-bottom: 4px;
 }
 
 .bot-body ul.md-sublist-3 > li::before {
-  content: "◦";
+  content: "";
   position: absolute;
-  left: 1px;
-  top: -0.5px;
-  color: var(--text-muted);
-  font-size: 13.5px;
-  font-weight: 700;
+  left: 2px;
+  top: 9.5px;
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: var(--text-secondary);
 }
 
 .bot-body li {
@@ -2041,8 +2050,8 @@ details.trace-inline ol {
   }
 
   .msg-avatar.bot-avatar svg {
-    width: 31px;
-    height: 31px;
+    width: 25px;
+    height: 25px;
   }
 
   .user-bubble {
