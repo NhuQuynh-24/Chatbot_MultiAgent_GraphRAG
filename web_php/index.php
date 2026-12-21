@@ -221,9 +221,7 @@ $faqs = [
               </div>
             </div>
             <div class="hero-mascot" aria-hidden="true">
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-6h6v6"/><path d="M9 11h.01"/><path d="M15 11h.01"/>
-              </svg>
+              <img src="assets/bot-avatar.png" alt="Trợ lý AI Hộ tịch &amp; Cư trú" />
             </div>
           </div>
 

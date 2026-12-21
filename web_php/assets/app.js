@@ -243,18 +243,7 @@ function renderMarkdown(md) {
 
 const ICON_MOON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>`;
 const ICON_SUN  = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/></svg>`;
-const ICON_BOT = `<svg width="28" height="28" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <path d="M18 3.2L19.1 6.3L22.2 7.4L19.1 8.5L18 11.6L16.9 8.5L13.8 7.4L16.9 6.3L18 3.2Z" fill="#FFE082"/>
-  <rect x="6.5" y="12.5" width="23" height="17.5" rx="8.75" fill="#FFFFFF"/>
-  <rect x="10.2" y="16.5" width="15.6" height="9.2" rx="4.6" fill="#2A0E12"/>
-  <circle cx="14.6" cy="21" r="1.9" fill="#FFE082"/>
-  <circle cx="21.4" cy="21" r="1.9" fill="#FFE082"/>
-  <circle cx="15.2" cy="20.3" r="0.65" fill="#FFFFFF"/>
-  <circle cx="22" cy="20.3" r="0.65" fill="#FFFFFF"/>
-  <path d="M15.4 27.6C16.8 28.6 19.2 28.6 20.6 27.6" stroke="#B51A27" stroke-width="1.5" stroke-linecap="round"/>
-  <circle cx="4.8" cy="21" r="1.8" fill="#FFE082"/>
-  <circle cx="31.2" cy="21" r="1.8" fill="#FFE082"/>
-</svg>`;
+const ICON_BOT = `<img src="assets/bot-avatar.png" alt="Trợ lý AI" class="bot-avatar-img" />`;
 const ICON_USER = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.6-3.5 4.4-5 8-5s6.4 1.5 8 5"/></svg>`;
 const ICON_DOC  = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`;
 const ICON_LAW  = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4z"/><path d="M19 7l-2 6h4z"/><path d="M8 21h8"/></svg>`;
