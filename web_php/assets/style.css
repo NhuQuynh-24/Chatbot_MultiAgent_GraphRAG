@@ -1101,6 +1101,96 @@ select {
   text-decoration: underline;
 }
 
+/* Hiệu ứng đang tra cứu & gõ chữ tuần tự tự nhiên như người gõ */
+.typing-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+  font-size: 13.8px;
+}
+
+.typing-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.typing-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary);
+  opacity: 0.35;
+  animation: dotPulse 1.2s ease-in-out infinite;
+}
+
+.typing-dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.typing-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes dotPulse {
+  0%, 80%, 100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+.bot-body.is-typing > *:last-child::after,
+.bot-body.is-typing > ul:last-child > li:last-child::after,
+.bot-body.is-typing > ol:last-child > li:last-child::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  background: var(--primary);
+  margin-left: 3px;
+  vertical-align: -0.16em;
+  border-radius: 2px;
+  animation: caretBlink 0.75s steps(1, end) infinite;
+}
+
+.bot-body.is-typing > ul:last-child::after,
+.bot-body.is-typing > ol:last-child::after {
+  display: none;
+}
+
+@keyframes caretBlink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.bot-footer-reveal[hidden] {
+  display: none;
+}
+
+.bot-footer-reveal.revealed {
+  animation: fadeSlideIn 0.28s ease-out both;
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* Phần NGUỒN TRÍCH DẪN */
 .citation-section {
   margin-top: 13px;

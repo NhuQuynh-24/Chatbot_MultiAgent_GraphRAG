@@ -845,7 +845,17 @@ async function restoreSession() {
 }
 
 /* ==================== CHAT UI ==================== */
+let activeTypingCancel = null;
+
+function stopTypingAnimation() {
+  if (typeof activeTypingCancel === "function") {
+    activeTypingCancel();
+    activeTypingCancel = null;
+  }
+}
+
 function clearChatMessages(title = "Cuộc trò chuyện mới") {
+  stopTypingAnimation();
   stopSpeaking();
   state.conversationId = null;
   chatConvTitleEl.textContent = title;
@@ -881,7 +891,12 @@ function appendLoadingBubble() {
   row.innerHTML = `
     <div class="msg-avatar bot-avatar">${ICON_BOT}</div>
     <div class="bot-bubble">
-      <div class="bot-body"><p style="color:var(--text-muted);">Đang tra cứu đồ thị tri thức và tổng hợp câu trả lời...</p></div>
+      <div class="bot-body">
+        <div class="typing-indicator">
+          <span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span>Đang tra cứu đồ thị tri thức và tổng hợp câu trả lời...</span>
+        </div>
+      </div>
     </div>
   `;
   messagesEl.appendChild(row);
@@ -889,7 +904,23 @@ function appendLoadingBubble() {
   return row;
 }
 
-function buildBotBubbleHtml(answer, meta = {}) {
+function balancePartialMarkdown(slice) {
+  let out = slice;
+  // Tránh nháy dấu ** hoặc ` chưa đóng khi đang gõ dở một từ in đậm/mã văn bản
+  const boldCount = (out.match(/\*\*/g) || []).length;
+  if (boldCount % 2 === 1) {
+    if (out.endsWith("**")) out = out.slice(0, -2);
+    else out += "**";
+  }
+  const codeCount = (out.match(/`/g) || []).length;
+  if (codeCount % 2 === 1) {
+    if (out.endsWith("`")) out = out.slice(0, -1);
+    else out += "`";
+  }
+  return out;
+}
+
+function buildBotFooterHtml(answer, meta = {}) {
   const sources = Array.isArray(meta.sources) ? meta.sources : [];
   const laws = Array.isArray(meta.legal_bases) ? meta.legal_bases : [];
   const steps = Array.isArray(meta.reasoning_steps) ? meta.reasoning_steps : [];
@@ -926,17 +957,106 @@ function buildBotBubbleHtml(answer, meta = {}) {
 
   const encodedAnswer = encodeURIComponent(answer || "");
   return `
+    <div class="bot-actions">
+      <button type="button" class="speak-btn" data-speak="${encodedAnswer}" aria-pressed="false" title="Nghe đọc câu trả lời bằng giọng nói tiếng Việt">
+        ${ICON_SPEAK}<span>Nghe đọc</span>
+      </button>
+    </div>
+    ${citeHtml}
+  `;
+}
+
+function buildBotBubbleHtml(answer, meta = {}) {
+  return `
     <div class="msg-avatar bot-avatar">${ICON_BOT}</div>
     <div class="bot-bubble">
       <div class="bot-body">${renderMarkdown(answer || "")}</div>
-      <div class="bot-actions">
-        <button type="button" class="speak-btn" data-speak="${encodedAnswer}" aria-pressed="false" title="Nghe đọc câu trả lời bằng giọng nói tiếng Việt">
-          ${ICON_SPEAK}<span>Nghe đọc</span>
-        </button>
-      </div>
-      ${citeHtml}
+      ${buildBotFooterHtml(answer, meta)}
     </div>
   `;
+}
+
+function animateBotBubbleTypewriter(row, fullAnswer, meta = {}) {
+  stopTypingAnimation();
+  const text = String(fullAnswer || "");
+  if (!text) {
+    row.innerHTML = buildBotBubbleHtml(text, meta);
+    return Promise.resolve();
+  }
+
+  row.innerHTML = `
+    <div class="msg-avatar bot-avatar">${ICON_BOT}</div>
+    <div class="bot-bubble">
+      <div class="bot-body is-typing"></div>
+      <div class="bot-footer-reveal" hidden>${buildBotFooterHtml(text, meta)}</div>
+    </div>
+  `;
+
+  const bodyEl = row.querySelector(".bot-body");
+  const footerEl = row.querySelector(".bot-footer-reveal");
+
+  // Điều chỉnh tốc độ tự nhiên theo độ dài câu trả lời (luôn mượt ~1.8s–4.8s)
+  const totalLen = text.length;
+  const baseStep = totalLen > 1100 ? 6 : totalLen > 600 ? 4 : totalLen > 250 ? 3 : 2;
+  const baseDelay = totalLen > 900 ? 15 : 19;
+
+  return new Promise((resolve) => {
+    let pos = 0;
+    let timerId = null;
+    let finished = false;
+
+    const finish = (renderFull = true) => {
+      if (finished) return;
+      finished = true;
+      if (timerId) clearTimeout(timerId);
+      activeTypingCancel = null;
+      if (renderFull && bodyEl) {
+        bodyEl.classList.remove("is-typing");
+        bodyEl.innerHTML = renderMarkdown(text);
+        if (footerEl) {
+          footerEl.hidden = false;
+          footerEl.classList.add("revealed");
+        }
+        const nearBottom = messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 140;
+        if (nearBottom) messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+      resolve();
+    };
+
+    activeTypingCancel = () => finish(false);
+
+    const tick = () => {
+      if (finished) return;
+      const nearBottom = messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 120;
+
+      // Nhích thêm 1 bước nhỏ, tránh cắt giữa cặp **
+      let nextPos = Math.min(totalLen, pos + baseStep);
+      if (nextPos < totalLen && text[nextPos - 1] === "*" && text[nextPos] === "*") {
+        nextPos = Math.min(totalLen, nextPos + 1);
+      }
+      const chunk = text.slice(pos, nextPos);
+      pos = nextPos;
+
+      bodyEl.innerHTML = renderMarkdown(balancePartialMarkdown(text.slice(0, pos)));
+      if (nearBottom) {
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+
+      if (pos >= totalLen) {
+        finish(true);
+        return;
+      }
+
+      let delay = baseDelay;
+      if (chunk.includes("\n")) delay = baseDelay + 42;
+      else if (/[.!?]\s*$/.test(chunk)) delay = baseDelay + 26;
+      else if (/[:,;]\s*$/.test(chunk)) delay = baseDelay + 14;
+
+      timerId = setTimeout(tick, delay);
+    };
+
+    tick();
+  });
 }
 
 async function sendQuestion(text, startFresh = false) {
@@ -979,11 +1099,12 @@ async function sendQuestion(text, startFresh = false) {
       state.conversationId = data.conversation_id;
       loadConversations();
     }
-    loadingRow.innerHTML = buildBotBubbleHtml(data.answer, data);
+    const typingPromise = animateBotBubbleTypewriter(loadingRow, data.answer, data);
     if (shouldAutoSpeakThis && data.answer) {
       const btn = loadingRow.querySelector(".speak-btn");
       speakAnswer(data.answer, btn);
     }
+    await typingPromise;
   } catch (err) {
     loadingRow.innerHTML = `
       <div class="msg-avatar">⚠️</div>
