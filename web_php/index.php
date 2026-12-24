@@ -50,6 +50,7 @@ $faqs = [
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title><?= htmlspecialchars(APP_TITLE, ENT_QUOTES, 'UTF-8') ?></title>
+  <link rel="icon" type="image/png" href="assets/emblem.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
@@ -71,13 +72,8 @@ $faqs = [
     <aside id="nav-sidebar" class="nav-sidebar">
       <button type="button" id="mobile-close-menu-btn" class="mobile-close-btn" aria-label="Đóng menu">← Thu gọn</button>
       <div class="nav-brand">
-        <div class="emblem" aria-hidden="true">
-          <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
-            <circle cx="18" cy="18" r="16" stroke="#D4A037" stroke-width="1.6" stroke-dasharray="2.5 2"/>
-            <path d="M18 6.5L20.3 13.1H27.2L21.6 17.2L23.7 23.8L18 19.7L12.3 23.8L14.4 17.2L8.8 13.1H15.7L18 6.5Z" fill="#D4A037" stroke="#A67618" stroke-width="0.6" stroke-linejoin="round"/>
-            <path d="M10 27.5H26" stroke="#9B1C26" stroke-width="2" stroke-linecap="round"/>
-            <path d="M13 30.2H23" stroke="#D4A037" stroke-width="1.6" stroke-linecap="round"/>
-          </svg>
+        <div class="emblem">
+          <img src="assets/emblem.png" alt="Biểu trưng Hệ thống Hỏi đáp Thủ tục Hành chính công" />
         </div>
         <div class="nav-brand-title">
           HỆ THỐNG HỎI ĐÁP THÔNG MINH<br />
