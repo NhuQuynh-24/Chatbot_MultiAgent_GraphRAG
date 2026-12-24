@@ -36,8 +36,9 @@ const kpiLastRunSub = document.getElementById("kpi-last-run-sub");
 
 const settingsForm = document.getElementById("sync-settings-form");
 const cfgEnabled = document.getElementById("cfg-enabled");
-const cfgInterval = document.getElementById("cfg-interval");
-const cfgHour = document.getElementById("cfg-hour");
+const cfgIntervalVal = document.getElementById("cfg-interval-value");
+const cfgIntervalUnit = document.getElementById("cfg-interval-unit");
+const cfgTime = document.getElementById("cfg-time");
 const cfgVector = document.getElementById("cfg-vector");
 const cfgNeo4j = document.getElementById("cfg-neo4j");
 const saveSettingsBtn = document.getElementById("save-settings-btn");
@@ -89,16 +90,50 @@ function fmtVN(iso) {
   }
 }
 
-function fmtInterval(hours) {
-  const map = {
-    6: "Mỗi 6 giờ",
-    12: "Mỗi 12 giờ",
-    24: "Hàng ngày",
-    72: "Mỗi 3 ngày",
-    168: "Hàng tuần",
-  };
-  return map[Number(hours)] || `Mỗi ${hours} giờ`;
+function fmtIntervalMinutes(totalMins) {
+  const mins = Number(totalMins) || 10080;
+  if (mins >= 1440 && mins % 1440 === 0) {
+    const days = mins / 1440;
+    if (days === 1) return "Hàng ngày";
+    if (days === 7) return "Hàng tuần (7 ngày)";
+    return `Mỗi ${days} ngày`;
+  }
+  if (mins >= 60 && mins % 60 === 0) {
+    return `Mỗi ${mins / 60} giờ`;
+  }
+  return `Mỗi ${mins} phút`;
 }
+
+function splitIntervalMinutes(totalMins) {
+  const mins = Math.max(5, Number(totalMins) || 10080);
+  if (mins >= 1440 && mins % 1440 === 0) return { val: mins / 1440, unit: "day" };
+  if (mins >= 60 && mins % 60 === 0) return { val: mins / 60, unit: "hour" };
+  return { val: mins, unit: "minute" };
+}
+
+function updateIntervalBounds() {
+  const unit = cfgIntervalUnit.value;
+  if (unit === "minute") {
+    cfgIntervalVal.min = "5";
+    cfgIntervalVal.max = "1440";
+    if (Number(cfgIntervalVal.value) < 5) cfgIntervalVal.value = "5";
+  } else if (unit === "hour") {
+    cfgIntervalVal.min = "1";
+    cfgIntervalVal.max = "720";
+  } else {
+    cfgIntervalVal.min = "1";
+    cfgIntervalVal.max = "30";
+  }
+}
+
+cfgIntervalUnit.addEventListener("change", updateIntervalBounds);
+document.querySelectorAll(".preset-chip").forEach((chip) => {
+  chip.addEventListener("click", () => {
+    cfgIntervalUnit.value = chip.getAttribute("data-unit") || "day";
+    updateIntervalBounds();
+    cfgIntervalVal.value = chip.getAttribute("data-val") || "7";
+  });
+});
 
 function statusMeta(status) {
   const map = {
@@ -279,7 +314,8 @@ function renderStatusPayload(data) {
   if (settings.enabled) {
     kpiSchedule.textContent = "Đang bật";
     kpiSchedule.className = "kpi-value kpi-on";
-    kpiScheduleSub.textContent = `${fmtInterval(settings.interval_hours)} · Kế tiếp: ${fmtVN(settings.next_run_at)}`;
+    const mins = settings.interval_minutes || (settings.interval_hours || 168) * 60;
+    kpiScheduleSub.textContent = `${fmtIntervalMinutes(mins)} · Kế tiếp: ${fmtVN(settings.next_run_at)}`;
   } else {
     kpiSchedule.textContent = "Đang tắt";
     kpiSchedule.className = "kpi-value kpi-off";
@@ -302,8 +338,15 @@ function renderStatusPayload(data) {
 
 function populateSettingsForm(settings) {
   cfgEnabled.checked = Boolean(settings.enabled);
-  cfgInterval.value = String(settings.interval_hours || 168);
-  cfgHour.value = String(settings.run_hour ?? 2);
+  const mins = settings.interval_minutes || (settings.interval_hours || 168) * 60;
+  const parts = splitIntervalMinutes(mins);
+  cfgIntervalUnit.value = parts.unit;
+  updateIntervalBounds();
+  cfgIntervalVal.value = String(parts.val);
+
+  const hh = String(settings.run_hour ?? 2).padStart(2, "0");
+  const mm = String(settings.run_minute ?? 0).padStart(2, "0");
+  cfgTime.value = `${hh}:${mm}`;
   cfgVector.checked = Boolean(settings.auto_rebuild_vector);
   cfgNeo4j.checked = Boolean(settings.auto_reload_neo4j);
 
@@ -423,10 +466,23 @@ settingsForm.addEventListener("submit", async (e) => {
   saveSettingsBtn.disabled = true;
   settingsToast.hidden = true;
   try {
+    const rawVal = Math.max(1, parseInt(cfgIntervalVal.value, 10) || 1);
+    const unit = cfgIntervalUnit.value;
+    let intervalMinutes = rawVal;
+    if (unit === "hour") intervalMinutes = rawVal * 60;
+    else if (unit === "day") intervalMinutes = rawVal * 1440;
+    if (intervalMinutes < 5) intervalMinutes = 5;
+    if (intervalMinutes > 43200) intervalMinutes = 43200;
+
+    const [hhStr, mmStr] = String(cfgTime.value || "02:00").split(":");
+    const runHour = Math.max(0, Math.min(23, parseInt(hhStr, 10) || 0));
+    const runMinute = Math.max(0, Math.min(59, parseInt(mmStr, 10) || 0));
+
     const payload = {
       enabled: cfgEnabled.checked,
-      interval_hours: Number(cfgInterval.value),
-      run_hour: Number(cfgHour.value),
+      interval_minutes: intervalMinutes,
+      run_hour: runHour,
+      run_minute: runMinute,
       auto_rebuild_vector: cfgVector.checked,
       auto_reload_neo4j: cfgNeo4j.checked,
     };

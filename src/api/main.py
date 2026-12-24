@@ -66,8 +66,8 @@ _SCHEDULER_STOP = threading.Event()
 
 
 def _sync_scheduler_loop() -> None:
-    """Luồng nền kiểm tra lịch tự động cập nhật dữ liệu từ Cổng DVCQG mỗi 60 giây."""
-    while not _SCHEDULER_STOP.wait(60):
+    """Luồng nền kiểm tra lịch tự động cập nhật dữ liệu từ Cổng DVCQG mỗi 20 giây."""
+    while not _SCHEDULER_STOP.wait(20):
         try:
             settings = get_sync_settings()
             if not settings.get("enabled"):
@@ -199,8 +199,10 @@ class LoginRequest(BaseModel):
 
 class SyncSettingsRequest(BaseModel):
     enabled: bool = Field(default=False)
-    interval_hours: Literal[6, 12, 24, 72, 168] = Field(default=168)
+    interval_minutes: Optional[int] = Field(default=None, ge=5, le=43200)
+    interval_hours: Optional[int] = Field(default=None, ge=1, le=720)
     run_hour: int = Field(default=2, ge=0, le=23)
+    run_minute: int = Field(default=0, ge=0, le=59)
     auto_rebuild_vector: bool = Field(default=True)
     auto_reload_neo4j: bool = Field(default=True)
 
@@ -488,10 +490,12 @@ def admin_save_sync_settings(
     authorization: Optional[str] = Header(default=None),
 ):
     admin = _require_admin(authorization)
+    mins = req.interval_minutes if req.interval_minutes is not None else ((req.interval_hours or 168) * 60)
     saved = update_sync_settings(
         enabled=req.enabled,
-        interval_hours=req.interval_hours,
+        interval_minutes=mins,
         run_hour=req.run_hour,
+        run_minute=req.run_minute,
         auto_rebuild_vector=req.auto_rebuild_vector,
         auto_reload_neo4j=req.auto_reload_neo4j,
         updated_by=admin["email"],

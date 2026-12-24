@@ -128,22 +128,26 @@ require_once __DIR__ . '/config.php';
 
             <div class="admin-field-grid">
               <div class="admin-field">
-                <label for="cfg-interval">Chu kỳ kiểm tra</label>
-                <select id="cfg-interval" class="admin-select">
-                  <option value="6">Mỗi 6 giờ</option>
-                  <option value="12">Mỗi 12 giờ</option>
-                  <option value="24">Hàng ngày (24 giờ)</option>
-                  <option value="72">Mỗi 3 ngày (72 giờ)</option>
-                  <option value="168" selected>Hàng tuần (7 ngày — Khuyến nghị)</option>
-                </select>
+                <label for="cfg-interval-value">Chu kỳ kiểm tra (nhập tay tùy ý)</label>
+                <div class="interval-custom-row">
+                  <input id="cfg-interval-value" type="number" min="1" max="30" value="7" class="ed-input" required />
+                  <select id="cfg-interval-unit" class="admin-select">
+                    <option value="minute">Phút</option>
+                    <option value="hour">Giờ</option>
+                    <option value="day" selected>Ngày</option>
+                  </select>
+                </div>
+                <div class="preset-chips" aria-label="Chọn nhanh chu kỳ">
+                  <button type="button" class="preset-chip" data-val="15" data-unit="minute">15 phút (Test)</button>
+                  <button type="button" class="preset-chip" data-val="6" data-unit="hour">6 giờ</button>
+                  <button type="button" class="preset-chip" data-val="1" data-unit="day">Hàng ngày</button>
+                  <button type="button" class="preset-chip" data-val="7" data-unit="day">7 ngày</button>
+                </div>
               </div>
               <div class="admin-field">
-                <label for="cfg-hour">Khung giờ chạy (Giờ VN, UTC+7)</label>
-                <select id="cfg-hour" class="admin-select">
-                  <?php for ($h = 0; $h < 24; $h++): ?>
-                    <option value="<?= $h ?>" <?= $h === 2 ? 'selected' : '' ?>><?= sprintf('%02d:00', $h) ?></option>
-                  <?php endfor; ?>
-                </select>
+                <label for="cfg-time">Khung giờ chạy (Giờ VN, UTC+7)</label>
+                <input id="cfg-time" type="time" value="02:00" class="ed-input" required />
+                <span class="field-hint">Nhập hoặc chọn chính xác giờ &amp; phút (VD: 02:00 hoặc 13:20 để thử).</span>
               </div>
             </div>
 

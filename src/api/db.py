@@ -143,6 +143,14 @@ def init_db() -> None:
             (now,),
         )
 
+        # Migration nhẹ cho sync_settings (bổ sung run_minute & interval_minutes để nhập tay giờ:phút và chu kỳ tùy ý)
+        sync_cols = {row["name"] for row in conn.execute("PRAGMA table_info(sync_settings)").fetchall()}
+        if "run_minute" not in sync_cols:
+            conn.execute("ALTER TABLE sync_settings ADD COLUMN run_minute INTEGER NOT NULL DEFAULT 0")
+        if "interval_minutes" not in sync_cols:
+            conn.execute("ALTER TABLE sync_settings ADD COLUMN interval_minutes INTEGER NOT NULL DEFAULT 0")
+            conn.execute("UPDATE sync_settings SET interval_minutes = interval_hours * 60 WHERE interval_minutes <= 0")
+
         # Migration nhẹ cho DB cũ đã tạo trước đó (bổ sung cột password_hash & auth_provider nếu thiếu)
         cols = {row["name"] for row in conn.execute("PRAGMA table_info(users)").fetchall()}
         if "password_hash" not in cols:
@@ -356,28 +364,39 @@ def delete_conversation(user_id: str, conversation_id: str) -> bool:
 # ==================== CẤU HÌNH & LỊCH SỬ TỰ ĐỘNG CẬP NHẬT DVCQG ====================
 
 def compute_next_run_iso(
-    interval_hours: int,
+    interval_minutes: int,
     run_hour_vn: int,
+    run_minute_vn: int = 0,
     *,
     after_run: bool = False,
     now_utc: datetime | None = None,
 ) -> str:
     now = now_utc or datetime.now(timezone.utc)
-    hours = max(1, int(interval_hours))
+    mins = max(5, int(interval_minutes))
     hour_vn = max(0, min(23, int(run_hour_vn)))
-
-    if hours < 24:
-        return (now + timedelta(hours=hours)).isoformat()
+    minute_vn = max(0, min(59, int(run_minute_vn)))
 
     now_vn = now.astimezone(VN_TZ)
-    days_step = max(1, hours // 24)
+
+    # Nếu chu kỳ < 1 ngày (theo phút hoặc giờ):
+    if mins < 1440:
+        if after_run:
+            return (now + timedelta(minutes=mins)).isoformat()
+        # Nếu người dùng đặt khung giờ cụ thể sắp tới trong vòng chu kỳ, ưu tiên chạy đúng giờ:phút đó
+        today_slot = now_vn.replace(hour=hour_vn, minute=minute_vn, second=0, microsecond=0)
+        if today_slot > now_vn + timedelta(seconds=20) and (today_slot - now_vn) <= timedelta(minutes=mins):
+            return today_slot.astimezone(timezone.utc).isoformat()
+        return (now + timedelta(minutes=mins)).isoformat()
+
+    # Nếu chu kỳ >= 1 ngày (theo ngày/tuần): căn đúng giờ:phút Việt Nam (UTC+7)
+    days_step = max(1, round(mins / 1440))
     if after_run:
         target_vn = (now_vn + timedelta(days=days_step)).replace(
-            hour=hour_vn, minute=0, second=0, microsecond=0
+            hour=hour_vn, minute=minute_vn, second=0, microsecond=0
         )
     else:
-        today_slot = now_vn.replace(hour=hour_vn, minute=0, second=0, microsecond=0)
-        if today_slot > now_vn + timedelta(minutes=1):
+        today_slot = now_vn.replace(hour=hour_vn, minute=minute_vn, second=0, microsecond=0)
+        if today_slot > now_vn + timedelta(seconds=20):
             target_vn = today_slot
         else:
             target_vn = today_slot + timedelta(days=days_step)
@@ -386,10 +405,15 @@ def compute_next_run_iso(
 
 def _format_sync_settings(row: sqlite3.Row | dict) -> dict[str, Any]:
     d = dict(row)
+    interval_mins = int(d.get("interval_minutes") or 0)
+    if interval_mins <= 0:
+        interval_mins = max(60, int(d.get("interval_hours") or 168) * 60)
     return {
         "enabled": bool(d["enabled"]),
-        "interval_hours": int(d["interval_hours"]),
-        "run_hour": int(d["run_hour"]),
+        "interval_hours": max(1, round(interval_mins / 60)),
+        "interval_minutes": interval_mins,
+        "run_hour": int(d.get("run_hour") or 0),
+        "run_minute": int(d.get("run_minute") or 0),
         "auto_rebuild_vector": bool(d["auto_rebuild_vector"]),
         "auto_reload_neo4j": bool(d["auto_reload_neo4j"]),
         "last_run_at": d.get("last_run_at") or "",
@@ -411,27 +435,33 @@ def get_sync_settings() -> dict[str, Any]:
 def update_sync_settings(
     *,
     enabled: bool,
-    interval_hours: int,
+    interval_minutes: int,
     run_hour: int,
+    run_minute: int = 0,
     auto_rebuild_vector: bool,
     auto_reload_neo4j: bool,
     updated_by: str,
 ) -> dict[str, Any]:
     now = _now_iso()
-    next_run = compute_next_run_iso(interval_hours, run_hour, after_run=False) if enabled else ""
+    mins = max(5, min(43200, int(interval_minutes)))
+    hours_compat = max(1, round(mins / 60))
+    next_run = compute_next_run_iso(mins, run_hour, run_minute, after_run=False) if enabled else ""
     with _get_conn() as conn:
         conn.execute(
             """
             UPDATE sync_settings
-            SET enabled = ?, interval_hours = ?, run_hour = ?,
+            SET enabled = ?, interval_hours = ?, interval_minutes = ?,
+                run_hour = ?, run_minute = ?,
                 auto_rebuild_vector = ?, auto_reload_neo4j = ?,
                 next_run_at = ?, updated_at = ?, updated_by = ?
             WHERE id = 1
             """,
             (
                 1 if enabled else 0,
-                int(interval_hours),
+                hours_compat,
+                mins,
                 int(run_hour),
+                int(run_minute),
                 1 if auto_rebuild_vector else 0,
                 1 if auto_reload_neo4j else 0,
                 next_run,
@@ -448,9 +478,15 @@ def mark_sync_schedule_ran(ran_at_iso: str) -> dict[str, Any]:
         row = conn.execute("SELECT * FROM sync_settings WHERE id = 1").fetchone()
         if not row:
             return get_sync_settings()
-        enabled = bool(row["enabled"])
+        formatted = _format_sync_settings(row)
+        enabled = formatted["enabled"]
         next_run = (
-            compute_next_run_iso(int(row["interval_hours"]), int(row["run_hour"]), after_run=True)
+            compute_next_run_iso(
+                formatted["interval_minutes"],
+                formatted["run_hour"],
+                formatted["run_minute"],
+                after_run=True,
+            )
             if enabled
             else ""
         )
