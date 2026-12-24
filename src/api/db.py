@@ -9,12 +9,13 @@ import json
 import os
 import sqlite3
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from src.config import CHAT_DB_PATH
+from src.config import CHAT_DB_PATH, is_admin_email
 
 PBKDF2_ITERATIONS = 200_000
+VN_TZ = timezone(timedelta(hours=7))
 
 
 def _now_iso() -> str:
@@ -89,7 +90,57 @@ def init_db() -> None:
                 ON conversations(user_id, updated_at DESC);
             CREATE INDEX IF NOT EXISTS idx_msg_conv
                 ON messages(conversation_id, id ASC);
+
+            CREATE TABLE IF NOT EXISTS sync_settings (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                enabled INTEGER NOT NULL DEFAULT 0,
+                interval_hours INTEGER NOT NULL DEFAULT 168,
+                run_hour INTEGER NOT NULL DEFAULT 2,
+                auto_rebuild_vector INTEGER NOT NULL DEFAULT 1,
+                auto_reload_neo4j INTEGER NOT NULL DEFAULT 1,
+                last_run_at TEXT DEFAULT '',
+                next_run_at TEXT DEFAULT '',
+                updated_at TEXT NOT NULL,
+                updated_by TEXT DEFAULT 'system'
+            );
+
+            CREATE TABLE IF NOT EXISTS sync_history (
+                id TEXT PRIMARY KEY,
+                started_at TEXT NOT NULL,
+                finished_at TEXT DEFAULT '',
+                duration_ms REAL DEFAULT 0,
+                trigger_type TEXT NOT NULL DEFAULT 'manual',
+                triggered_by TEXT DEFAULT 'system',
+                dry_run INTEGER NOT NULL DEFAULT 0,
+                force_rebuild INTEGER NOT NULL DEFAULT 0,
+                status TEXT NOT NULL DEFAULT 'running',
+                total_checked INTEGER DEFAULT 0,
+                fetched_ok INTEGER DEFAULT 0,
+                failed_count INTEGER DEFAULT 0,
+                changed_count INTEGER DEFAULT 0,
+                reembedded_chunks INTEGER DEFAULT 0,
+                neo4j_reloaded INTEGER DEFAULT 0,
+                changed_details_json TEXT DEFAULT '[]',
+                failed_details_json TEXT DEFAULT '[]',
+                summary TEXT DEFAULT '',
+                error_message TEXT DEFAULT ''
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_sync_history_started
+                ON sync_history(started_at DESC);
             """
+        )
+
+        # Đảm bảo luôn có 1 dòng cấu hình mặc định trong sync_settings
+        now = _now_iso()
+        conn.execute(
+            """
+            INSERT OR IGNORE INTO sync_settings
+                (id, enabled, interval_hours, run_hour, auto_rebuild_vector, auto_reload_neo4j,
+                 last_run_at, next_run_at, updated_at, updated_by)
+            VALUES (1, 0, 168, 2, 1, 1, '', '', ?, 'system')
+            """,
+            (now,),
         )
 
         # Migration nhẹ cho DB cũ đã tạo trước đó (bổ sung cột password_hash & auth_provider nếu thiếu)
@@ -110,6 +161,7 @@ def _public_user(row: sqlite3.Row | dict) -> dict:
         "name": d["name"],
         "picture": d.get("picture", ""),
         "auth_provider": d.get("auth_provider", "local"),
+        "is_admin": is_admin_email(d.get("email")),
     }
 
 
@@ -299,3 +351,253 @@ def delete_conversation(user_id: str, conversation_id: str) -> bool:
             (conversation_id, user_id),
         )
         return cur.rowcount > 0
+
+
+# ==================== CẤU HÌNH & LỊCH SỬ TỰ ĐỘNG CẬP NHẬT DVCQG ====================
+
+def compute_next_run_iso(
+    interval_hours: int,
+    run_hour_vn: int,
+    *,
+    after_run: bool = False,
+    now_utc: datetime | None = None,
+) -> str:
+    now = now_utc or datetime.now(timezone.utc)
+    hours = max(1, int(interval_hours))
+    hour_vn = max(0, min(23, int(run_hour_vn)))
+
+    if hours < 24:
+        return (now + timedelta(hours=hours)).isoformat()
+
+    now_vn = now.astimezone(VN_TZ)
+    days_step = max(1, hours // 24)
+    if after_run:
+        target_vn = (now_vn + timedelta(days=days_step)).replace(
+            hour=hour_vn, minute=0, second=0, microsecond=0
+        )
+    else:
+        today_slot = now_vn.replace(hour=hour_vn, minute=0, second=0, microsecond=0)
+        if today_slot > now_vn + timedelta(minutes=1):
+            target_vn = today_slot
+        else:
+            target_vn = today_slot + timedelta(days=days_step)
+    return target_vn.astimezone(timezone.utc).isoformat()
+
+
+def _format_sync_settings(row: sqlite3.Row | dict) -> dict[str, Any]:
+    d = dict(row)
+    return {
+        "enabled": bool(d["enabled"]),
+        "interval_hours": int(d["interval_hours"]),
+        "run_hour": int(d["run_hour"]),
+        "auto_rebuild_vector": bool(d["auto_rebuild_vector"]),
+        "auto_reload_neo4j": bool(d["auto_reload_neo4j"]),
+        "last_run_at": d.get("last_run_at") or "",
+        "next_run_at": d.get("next_run_at") or "",
+        "updated_at": d.get("updated_at") or "",
+        "updated_by": d.get("updated_by") or "system",
+    }
+
+
+def get_sync_settings() -> dict[str, Any]:
+    with _get_conn() as conn:
+        row = conn.execute("SELECT * FROM sync_settings WHERE id = 1").fetchone()
+        if not row:
+            init_db()
+            row = conn.execute("SELECT * FROM sync_settings WHERE id = 1").fetchone()
+        return _format_sync_settings(row)
+
+
+def update_sync_settings(
+    *,
+    enabled: bool,
+    interval_hours: int,
+    run_hour: int,
+    auto_rebuild_vector: bool,
+    auto_reload_neo4j: bool,
+    updated_by: str,
+) -> dict[str, Any]:
+    now = _now_iso()
+    next_run = compute_next_run_iso(interval_hours, run_hour, after_run=False) if enabled else ""
+    with _get_conn() as conn:
+        conn.execute(
+            """
+            UPDATE sync_settings
+            SET enabled = ?, interval_hours = ?, run_hour = ?,
+                auto_rebuild_vector = ?, auto_reload_neo4j = ?,
+                next_run_at = ?, updated_at = ?, updated_by = ?
+            WHERE id = 1
+            """,
+            (
+                1 if enabled else 0,
+                int(interval_hours),
+                int(run_hour),
+                1 if auto_rebuild_vector else 0,
+                1 if auto_reload_neo4j else 0,
+                next_run,
+                now,
+                updated_by,
+            ),
+        )
+        row = conn.execute("SELECT * FROM sync_settings WHERE id = 1").fetchone()
+        return _format_sync_settings(row)
+
+
+def mark_sync_schedule_ran(ran_at_iso: str) -> dict[str, Any]:
+    with _get_conn() as conn:
+        row = conn.execute("SELECT * FROM sync_settings WHERE id = 1").fetchone()
+        if not row:
+            return get_sync_settings()
+        enabled = bool(row["enabled"])
+        next_run = (
+            compute_next_run_iso(int(row["interval_hours"]), int(row["run_hour"]), after_run=True)
+            if enabled
+            else ""
+        )
+        conn.execute(
+            "UPDATE sync_settings SET last_run_at = ?, next_run_at = ? WHERE id = 1",
+            (ran_at_iso, next_run),
+        )
+        updated = conn.execute("SELECT * FROM sync_settings WHERE id = 1").fetchone()
+        return _format_sync_settings(updated)
+
+
+def mark_stale_running_syncs_failed() -> None:
+    now = _now_iso()
+    with _get_conn() as conn:
+        conn.execute(
+            """
+            UPDATE sync_history
+            SET status = 'failed', finished_at = ?,
+                summary = 'Phiên đồng bộ bị gián đoạn do máy chủ khởi động lại.',
+                error_message = 'Interrupted by server restart'
+            WHERE status = 'running'
+            """,
+            (now,),
+        )
+
+
+def create_sync_run(
+    *,
+    trigger_type: str,
+    triggered_by: str,
+    dry_run: bool,
+    force_rebuild: bool,
+    started_at: str | None = None,
+) -> str:
+    run_id = "sync_" + uuid.uuid4().hex[:12]
+    started = started_at or _now_iso()
+    with _get_conn() as conn:
+        conn.execute(
+            """
+            INSERT INTO sync_history
+                (id, started_at, trigger_type, triggered_by, dry_run, force_rebuild, status, summary)
+            VALUES (?, ?, ?, ?, ?, ?, 'running', 'Đang kéo dữ liệu từ Cổng DVCQG...')
+            """,
+            (
+                run_id,
+                started,
+                trigger_type,
+                triggered_by,
+                1 if dry_run else 0,
+                1 if force_rebuild else 0,
+            ),
+        )
+    return run_id
+
+
+def _format_sync_row(row: sqlite3.Row | dict) -> dict[str, Any]:
+    d = dict(row)
+    try:
+        changed_details = json.loads(d.get("changed_details_json") or "[]")
+    except Exception:
+        changed_details = []
+    try:
+        failed_details = json.loads(d.get("failed_details_json") or "[]")
+    except Exception:
+        failed_details = []
+    return {
+        "id": d["id"],
+        "started_at": d["started_at"],
+        "finished_at": d.get("finished_at") or "",
+        "duration_ms": float(d.get("duration_ms") or 0),
+        "trigger_type": d.get("trigger_type") or "manual",
+        "triggered_by": d.get("triggered_by") or "system",
+        "dry_run": bool(d.get("dry_run")),
+        "force_rebuild": bool(d.get("force_rebuild")),
+        "status": d.get("status") or "unknown",
+        "total_checked": int(d.get("total_checked") or 0),
+        "fetched_ok": int(d.get("fetched_ok") or 0),
+        "failed_count": int(d.get("failed_count") or 0),
+        "changed_count": int(d.get("changed_count") or 0),
+        "reembedded_chunks": int(d.get("reembedded_chunks") or 0),
+        "neo4j_reloaded": bool(d.get("neo4j_reloaded")),
+        "changed_details": changed_details,
+        "failed_details": failed_details,
+        "summary": d.get("summary") or "",
+        "error_message": d.get("error_message") or "",
+    }
+
+
+def finish_sync_run(
+    *,
+    run_id: str,
+    status: str,
+    finished_at: str,
+    duration_ms: float,
+    total_checked: int,
+    fetched_ok: int,
+    failed_count: int,
+    changed_count: int,
+    reembedded_chunks: int,
+    neo4j_reloaded: bool,
+    changed_details: list[dict[str, Any]],
+    failed_details: list[dict[str, Any]],
+    summary: str,
+    error_message: str = "",
+) -> dict[str, Any]:
+    with _get_conn() as conn:
+        conn.execute(
+            """
+            UPDATE sync_history
+            SET status = ?, finished_at = ?, duration_ms = ?,
+                total_checked = ?, fetched_ok = ?, failed_count = ?, changed_count = ?,
+                reembedded_chunks = ?, neo4j_reloaded = ?,
+                changed_details_json = ?, failed_details_json = ?,
+                summary = ?, error_message = ?
+            WHERE id = ?
+            """,
+            (
+                status,
+                finished_at,
+                float(duration_ms),
+                int(total_checked),
+                int(fetched_ok),
+                int(failed_count),
+                int(changed_count),
+                int(reembedded_chunks),
+                1 if neo4j_reloaded else 0,
+                json.dumps(changed_details, ensure_ascii=False),
+                json.dumps(failed_details, ensure_ascii=False),
+                summary,
+                error_message,
+                run_id,
+            ),
+        )
+        row = conn.execute("SELECT * FROM sync_history WHERE id = ?", (run_id,)).fetchone()
+        return _format_sync_row(row)
+
+
+def list_sync_history(limit: int = 30) -> list[dict[str, Any]]:
+    with _get_conn() as conn:
+        rows = conn.execute(
+            "SELECT * FROM sync_history ORDER BY started_at DESC LIMIT ?",
+            (int(limit),),
+        ).fetchall()
+        return [_format_sync_row(r) for r in rows]
+
+
+def get_sync_run_detail(run_id: str) -> dict[str, Any] | None:
+    with _get_conn() as conn:
+        row = conn.execute("SELECT * FROM sync_history WHERE id = ?", (run_id,)).fetchone()
+        return _format_sync_row(row) if row else None

@@ -9,6 +9,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY src/ ./src/
+COPY data/raw/ ./data/raw/
 COPY data/processed/ ./data/processed/
 
 EXPOSE 8000

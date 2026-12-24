@@ -1,0 +1,586 @@
+"""
+Lệnh tự động kéo dữ liệu & đồng bộ pháp luật mới nhất từ Cổng Dịch vụ công Quốc gia
+(dichvucong.gov.vn) vào hệ thống GraphRAG (JSON + Vector Index tăng dần + Neo4j).
+
+Cách chạy CLI 1 dòng:
+  python -m src.ingestion.sync_dvcqg
+  python -m src.ingestion.sync_dvcqg --dry-run
+  python -m src.ingestion.sync_dvcqg --force
+
+Hỗ trợ gọi trực tiếp từ CLI, từ trang Quản trị (Admin) hoặc từ bộ lập lịch nền (Scheduler).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import threading
+import time
+import urllib.error
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+ROOT_DIR = Path(__file__).resolve().parents[2]
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from src.api.db import (
+    create_sync_run,
+    finish_sync_run,
+    get_sync_settings,
+    init_db,
+    mark_sync_schedule_ran,
+)
+from src.config import PROCESSED_DIR, PROCEDURES_JSON_PATH, VECTOR_INDEX_DIR
+from src.ingestion.build_vector_index import build_chunks, embed_all_chunks
+from src.ingestion.fetch_dvcqg import CATALOG_PATH, DETAILS_DIR, fetch_procedure_detail
+from src.ingestion.load_neo4j import load_graph
+from src.ingestion.normalize import CROSS_PROCEDURE_LINKS, normalize_one
+from src.rag.vector_store import get_vector_store
+
+# Khóa chống chạy chồng chéo 2 tiến trình đồng bộ cùng lúc
+_SYNC_LOCK = threading.Lock()
+
+# Trạng thái tiến trình trực tiếp cho giao diện Admin theo dõi
+_SYNC_PROGRESS: dict[str, Any] = {
+    "running": False,
+    "run_id": None,
+    "stage": "idle",
+    "current": 0,
+    "total": 0,
+    "message": "Sẵn sàng kiểm tra và đồng bộ dữ liệu từ Cổng DVCQG.",
+    "started_at": None,
+}
+
+# Các trường cốt lõi dùng để phát hiện thay đổi nghiệp vụ/pháp lý của một thủ tục
+_DIFF_FIELDS: list[tuple[str, str]] = [
+    ("ten_thu_tuc", "Tên thủ tục"),
+    ("linh_vuc", "Lĩnh vực"),
+    ("co_quan_thuc_hien", "Cơ quan thực hiện"),
+    ("hinh_thuc_nop", "Hình thức nộp"),
+    ("thoi_han_giai_quyet", "Thời hạn giải quyết"),
+    ("le_phi", "Lệ phí"),
+    ("ket_qua_giai_quyet", "Kết quả giải quyết"),
+    ("thanh_phan_ho_so", "Thành phần hồ sơ"),
+    ("trinh_tu_thuc_hien", "Trình tự thực hiện"),
+    ("dieu_kien", "Điều kiện thực hiện"),
+    ("can_cu_phap_ly", "Căn cứ pháp lý"),
+]
+
+
+def get_live_sync_progress() -> dict[str, Any]:
+    return dict(_SYNC_PROGRESS)
+
+
+def is_sync_running() -> bool:
+    return bool(_SYNC_PROGRESS.get("running"))
+
+
+def _set_progress(
+    *,
+    running: bool | None = None,
+    run_id: str | None = None,
+    stage: str | None = None,
+    current: int | None = None,
+    total: int | None = None,
+    message: str | None = None,
+    started_at: str | None = None,
+) -> None:
+    if running is not None:
+        _SYNC_PROGRESS["running"] = running
+    if run_id is not None:
+        _SYNC_PROGRESS["run_id"] = run_id
+    if stage is not None:
+        _SYNC_PROGRESS["stage"] = stage
+    if current is not None:
+        _SYNC_PROGRESS["current"] = current
+    if total is not None:
+        _SYNC_PROGRESS["total"] = total
+    if message is not None:
+        _SYNC_PROGRESS["message"] = message
+    if started_at is not None:
+        _SYNC_PROGRESS["started_at"] = started_at
+
+
+def _build_links_by_code() -> dict[str, list[dict]]:
+    links_by_code: dict[str, list[dict]] = {}
+    for src, dst, rel_type, reason in CROSS_PROCEDURE_LINKS:
+        links_by_code.setdefault(src, []).append(
+            {
+                "ma_thu_tuc_dich": dst,
+                "loai_quan_he": rel_type,
+                "ly_do": reason,
+            }
+        )
+    return links_by_code
+
+
+def _canonical(val: Any) -> str:
+    return json.dumps(val, ensure_ascii=False, sort_keys=True)
+
+
+def _diff_procedures(
+    old_procs: list[dict],
+    new_procs: list[dict],
+) -> list[dict[str, Any]]:
+    old_map = {p["ma_thu_tuc"]: p for p in old_procs}
+    changes: list[dict[str, Any]] = []
+
+    for new_p in new_procs:
+        code = new_p["ma_thu_tuc"]
+        old_p = old_map.get(code)
+        if old_p is None:
+            changes.append(
+                {
+                    "ma_thu_tuc": code,
+                    "ten_thu_tuc": new_p.get("ten_thu_tuc", ""),
+                    "change_type": "added",
+                    "changed_fields": ["Thủ tục mới thêm"],
+                }
+            )
+            continue
+
+        changed_labels: list[str] = []
+        for field_key, field_label in _DIFF_FIELDS:
+            if _canonical(old_p.get(field_key)) != _canonical(new_p.get(field_key)):
+                changed_labels.append(field_label)
+
+        if changed_labels:
+            changes.append(
+                {
+                    "ma_thu_tuc": code,
+                    "ten_thu_tuc": new_p.get("ten_thu_tuc", ""),
+                    "change_type": "updated",
+                    "changed_fields": changed_labels,
+                }
+            )
+
+    return changes
+
+
+def _incremental_rebuild_vector_index(
+    procedures: list[dict],
+    force_all: bool = False,
+) -> tuple[int, int]:
+    """
+    Cập nhật Vector Index thông minh (tăng dần):
+    Chỉ gọi Gemini Embedding API cho các chunk mới hoặc có nội dung thay đổi;
+    tái sử dụng vector cũ cho các chunk không đổi để tiết kiệm quota & thời gian.
+    Trả về: (tong_so_chunks, so_chunks_da_embed_moi)
+    """
+    VECTOR_INDEX_DIR.mkdir(parents=True, exist_ok=True)
+    new_chunks = build_chunks(procedures)
+
+    existing_map: dict[str, tuple[str, np.ndarray]] = {}
+    chunks_path = VECTOR_INDEX_DIR / "chunks.json"
+    emb_path = VECTOR_INDEX_DIR / "embeddings.npy"
+
+    if not force_all and chunks_path.exists() and emb_path.exists():
+        try:
+            old_chunks = json.loads(chunks_path.read_text(encoding="utf-8"))
+            old_embs = np.load(emb_path).astype(np.float32)
+            if len(old_chunks) == len(old_embs):
+                for c, vec in zip(old_chunks, old_embs):
+                    existing_map[c["chunk_id"]] = (c["text"], vec)
+        except Exception:
+            existing_map = {}
+
+    to_embed_indices: list[int] = []
+    to_embed_chunks: list[dict] = []
+    reused_vectors: dict[int, np.ndarray] = {}
+
+    for idx, chunk in enumerate(new_chunks):
+        prev = existing_map.get(chunk["chunk_id"])
+        if prev is not None and prev[0] == chunk["text"]:
+            reused_vectors[idx] = prev[1]
+        else:
+            to_embed_indices.append(idx)
+            to_embed_chunks.append(chunk)
+
+    newly_embedded = len(to_embed_chunks)
+    if newly_embedded > 0:
+        _set_progress(
+            stage="vector",
+            message=f"Đang tạo embedding cho {newly_embedded}/{len(new_chunks)} đoạn nội dung thay đổi...",
+        )
+        new_vecs = embed_all_chunks(to_embed_chunks)
+        for pos, idx in enumerate(to_embed_indices):
+            reused_vectors[idx] = new_vecs[pos]
+
+    mat = np.stack([reused_vectors[i] for i in range(len(new_chunks))], axis=0).astype(np.float32)
+    chunks_path.write_text(json.dumps(new_chunks, ensure_ascii=False, indent=2), encoding="utf-8")
+    np.save(emb_path, mat)
+
+    # Xóa cache VectorStore đang nằm trong RAM để chatbot dùng ngay chỉ mục mới
+    get_vector_store.cache_clear()
+    return len(new_chunks), newly_embedded
+
+
+def _write_processed_outputs(procedures: list[dict]) -> None:
+    from collections import Counter
+
+    PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+    domain_order = {"Hộ tịch": 1, "Cư trú": 2, "Liên thông Hộ tịch - Cư trú": 3}
+    procedures.sort(key=lambda x: (domain_order.get(x["linh_vuc"], 9), x["ma_thu_tuc"]))
+
+    domain_counts = Counter(p["linh_vuc"] for p in procedures)
+    unique_laws: dict[str, str] = {}
+    unique_agencies: set[str] = set()
+    total_docs = total_steps = total_conds = total_links = 0
+
+    for p in procedures:
+        total_docs += len(p["thanh_phan_ho_so"])
+        total_steps += len(p["trinh_tu_thuc_hien"])
+        total_conds += len(p["dieu_kien"])
+        total_links += len(p["thu_tuc_lien_quan"])
+        for a in p["co_quan_thuc_hien"]:
+            unique_agencies.add(a["ten"])
+        for lb in p["can_cu_phap_ly"]:
+            unique_laws[lb["so_hieu"]] = lb["ten"]
+
+    stats = {
+        "tong_so_thu_tuc": len(procedures),
+        "phan_bo_linh_vuc": dict(domain_counts),
+        "tong_thanh_phan_ho_so": total_docs,
+        "tong_buoc_thuc_hien": total_steps,
+        "tong_dieu_kien": total_conds,
+        "so_van_ban_phap_ly_duy_nhat": len(unique_laws),
+        "so_co_quan_thuc_hien_duy_nhat": len(unique_agencies),
+        "so_lien_ket_cheo_thu_tuc": total_links,
+        "danh_sach_co_quan": sorted(unique_agencies),
+    }
+
+    PROCEDURES_JSON_PATH.write_text(
+        json.dumps(procedures, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    (PROCESSED_DIR / "legal_documents.json").write_text(
+        json.dumps(
+            [{"so_hieu": k, "ten": v} for k, v in sorted(unique_laws.items())],
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+    (PROCESSED_DIR / "dataset_stats.json").write_text(
+        json.dumps(stats, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+
+
+def run_sync_pipeline(
+    *,
+    trigger_type: str = "manual",
+    triggered_by: str = "system",
+    dry_run: bool = False,
+    force_rebuild: bool = False,
+    rebuild_vector: bool | None = None,
+    reload_neo4j: bool | None = None,
+    request_delay: float = 0.2,
+) -> dict[str, Any]:
+    """
+    Thực thi toàn bộ chu trình kéo dữ liệu từ Cổng DVCQG -> Chuẩn hóa -> So sánh thay đổi
+    -> Cập nhật Vector Index tăng dần -> Nạp lại Đồ thị Neo4j -> Ghi lịch sử SQLite.
+    """
+    init_db()
+    if not _SYNC_LOCK.acquire(blocking=False):
+        raise RuntimeError("Hệ thống đang chạy một tiến trình đồng bộ khác. Vui lòng đợi hoàn tất.")
+
+    t0 = time.perf_counter()
+    started_iso = datetime.now(timezone.utc).isoformat()
+    settings = get_sync_settings()
+    do_vector = settings["auto_rebuild_vector"] if rebuild_vector is None else rebuild_vector
+    do_neo4j = settings["auto_reload_neo4j"] if reload_neo4j is None else reload_neo4j
+
+    run_id = create_sync_run(
+        trigger_type=trigger_type,
+        triggered_by=triggered_by,
+        dry_run=dry_run,
+        force_rebuild=force_rebuild,
+        started_at=started_iso,
+    )
+
+    _set_progress(
+        running=True,
+        run_id=run_id,
+        stage="starting",
+        current=0,
+        total=0,
+        message="Đang khởi tạo phiên đồng bộ với Cổng Dịch vụ công Quốc gia...",
+        started_at=started_iso,
+    )
+
+    try:
+        if not CATALOG_PATH.exists():
+            raise FileNotFoundError(f"Không tìm thấy danh mục thủ tục tại {CATALOG_PATH}")
+
+        catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
+        catalog_procs = catalog.get("procedures", [])
+        total_procs = len(catalog_procs)
+
+        old_procs: list[dict] = []
+        if PROCEDURES_JSON_PATH.exists():
+            old_procs = json.loads(PROCEDURES_JSON_PATH.read_text(encoding="utf-8"))
+
+        DETAILS_DIR.mkdir(parents=True, exist_ok=True)
+        links_by_code = _build_links_by_code()
+
+        fetched_ok = 0
+        failed_details: list[dict[str, str]] = []
+        fresh_raw_records: dict[str, dict] = {}
+
+        # Bước 1: Kéo chi tiết từng thủ tục từ API công khai dichvucong.gov.vn
+        for idx, proc in enumerate(catalog_procs, start=1):
+            code = proc["ma_thu_tuc"]
+            url = proc["url"]
+            _set_progress(
+                stage="fetching",
+                current=idx,
+                total=total_procs,
+                message=f"Đang kéo thủ tục {idx}/{total_procs}: {code} — {proc['ten_thu_tuc'][:48]}...",
+            )
+
+            detail_file = DETAILS_DIR / f"{code}.json"
+            existing_raw = None
+            if detail_file.exists():
+                try:
+                    existing_raw = json.loads(detail_file.read_text(encoding="utf-8"))
+                except Exception:
+                    existing_raw = None
+
+            if "/thu-tuc-hanh-chinh/" not in url:
+                if existing_raw:
+                    fresh_raw_records[code] = existing_raw
+                continue
+
+            uuid_part = url.rstrip("/").split("/")[-1]
+            try:
+                result = fetch_procedure_detail(uuid_part, referer=url)
+                if result.get("code") == "OK" and isinstance(result.get("data"), dict):
+                    record = {"catalog_meta": proc, "api_data": result["data"]}
+                    fresh_raw_records[code] = record
+                    fetched_ok += 1
+                    if not dry_run:
+                        detail_file.write_text(
+                            json.dumps(record, ensure_ascii=False, indent=2),
+                            encoding="utf-8",
+                        )
+                else:
+                    err_msg = f"Phản hồi API không hợp lệ ({str(result)[:100]})"
+                    failed_details.append({"ma_thu_tuc": code, "error": err_msg})
+                    if existing_raw:
+                        fresh_raw_records[code] = existing_raw
+            except (urllib.error.URLError, TimeoutError, Exception) as exc:
+                failed_details.append({"ma_thu_tuc": code, "error": str(exc)[:180]})
+                if existing_raw:
+                    fresh_raw_records[code] = existing_raw
+
+            if request_delay > 0:
+                time.sleep(request_delay)
+
+        # Nếu có file details cũ khác ngoài catalog vẫn giữ nguyên để không mất dữ liệu
+        for f in sorted(DETAILS_DIR.glob("*.json")):
+            if f.stem not in fresh_raw_records:
+                try:
+                    fresh_raw_records[f.stem] = json.loads(f.read_text(encoding="utf-8"))
+                except Exception:
+                    pass
+
+        # Nếu không tải được bất kỳ thủ tục nào -> báo lỗi kết nối Cổng DVCQG
+        if fetched_ok == 0 and failed_details:
+            raise RuntimeError(
+                f"Không thể kết nối Cổng DVCQG (0/{total_procs} thủ tục thành công). "
+                f"Lỗi đầu tiên: {failed_details[0]['error']}"
+            )
+
+        # Bước 2: Chuẩn hóa dữ liệu mới & so sánh thay đổi từng thủ tục
+        _set_progress(
+            stage="diffing",
+            current=total_procs,
+            total=total_procs,
+            message="Đang chuẩn hóa dữ liệu và đối chiếu thay đổi pháp lý...",
+        )
+        new_procs = [normalize_one(rec, links_by_code) for rec in fresh_raw_records.values()]
+        domain_order = {"Hộ tịch": 1, "Cư trú": 2, "Liên thông Hộ tịch - Cư trú": 3}
+        new_procs.sort(key=lambda x: (domain_order.get(x["linh_vuc"], 9), x["ma_thu_tuc"]))
+
+        changed_details = _diff_procedures(old_procs, new_procs)
+        changed_count = len(changed_details)
+
+        reembedded_chunks = 0
+        neo4j_reloaded = False
+
+        if dry_run:
+            status = "dry_run"
+            if changed_count > 0:
+                summary = (
+                    f"[Kiểm tra thử] Phát hiện {changed_count}/{total_procs} thủ tục có thay đổi trên Cổng DVCQG "
+                    f"(chưa ghi đè dữ liệu)."
+                )
+            else:
+                summary = (
+                    f"[Kiểm tra thử] Đã kiểm tra {fetched_ok}/{total_procs} thủ tục — "
+                    f"dữ liệu hiện tại đã khớp mới nhất với Cổng DVCQG."
+                )
+        else:
+            should_apply = (changed_count > 0) or force_rebuild
+            if should_apply:
+                _set_progress(
+                    stage="saving",
+                    message=f"Đang lưu {len(new_procs)} thủ tục chuẩn hóa (có {changed_count} thủ tục thay đổi)...",
+                )
+                _write_processed_outputs(new_procs)
+
+                if do_vector:
+                    _, reembedded_chunks = _incremental_rebuild_vector_index(
+                        new_procs, force_all=force_rebuild
+                    )
+
+                if do_neo4j:
+                    _set_progress(
+                        stage="neo4j",
+                        message="Đang đồng bộ lại Đồ thị tri thức Neo4j...",
+                    )
+                    load_graph(reset=True)
+                    neo4j_reloaded = True
+
+                status = "partial" if failed_details else "updated"
+                summary = (
+                    f"Đã cập nhật {changed_count} thủ tục thay đổi "
+                    f"(tải {fetched_ok}/{total_procs}, embed mới {reembedded_chunks} đoạn"
+                    f"{', đã nạp lại Neo4j' if neo4j_reloaded else ''})."
+                )
+            else:
+                status = "partial" if failed_details else "no_change"
+                summary = (
+                    f"Đã kiểm tra {fetched_ok}/{total_procs} thủ tục từ Cổng DVCQG — "
+                    f"không phát hiện thay đổi mới."
+                )
+
+        duration_ms = round((time.perf_counter() - t0) * 1000, 1)
+        finished_iso = datetime.now(timezone.utc).isoformat()
+
+        result_record = finish_sync_run(
+            run_id=run_id,
+            status=status,
+            finished_at=finished_iso,
+            duration_ms=duration_ms,
+            total_checked=total_procs,
+            fetched_ok=fetched_ok,
+            failed_count=len(failed_details),
+            changed_count=changed_count,
+            reembedded_chunks=reembedded_chunks,
+            neo4j_reloaded=neo4j_reloaded,
+            changed_details=changed_details,
+            failed_details=failed_details,
+            summary=summary,
+            error_message="",
+        )
+        if not dry_run:
+            mark_sync_schedule_ran(finished_iso)
+
+        _set_progress(
+            running=False,
+            stage="done",
+            current=total_procs,
+            total=total_procs,
+            message=summary,
+        )
+        return result_record
+
+    except Exception as exc:
+        duration_ms = round((time.perf_counter() - t0) * 1000, 1)
+        finished_iso = datetime.now(timezone.utc).isoformat()
+        err_text = str(exc)
+        finish_sync_run(
+            run_id=run_id,
+            status="failed",
+            finished_at=finished_iso,
+            duration_ms=duration_ms,
+            total_checked=0,
+            fetched_ok=0,
+            failed_count=0,
+            changed_count=0,
+            reembedded_chunks=0,
+            neo4j_reloaded=False,
+            changed_details=[],
+            failed_details=[],
+            summary=f"Đồng bộ thất bại: {err_text[:180]}",
+            error_message=err_text,
+        )
+        _set_progress(
+            running=False,
+            stage="error",
+            message=f"Lỗi đồng bộ: {err_text[:180]}",
+        )
+        raise
+    finally:
+        _SYNC_LOCK.release()
+
+
+def start_sync_in_background(**kwargs: Any) -> dict[str, Any]:
+    """Khởi chạy đồng bộ ở luồng nền (không block HTTP request của trang Admin)."""
+    if is_sync_running():
+        raise RuntimeError("Hệ thống đang chạy một phiên đồng bộ khác. Vui lòng đợi hoàn tất.")
+
+    def _worker() -> None:
+        try:
+            run_sync_pipeline(**kwargs)
+        except Exception as exc:
+            print(f"[sync_dvcqg] Background sync error: {exc}", flush=True)
+
+    t = threading.Thread(target=_worker, name="dvcqg-sync-worker", daemon=True)
+    t.start()
+    # Chờ ngắn 150ms để _SYNC_PROGRESS nhận run_id mới
+    time.sleep(0.15)
+    return get_live_sync_progress()
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Tự động kéo & đồng bộ dữ liệu thủ tục mới nhất từ Cổng DVCQG (dichvucong.gov.vn)."
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Chỉ kiểm tra & so sánh thay đổi từ Cổng DVCQG, không ghi đè dữ liệu.",
+    )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Ép nạp lại toàn bộ Vector Index và Neo4j kể cả khi không phát hiện thay đổi.",
+    )
+    parser.add_argument("--skip-vector", action="store_true", help="Bỏ qua bước cập nhật Vector Index.")
+    parser.add_argument("--skip-neo4j", action="store_true", help="Bỏ qua bước nạp lại Neo4j.")
+    parser.add_argument(
+        "--trigger",
+        default="cli",
+        choices=["cli", "manual", "scheduled"],
+        help="Nguồn kích hoạt ghi vào lịch sử đồng bộ.",
+    )
+    parser.add_argument("--by", default="cli-admin", help="Tên/email người kích hoạt.")
+    args = parser.parse_args()
+
+    print("=== BẮT ĐẦU ĐỒNG BỘ DỮ LIỆU CỔNG DỊCH VỤ CÔNG QUỐC GIA ===")
+    res = run_sync_pipeline(
+        trigger_type=args.trigger,
+        triggered_by=args.by,
+        dry_run=args.dry_run,
+        force_rebuild=args.force,
+        rebuild_vector=(False if args.skip_vector else None),
+        reload_neo4j=(False if args.skip_neo4j else None),
+    )
+    print(f"Mã phiên    : {res['id']}")
+    print(f"Trạng thái  : {res['status']}")
+    print(f"Kết quả     : {res['summary']}")
+    print(f"Thời lượng  : {res['duration_ms'] / 1000:.1f}s")
+    if res.get("changed_details"):
+        print("Các thủ tục thay đổi:")
+        for ch in res["changed_details"]:
+            print(f"  - {ch['ma_thu_tuc']} ({ch['ten_thu_tuc']}): {', '.join(ch['changed_fields'])}")
+
+
+if __name__ == "__main__":
+    main()

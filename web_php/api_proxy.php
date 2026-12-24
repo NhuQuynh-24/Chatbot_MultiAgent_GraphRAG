@@ -10,18 +10,24 @@ $action = $_GET['action'] ?? '';
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 $routes = [
-    'health'              => ['GET',    '/api/health'],
-    'procedures'          => ['GET',    '/api/procedures'],
-    'chat'                => ['POST',   '/api/chat'],
-    'reset'               => ['POST',   '/api/chat/reset'],
-    'auth_config'         => ['GET',    '/api/auth/config'],
-    'auth_google'         => ['POST',   '/api/auth/google'],
-    'auth_register'       => ['POST',   '/api/auth/register'],
-    'auth_login'          => ['POST',   '/api/auth/login'],
-    'auth_me'             => ['GET',    '/api/auth/me'],
-    'conversations'       => ['GET',    '/api/conversations'],
-    'conversation_detail' => ['GET',    '/api/conversations/'],
-    'conversation_delete' => ['DELETE', '/api/conversations/'],
+    'health'               => ['GET',    '/api/health'],
+    'procedures'           => ['GET',    '/api/procedures'],
+    'chat'                 => ['POST',   '/api/chat'],
+    'reset'                => ['POST',   '/api/chat/reset'],
+    'auth_config'          => ['GET',    '/api/auth/config'],
+    'auth_google'          => ['POST',   '/api/auth/google'],
+    'auth_register'        => ['POST',   '/api/auth/register'],
+    'auth_login'           => ['POST',   '/api/auth/login'],
+    'auth_me'              => ['GET',    '/api/auth/me'],
+    'conversations'        => ['GET',    '/api/conversations'],
+    'conversation_detail'  => ['GET',    '/api/conversations/'],
+    'conversation_delete'  => ['DELETE', '/api/conversations/'],
+    'admin_sync_status'    => ['GET',    '/api/admin/sync/status'],
+    'admin_sync_settings'  => ['GET',    '/api/admin/sync/settings'],
+    'admin_sync_save'      => ['POST',   '/api/admin/sync/settings'],
+    'admin_sync_run'       => ['POST',   '/api/admin/sync/run'],
+    'admin_sync_history'   => ['GET',    '/api/admin/sync/history'],
+    'admin_sync_detail'    => ['GET',    '/api/admin/sync/history/'],
 ];
 
 if (!isset($routes[$action])) {
@@ -32,11 +38,11 @@ if (!isset($routes[$action])) {
 
 [$expectedMethod, $path] = $routes[$action];
 
-if ($action === 'conversation_detail' || $action === 'conversation_delete') {
+if ($action === 'conversation_detail' || $action === 'conversation_delete' || $action === 'admin_sync_detail') {
     $cid = preg_replace('/[^a-zA-Z0-9_\-]/', '', $_GET['id'] ?? '');
     if (!$cid) {
         http_response_code(400);
-        echo json_encode(['detail' => 'Thiếu mã cuộc trò chuyện.'], JSON_UNESCAPED_UNICODE);
+        echo json_encode(['detail' => 'Thiếu mã định danh.'], JSON_UNESCAPED_UNICODE);
         exit;
     }
     $path .= $cid;

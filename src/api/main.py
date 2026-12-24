@@ -11,7 +11,10 @@ import hmac
 import json
 import re
 import sys
+import threading
 import time
+from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal, Optional
 
@@ -32,24 +35,79 @@ from src.api.db import (
     ensure_conversation,
     get_conversation_detail,
     get_recent_history_for_llm,
+    get_sync_run_detail,
+    get_sync_settings,
     get_user_by_id,
     init_db,
     list_conversations,
+    list_sync_history,
+    mark_stale_running_syncs_failed,
     register_local_user,
+    update_sync_settings,
     upsert_google_user,
 )
-from src.config import AUTH_SECRET_KEY, GOOGLE_CLIENT_ID
+from src.config import AUTH_SECRET_KEY, GOOGLE_CLIENT_ID, is_admin_email
 from src.graphrag.graph_rag import run_graphrag
 from src.graphrag.neo4j_client import get_neo4j_graph
+from src.ingestion.sync_dvcqg import (
+    get_live_sync_progress,
+    is_sync_running,
+    run_sync_pipeline,
+    start_sync_in_background,
+)
 from src.rag.baseline_rag import run_baseline_rag
 from src.rag.vector_store import get_vector_store
 
 init_db()
+mark_stale_running_syncs_failed()
+
+_SCHEDULER_STOP = threading.Event()
+
+
+def _sync_scheduler_loop() -> None:
+    """Luồng nền kiểm tra lịch tự động cập nhật dữ liệu từ Cổng DVCQG mỗi 60 giây."""
+    while not _SCHEDULER_STOP.wait(60):
+        try:
+            settings = get_sync_settings()
+            if not settings.get("enabled"):
+                continue
+            next_run_str = settings.get("next_run_at") or ""
+            if not next_run_str or is_sync_running():
+                continue
+            next_dt = datetime.fromisoformat(next_run_str)
+            if datetime.now(timezone.utc) >= next_dt:
+                print(
+                    f"[SyncScheduler] Đến lịch tự động đồng bộ Cổng DVCQG ({next_run_str}) -> bắt đầu chạy...",
+                    flush=True,
+                )
+                run_sync_pipeline(
+                    trigger_type="scheduled",
+                    triggered_by="auto-scheduler",
+                    dry_run=False,
+                    force_rebuild=False,
+                )
+        except Exception as exc:
+            print(f"[SyncScheduler] Lỗi vòng kiểm tra lịch: {exc}", flush=True)
+
+
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    _SCHEDULER_STOP.clear()
+    sched_thread = threading.Thread(
+        target=_sync_scheduler_loop,
+        name="dvcqg-sync-scheduler",
+        daemon=True,
+    )
+    sched_thread.start()
+    yield
+    _SCHEDULER_STOP.set()
+
 
 app = FastAPI(
     title="Chatbot Hành chính công Multi-Agent + GraphRAG",
-    description="API hỗ trợ tra cứu, kiểm tra thành phần hồ sơ, hướng dẫn thủ tục Hộ tịch & Cư trú và lưu lịch sử trò chuyện theo tài khoản Google.",
-    version="1.2.0",
+    description="API hỗ trợ tra cứu, kiểm tra thành phần hồ sơ, hướng dẫn thủ tục Hộ tịch & Cư trú, quản trị tự động cập nhật DVCQG và lưu lịch sử trò chuyện.",
+    version="1.3.0",
+    lifespan=_lifespan,
 )
 
 app.add_middleware(
@@ -96,7 +154,17 @@ def _verify_token(auth_header: Optional[str]) -> Optional[dict]:
 def _require_user(auth_header: Optional[str]) -> dict:
     user = _verify_token(auth_header)
     if not user:
-        raise HTTPException(status_code=401, detail="Vui lòng đăng nhập bằng tài khoản Google để xem lịch sử.")
+        raise HTTPException(status_code=401, detail="Vui lòng đăng nhập bằng tài khoản Google để tiếp tục.")
+    return user
+
+
+def _require_admin(auth_header: Optional[str]) -> dict:
+    user = _require_user(auth_header)
+    if not is_admin_email(user.get("email")):
+        raise HTTPException(
+            status_code=403,
+            detail="Tài khoản của bạn không có quyền Quản trị viên (Admin).",
+        )
     return user
 
 
@@ -126,6 +194,19 @@ class RegisterRequest(BaseModel):
 class LoginRequest(BaseModel):
     email: str = Field(..., min_length=5, max_length=120)
     password: str = Field(..., min_length=1, max_length=128)
+
+
+class SyncSettingsRequest(BaseModel):
+    enabled: bool = Field(default=False)
+    interval_hours: Literal[6, 12, 24, 72, 168] = Field(default=168)
+    run_hour: int = Field(default=2, ge=0, le=23)
+    auto_rebuild_vector: bool = Field(default=True)
+    auto_reload_neo4j: bool = Field(default=True)
+
+
+class SyncRunRequest(BaseModel):
+    dry_run: bool = Field(default=False)
+    force_rebuild: bool = Field(default=False)
 
 
 # ==================== ROUTES ====================
@@ -362,3 +443,82 @@ def chat(req: ChatRequest, authorization: Optional[str] = Header(default=None)):
         "answer": answer_text,
         **meta,
     }
+
+
+# ==================== ADMIN: TỰ ĐỘNG CẬP NHẬT DỮ LIỆU CỔNG DVCQG ====================
+
+@app.get("/api/admin/sync/status")
+def admin_sync_status(authorization: Optional[str] = Header(default=None)):
+    admin = _require_admin(authorization)
+    health = health_check()
+    return {
+        "admin": admin,
+        "settings": get_sync_settings(),
+        "progress": get_live_sync_progress(),
+        "kb_health": health,
+        "history": list_sync_history(limit=25),
+    }
+
+
+@app.get("/api/admin/sync/settings")
+def admin_get_sync_settings(authorization: Optional[str] = Header(default=None)):
+    _require_admin(authorization)
+    return {"settings": get_sync_settings()}
+
+
+@app.post("/api/admin/sync/settings")
+def admin_save_sync_settings(
+    req: SyncSettingsRequest,
+    authorization: Optional[str] = Header(default=None),
+):
+    admin = _require_admin(authorization)
+    saved = update_sync_settings(
+        enabled=req.enabled,
+        interval_hours=req.interval_hours,
+        run_hour=req.run_hour,
+        auto_rebuild_vector=req.auto_rebuild_vector,
+        auto_reload_neo4j=req.auto_reload_neo4j,
+        updated_by=admin["email"],
+    )
+    return {"status": "saved", "settings": saved}
+
+
+@app.post("/api/admin/sync/run")
+def admin_trigger_sync(
+    req: SyncRunRequest,
+    authorization: Optional[str] = Header(default=None),
+):
+    admin = _require_admin(authorization)
+    if is_sync_running():
+        raise HTTPException(
+            status_code=409,
+            detail="Hệ thống đang chạy một phiên đồng bộ khác. Vui lòng chờ hoàn tất.",
+        )
+    progress = start_sync_in_background(
+        trigger_type="manual",
+        triggered_by=admin["email"],
+        dry_run=req.dry_run,
+        force_rebuild=req.force_rebuild,
+    )
+    return {"status": "started", "progress": progress}
+
+
+@app.get("/api/admin/sync/history")
+def admin_list_sync_history(
+    limit: int = Query(default=30, ge=1, le=100),
+    authorization: Optional[str] = Header(default=None),
+):
+    _require_admin(authorization)
+    return {"history": list_sync_history(limit=limit)}
+
+
+@app.get("/api/admin/sync/history/{run_id}")
+def admin_get_sync_history_detail(
+    run_id: str,
+    authorization: Optional[str] = Header(default=None),
+):
+    _require_admin(authorization)
+    detail = get_sync_run_detail(run_id)
+    if not detail:
+        raise HTTPException(status_code=404, detail="Không tìm thấy bản ghi lịch sử đồng bộ.")
+    return detail

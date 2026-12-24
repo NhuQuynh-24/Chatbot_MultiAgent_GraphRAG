@@ -51,6 +51,7 @@ const chatConvTitleEl = document.getElementById("chat-conv-title");
 const chatSaveBadgeEl = document.getElementById("chat-save-badge");
 
 const authBoxEl = document.getElementById("auth-box");
+const navAdminLinkEl = document.getElementById("nav-admin-link");
 const historyBadgeEl = document.getElementById("history-badge");
 const historyContentEl = document.getElementById("history-content");
 const procGridEl = document.getElementById("proc-grid");
@@ -685,6 +686,9 @@ function renderAuthSidebar() {
       <p class="auth-note">Đăng nhập để tự động lưu lịch sử hỏi đáp cũ</p>
     `;
     document.getElementById("open-login-btn").addEventListener("click", openLoginModal);
+  }
+  if (navAdminLinkEl) {
+    navAdminLinkEl.hidden = !(state.user && state.user.is_admin);
   }
   updateSaveBadge();
 }
