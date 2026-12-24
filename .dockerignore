@@ -5,6 +5,5 @@ __pycache__/
 .git/
 .vscode/
 .env
-data/raw/
 data/eval/e2e_results.jsonl
 *.log
