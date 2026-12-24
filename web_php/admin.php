@@ -99,6 +99,18 @@ require_once __DIR__ . '/config.php';
         </div>
       </div>
 
+      <!-- Thanh chuyển 2 phân hệ Quản trị -->
+      <div class="admin-nav-tabs" role="tablist">
+        <button type="button" class="admin-nav-tab active" data-admin-tab="sync" role="tab" aria-selected="true">
+          ⟳ Tự động đồng bộ &amp; Lịch sử
+        </button>
+        <button type="button" class="admin-nav-tab" data-admin-tab="editor" role="tab" aria-selected="false">
+          ✎ Chỉnh sửa thủ tục bằng tay (<span id="editor-proc-count">49</span>)
+        </button>
+      </div>
+
+      <!-- TAB 1: TỰ ĐỘNG ĐỒNG BỘ & LỊCH SỬ -->
+      <div id="admin-tab-sync" class="admin-tab-pane">
       <!-- Lưới 2 cột: Cấu hình tự động + Chạy đồng bộ & Lệnh CLI -->
       <div class="admin-control-grid">
         <!-- Cột trái: Cấu hình tự động -->
@@ -222,6 +234,143 @@ require_once __DIR__ . '/config.php';
           </table>
         </div>
       </div>
+      </div><!-- /#admin-tab-sync -->
+
+      <!-- TAB 2: CHỈNH SỬA THỦ TỤC BẰNG TAY -->
+      <div id="admin-tab-editor" class="admin-tab-pane" hidden>
+        <div class="editor-layout">
+          <!-- Cột trái: Danh sách 49 thủ tục -->
+          <div class="card editor-sidebar">
+            <h2 class="card-heading" style="margin-bottom:10px;">Chọn thủ tục cần chỉnh sửa</h2>
+            <input
+              id="ed-search"
+              type="search"
+              class="docs-search"
+              style="width:100%;margin-bottom:10px;"
+              placeholder="Tìm theo mã (VD: 1.001193) hoặc tên thủ tục..."
+            />
+            <div class="filter-tabs" style="margin-bottom:10px;">
+              <button type="button" class="filter-tab ed-domain-tab active" data-domain="">Tất cả</button>
+              <button type="button" class="filter-tab ed-domain-tab" data-domain="Hộ tịch">Hộ tịch</button>
+              <button type="button" class="filter-tab ed-domain-tab" data-domain="Cư trú">Cư trú</button>
+              <button type="button" class="filter-tab ed-domain-tab" data-domain="Liên thông">Liên thông</button>
+            </div>
+            <div id="ed-proc-list" class="ed-proc-list">Đang tải danh sách thủ tục...</div>
+          </div>
+
+          <!-- Cột phải: Form chỉnh sửa chi tiết -->
+          <div class="card editor-main">
+            <div id="ed-empty-state" class="ed-empty-state">
+              <h3>Chọn 1 thủ tục ở danh sách bên trái</h3>
+              <p class="muted-p">
+                Bạn có thể chỉnh sửa trực tiếp <strong>Lệ phí, Thời hạn, Cơ quan, Thành phần hồ sơ, Trình tự thực hiện, Điều kiện, Căn cứ pháp lý</strong>.
+                Khi bấm <strong>Lưu &amp; Đồng bộ ngay</strong>, hệ thống sẽ tự cập nhật <code>procedures.json</code>, re-embed tăng dần chỉ các đoạn thay đổi, nạp lại Đồ thị Neo4j và ghi vào <strong>Lịch sử Cập nhật</strong>.
+              </p>
+            </div>
+
+            <form id="ed-form" class="ed-form" hidden>
+              <div class="ed-form-header">
+                <div>
+                  <span id="ed-code-badge" class="proc-code">Mã --</span>
+                  <h2 id="ed-title-preview" style="font-size:17px;margin-top:3px;">--</h2>
+                </div>
+                <div class="ed-header-btns">
+                  <button type="button" id="ed-reload-btn" class="btn-ghost">↻ Tải lại</button>
+                  <button type="submit" id="ed-save-top-btn" class="btn-blue">Lưu &amp; Đồng bộ ngay</button>
+                </div>
+              </div>
+
+              <div id="ed-save-banner" class="admin-toast" hidden style="margin-bottom:4px;"></div>
+
+              <!-- 1. Thông tin chung -->
+              <fieldset class="ed-section">
+                <legend>1. Thông tin chung</legend>
+                <div class="admin-field">
+                  <label for="ed-ten">Tên thủ tục</label>
+                  <input id="ed-ten" type="text" class="ed-input" required />
+                </div>
+                <div class="admin-field-grid">
+                  <div class="admin-field">
+                    <label for="ed-linh-vuc">Lĩnh vực</label>
+                    <select id="ed-linh-vuc" class="admin-select">
+                      <option value="Hộ tịch">Hộ tịch</option>
+                      <option value="Cư trú">Cư trú</option>
+                      <option value="Liên thông Hộ tịch - Cư trú">Liên thông Hộ tịch - Cư trú</option>
+                    </select>
+                  </div>
+                  <div class="admin-field">
+                    <label for="ed-thoi-han">Thời hạn giải quyết</label>
+                    <input id="ed-thoi-han" type="text" class="ed-input" />
+                  </div>
+                </div>
+                <div class="admin-field">
+                  <label for="ed-le-phi">Lệ phí</label>
+                  <textarea id="ed-le-phi" rows="2" class="ed-textarea"></textarea>
+                </div>
+                <div class="admin-field-grid">
+                  <div class="admin-field">
+                    <label for="ed-co-quan">Cơ quan thực hiện (mỗi dòng 1 cơ quan)</label>
+                    <textarea id="ed-co-quan" rows="2" class="ed-textarea"></textarea>
+                  </div>
+                  <div class="admin-field">
+                    <label for="ed-hinh-thuc">Hình thức nộp (mỗi dòng 1 hình thức)</label>
+                    <textarea id="ed-hinh-thuc" rows="2" class="ed-textarea"></textarea>
+                  </div>
+                </div>
+                <div class="admin-field">
+                  <label for="ed-ket-qua">Kết quả giải quyết (mỗi dòng 1 kết quả)</label>
+                  <textarea id="ed-ket-qua" rows="2" class="ed-textarea"></textarea>
+                </div>
+              </fieldset>
+
+              <!-- 2. Thành phần hồ sơ -->
+              <fieldset class="ed-section">
+                <div class="ed-sec-head">
+                  <legend style="margin-bottom:0;">2. Thành phần hồ sơ (<span id="ed-docs-count">0</span>)</legend>
+                  <button type="button" id="ed-add-doc-btn" class="btn-ghost">+ Thêm giấy tờ</button>
+                </div>
+                <div id="ed-docs-list" class="ed-repeat-list"></div>
+              </fieldset>
+
+              <!-- 3. Trình tự thực hiện -->
+              <fieldset class="ed-section">
+                <div class="ed-sec-head">
+                  <legend style="margin-bottom:0;">3. Trình tự thực hiện (<span id="ed-steps-count">0</span>)</legend>
+                  <button type="button" id="ed-add-step-btn" class="btn-ghost">+ Thêm bước</button>
+                </div>
+                <div id="ed-steps-list" class="ed-repeat-list"></div>
+              </fieldset>
+
+              <!-- 4. Điều kiện thực hiện -->
+              <fieldset class="ed-section">
+                <div class="ed-sec-head">
+                  <legend style="margin-bottom:0;">4. Điều kiện thực hiện (<span id="ed-conds-count">0</span>)</legend>
+                  <button type="button" id="ed-add-cond-btn" class="btn-ghost">+ Thêm điều kiện</button>
+                </div>
+                <div id="ed-conds-list" class="ed-repeat-list"></div>
+              </fieldset>
+
+              <!-- 5. Căn cứ pháp lý -->
+              <fieldset class="ed-section">
+                <div class="ed-sec-head">
+                  <legend style="margin-bottom:0;">5. Căn cứ pháp lý (<span id="ed-laws-count">0</span>)</legend>
+                  <button type="button" id="ed-add-law-btn" class="btn-ghost">+ Thêm văn bản</button>
+                </div>
+                <div id="ed-laws-list" class="ed-repeat-list"></div>
+              </fieldset>
+
+              <!-- Ghi chú & Lưu -->
+              <div class="ed-save-bar">
+                <div class="admin-field" style="flex:1;">
+                  <label for="ed-note">Ghi chú lý do chỉnh sửa (lưu vào Lịch sử cập nhật)</label>
+                  <input id="ed-note" type="text" class="ed-input" placeholder="VD: Cập nhật lệ phí mới theo Nghị quyết HĐND tỉnh..." />
+                </div>
+                <button type="submit" id="ed-save-bottom-btn" class="btn-blue">Lưu &amp; Đồng bộ ngay (Neo4j + Vector)</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div><!-- /#admin-tab-editor -->
     </section>
   </main>
 

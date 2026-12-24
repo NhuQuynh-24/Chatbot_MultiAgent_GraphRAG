@@ -28,6 +28,9 @@ $routes = [
     'admin_sync_run'       => ['POST',   '/api/admin/sync/run'],
     'admin_sync_history'   => ['GET',    '/api/admin/sync/history'],
     'admin_sync_detail'    => ['GET',    '/api/admin/sync/history/'],
+    'admin_procedures'     => ['GET',    '/api/admin/procedures'],
+    'admin_proc_detail'    => ['GET',    '/api/admin/procedures/'],
+    'admin_proc_save'      => ['POST',   '/api/admin/procedures/'],
 ];
 
 if (!isset($routes[$action])) {
@@ -38,8 +41,14 @@ if (!isset($routes[$action])) {
 
 [$expectedMethod, $path] = $routes[$action];
 
-if ($action === 'conversation_detail' || $action === 'conversation_delete' || $action === 'admin_sync_detail') {
-    $cid = preg_replace('/[^a-zA-Z0-9_\-]/', '', $_GET['id'] ?? '');
+if (
+    $action === 'conversation_detail'
+    || $action === 'conversation_delete'
+    || $action === 'admin_sync_detail'
+    || $action === 'admin_proc_detail'
+    || $action === 'admin_proc_save'
+) {
+    $cid = preg_replace('/[^a-zA-Z0-9_\-\.]/', '', $_GET['id'] ?? '');
     if (!$cid) {
         http_response_code(400);
         echo json_encode(['detail' => 'Thiếu mã định danh.'], JSON_UNESCAPED_UNICODE);

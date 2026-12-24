@@ -538,6 +538,241 @@ def start_sync_in_background(**kwargs: Any) -> dict[str, Any]:
     return get_live_sync_progress()
 
 
+def update_procedure_manually(
+    *,
+    ma_thu_tuc: str,
+    updates: dict[str, Any],
+    edited_by: str,
+    note: str = "",
+) -> dict[str, Any]:
+    """
+    Chỉnh sửa trực tiếp 1 thủ tục bằng tay từ trang Quản trị (Admin):
+      1. Cập nhật data/processed/procedures.json (+ legal_documents.json & dataset_stats.json)
+      2. Cập nhật Vector Index tăng dần (chỉ re-embed đúng các đoạn thay đổi của thủ tục này)
+      3. Nạp lại Đồ thị tri thức Neo4j và xóa cache RAM
+      4. Ghi log đầy đủ vào bảng sync_history (trigger_type = 'manual_edit')
+    """
+    import uuid as _uuid
+
+    init_db()
+    if not _SYNC_LOCK.acquire(blocking=False):
+        raise RuntimeError("Hệ thống đang chạy một phiên đồng bộ khác. Vui lòng đợi hoàn tất rồi thử lại.")
+
+    t0 = time.perf_counter()
+    started_iso = datetime.now(timezone.utc).isoformat()
+    run_id = create_sync_run(
+        trigger_type="manual_edit",
+        triggered_by=edited_by,
+        dry_run=False,
+        force_rebuild=False,
+        started_at=started_iso,
+    )
+
+    try:
+        if not PROCEDURES_JSON_PATH.exists():
+            raise FileNotFoundError(f"Không tìm thấy {PROCEDURES_JSON_PATH}")
+
+        procedures: list[dict] = json.loads(PROCEDURES_JSON_PATH.read_text(encoding="utf-8"))
+        target_idx = next(
+            (i for i, p in enumerate(procedures) if p.get("ma_thu_tuc") == ma_thu_tuc),
+            None,
+        )
+        if target_idx is None:
+            raise KeyError(f"Không tìm thấy thủ tục mã {ma_thu_tuc}.")
+
+        old_proc = json.loads(json.dumps(procedures[target_idx], ensure_ascii=False))
+        new_proc = json.loads(json.dumps(old_proc, ensure_ascii=False))
+
+        # Các trường văn bản cơ bản
+        for key in ("ten_thu_tuc", "linh_vuc", "thoi_han_giai_quyet", "le_phi"):
+            if key in updates and updates[key] is not None:
+                new_proc[key] = str(updates[key]).strip()
+
+        if "hinh_thuc_nop" in updates and isinstance(updates["hinh_thuc_nop"], list):
+            new_proc["hinh_thuc_nop"] = [str(x).strip() for x in updates["hinh_thuc_nop"] if str(x).strip()]
+
+        if "co_quan_thuc_hien" in updates and isinstance(updates["co_quan_thuc_hien"], list):
+            agencies = []
+            for a in updates["co_quan_thuc_hien"]:
+                name = str(a.get("ten", "") if isinstance(a, dict) else a).strip()
+                if not name:
+                    continue
+                cap = (
+                    str(a.get("cap_thuc_hien", "")).strip()
+                    if isinstance(a, dict) and a.get("cap_thuc_hien")
+                    else ("Cấp tỉnh" if "tỉnh" in name.lower() or "sở" in name.lower() else "Cấp xã")
+                )
+                agencies.append({"ten": name, "cap_thuc_hien": cap})
+            if agencies:
+                new_proc["co_quan_thuc_hien"] = agencies
+
+        if "ket_qua_giai_quyet" in updates and isinstance(updates["ket_qua_giai_quyet"], list):
+            results = []
+            for idx_r, r in enumerate(updates["ket_qua_giai_quyet"], start=1):
+                name = str(r.get("ten", "") if isinstance(r, dict) else r).strip()
+                if not name:
+                    continue
+                ma_kq = (
+                    str(r.get("ma_ket_qua", "")).strip()
+                    if isinstance(r, dict) and r.get("ma_ket_qua")
+                    else f"KQ.{ma_thu_tuc}.{idx_r}"
+                )
+                results.append({"ma_ket_qua": ma_kq, "ten": name})
+            new_proc["ket_qua_giai_quyet"] = results
+
+        if "thanh_phan_ho_so" in updates and isinstance(updates["thanh_phan_ho_so"], list):
+            cleaned_docs = []
+            used_ids: set[str] = set()
+            for idx_d, d in enumerate(updates["thanh_phan_ho_so"], start=1):
+                if not isinstance(d, dict):
+                    continue
+                ten = str(d.get("ten", "")).strip()
+                if not ten:
+                    continue
+                doc_id = str(d.get("id", "")).strip()
+                if not doc_id or doc_id in used_ids:
+                    doc_id = f"manual_{ma_thu_tuc}_{_uuid.uuid4().hex[:10]}"
+                used_ids.add(doc_id)
+                loai = "xuat_trinh" if str(d.get("loai", "")).strip() == "xuat_trinh" else "nop"
+                cleaned_docs.append(
+                    {
+                        "id": doc_id,
+                        "ma_giay_to": str(d.get("ma_giay_to", "")).strip(),
+                        "ten": ten,
+                        "loai": loai,
+                        "bat_buoc": bool(d.get("bat_buoc", True)),
+                        "ban_chinh": max(0, int(d.get("ban_chinh") or 0)),
+                        "ban_sao": max(0, int(d.get("ban_sao") or 0)),
+                        "co_bieu_mau_dien_tu": bool(d.get("co_bieu_mau_dien_tu", False)),
+                        "truong_hop_ap_dung": str(d.get("truong_hop_ap_dung") or "Hồ sơ chung").strip(),
+                        "la_ket_qua_cua_thu_tuc": d.get("la_ket_qua_cua_thu_tuc") or None,
+                    }
+                )
+            new_proc["thanh_phan_ho_so"] = cleaned_docs
+
+        if "trinh_tu_thuc_hien" in updates and isinstance(updates["trinh_tu_thuc_hien"], list):
+            cleaned_steps = []
+            for idx_s, st in enumerate(updates["trinh_tu_thuc_hien"], start=1):
+                if not isinstance(st, dict):
+                    continue
+                mo_ta = str(st.get("mo_ta", "")).strip()
+                ten_buoc = str(st.get("ten_buoc") or f"Bước {idx_s}").strip()
+                if not mo_ta and not ten_buoc:
+                    continue
+                cleaned_steps.append(
+                    {
+                        "so_thu_tu": idx_s,
+                        "nhom_truong_hop": str(st.get("nhom_truong_hop") or "Chung").strip(),
+                        "ten_buoc": ten_buoc,
+                        "mo_ta": mo_ta,
+                    }
+                )
+            new_proc["trinh_tu_thuc_hien"] = cleaned_steps
+
+        if "dieu_kien" in updates and isinstance(updates["dieu_kien"], list):
+            cleaned_conds = []
+            for c in updates["dieu_kien"]:
+                if not isinstance(c, dict):
+                    continue
+                mo_ta = str(c.get("mo_ta", "")).strip()
+                if not mo_ta:
+                    continue
+                cleaned_conds.append(
+                    {
+                        "nhom_truong_hop": str(c.get("nhom_truong_hop") or "Điều kiện chung").strip(),
+                        "mo_ta": mo_ta,
+                    }
+                )
+            new_proc["dieu_kien"] = cleaned_conds
+
+        if "can_cu_phap_ly" in updates and isinstance(updates["can_cu_phap_ly"], list):
+            cleaned_laws = []
+            seen_codes: set[str] = set()
+            for lb in updates["can_cu_phap_ly"]:
+                if not isinstance(lb, dict):
+                    continue
+                so_hieu = str(lb.get("so_hieu", "")).strip()
+                ten = str(lb.get("ten", "")).strip()
+                if not so_hieu or so_hieu in seen_codes:
+                    continue
+                seen_codes.add(so_hieu)
+                cleaned_laws.append(
+                    {
+                        "id": str(lb.get("id") or f"law_{_uuid.uuid4().hex[:10]}").strip(),
+                        "so_hieu": so_hieu,
+                        "ten": ten or so_hieu,
+                    }
+                )
+            new_proc["can_cu_phap_ly"] = cleaned_laws
+
+        changed_details = _diff_procedures([old_proc], [new_proc])
+        reembedded_chunks = 0
+        neo4j_reloaded = False
+
+        if changed_details:
+            procedures[target_idx] = new_proc
+            _write_processed_outputs(procedures)
+            _, reembedded_chunks = _incremental_rebuild_vector_index(procedures, force_all=False)
+            load_graph(reset=True)
+            neo4j_reloaded = True
+            fields_txt = ", ".join(changed_details[0]["changed_fields"])
+            note_suffix = f" | Ghi chú: {note.strip()}" if note.strip() else ""
+            summary = (
+                f"[Chỉnh sửa thủ công] Mã {ma_thu_tuc} ({fields_txt}) — "
+                f"embed mới {reembedded_chunks} đoạn, đã nạp lại Neo4j.{note_suffix}"
+            )
+            status = "updated"
+        else:
+            summary = f"[Chỉnh sửa thủ công] Mã {ma_thu_tuc} — không có trường nào thay đổi."
+            status = "no_change"
+
+        duration_ms = round((time.perf_counter() - t0) * 1000, 1)
+        finished_iso = datetime.now(timezone.utc).isoformat()
+        record = finish_sync_run(
+            run_id=run_id,
+            status=status,
+            finished_at=finished_iso,
+            duration_ms=duration_ms,
+            total_checked=1,
+            fetched_ok=1,
+            failed_count=0,
+            changed_count=len(changed_details),
+            reembedded_chunks=reembedded_chunks,
+            neo4j_reloaded=neo4j_reloaded,
+            changed_details=changed_details,
+            failed_details=[],
+            summary=summary,
+            error_message="",
+        )
+        return {
+            "status": status,
+            "procedure": new_proc,
+            "sync_record": record,
+        }
+    except Exception as exc:
+        duration_ms = round((time.perf_counter() - t0) * 1000, 1)
+        finished_iso = datetime.now(timezone.utc).isoformat()
+        finish_sync_run(
+            run_id=run_id,
+            status="failed",
+            finished_at=finished_iso,
+            duration_ms=duration_ms,
+            total_checked=1,
+            fetched_ok=0,
+            failed_count=1,
+            changed_count=0,
+            reembedded_chunks=0,
+            neo4j_reloaded=False,
+            changed_details=[],
+            failed_details=[{"ma_thu_tuc": ma_thu_tuc, "error": str(exc)[:180]}],
+            summary=f"[Chỉnh sửa thủ công] Lỗi khi cập nhật mã {ma_thu_tuc}: {str(exc)[:150]}",
+            error_message=str(exc),
+        )
+        raise
+    finally:
+        _SYNC_LOCK.release()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Tự động kéo & đồng bộ dữ liệu thủ tục mới nhất từ Cổng DVCQG (dichvucong.gov.vn)."

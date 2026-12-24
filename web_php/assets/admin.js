@@ -115,6 +115,7 @@ function statusMeta(status) {
 function triggerLabel(t) {
   if (t === "scheduled") return "Tự động theo lịch";
   if (t === "cli") return "Lệnh CLI";
+  if (t === "manual_edit") return "Chỉnh sửa bằng tay";
   return "Thủ công (Admin)";
 }
 
@@ -569,11 +570,371 @@ async function bootstrapAdmin() {
     gateEl.hidden = true;
     dashboardEl.hidden = false;
     await fetchStatus(true);
+    loadAdminProcedures().catch(() => {});
   } catch {
     adminState.token = "";
     localStorage.removeItem("tthc_auth_token");
     showLoginGate();
   }
 }
+
+/* ==================== TAB SWITCHER & MANUAL PROCEDURE EDITOR ==================== */
+const adminTabBtns = document.querySelectorAll(".admin-nav-tab");
+const tabSyncPane = document.getElementById("admin-tab-sync");
+const tabEditorPane = document.getElementById("admin-tab-editor");
+const editorProcCountEl = document.getElementById("editor-proc-count");
+
+const edSearchEl = document.getElementById("ed-search");
+const edDomainTabs = document.querySelectorAll(".ed-domain-tab");
+const edProcListEl = document.getElementById("ed-proc-list");
+const edEmptyStateEl = document.getElementById("ed-empty-state");
+const edFormEl = document.getElementById("ed-form");
+const edCodeBadgeEl = document.getElementById("ed-code-badge");
+const edTitlePreviewEl = document.getElementById("ed-title-preview");
+const edSaveBannerEl = document.getElementById("ed-save-banner");
+const edReloadBtn = document.getElementById("ed-reload-btn");
+const edSaveTopBtn = document.getElementById("ed-save-top-btn");
+const edSaveBottomBtn = document.getElementById("ed-save-bottom-btn");
+
+const edTenEl = document.getElementById("ed-ten");
+const edLinhVucEl = document.getElementById("ed-linh-vuc");
+const edThoiHanEl = document.getElementById("ed-thoi-han");
+const edLePhiEl = document.getElementById("ed-le-phi");
+const edCoQuanEl = document.getElementById("ed-co-quan");
+const edHinhThucEl = document.getElementById("ed-hinh-thuc");
+const edKetQuaEl = document.getElementById("ed-ket-qua");
+const edNoteEl = document.getElementById("ed-note");
+
+const edDocsListEl = document.getElementById("ed-docs-list");
+const edStepsListEl = document.getElementById("ed-steps-list");
+const edCondsListEl = document.getElementById("ed-conds-list");
+const edLawsListEl = document.getElementById("ed-laws-list");
+const edDocsCountEl = document.getElementById("ed-docs-count");
+const edStepsCountEl = document.getElementById("ed-steps-count");
+const edCondsCountEl = document.getElementById("ed-conds-count");
+const edLawsCountEl = document.getElementById("ed-laws-count");
+
+const editorState = {
+  procedures: [],
+  activeDomain: "",
+  selectedCode: "",
+  currentProc: null,
+};
+
+adminTabBtns.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const tab = btn.getAttribute("data-admin-tab");
+    adminTabBtns.forEach((b) => {
+      const active = b === btn;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    tabSyncPane.hidden = tab !== "sync";
+    tabEditorPane.hidden = tab !== "editor";
+    if (tab === "editor" && editorState.procedures.length === 0) {
+      loadAdminProcedures();
+    }
+  });
+});
+
+async function loadAdminProcedures() {
+  try {
+    const r = await fetch("api_proxy.php?action=admin_procedures", { headers: headers() });
+    if (!r.ok) return;
+    const data = await r.json();
+    editorState.procedures = data.procedures || [];
+    if (editorProcCountEl) editorProcCountEl.textContent = editorState.procedures.length;
+    renderEditorProcList();
+  } catch {
+    if (edProcListEl) edProcListEl.textContent = "Không tải được danh sách thủ tục.";
+  }
+}
+
+function renderEditorProcList() {
+  const q = (edSearchEl ? edSearchEl.value : "").trim().toLowerCase();
+  const filtered = editorState.procedures.filter((p) => {
+    const okD = !editorState.activeDomain || (p.linh_vuc || "").toLowerCase().includes(editorState.activeDomain.toLowerCase());
+    const okQ =
+      !q ||
+      (p.ma_thu_tuc || "").toLowerCase().includes(q) ||
+      (p.ten_thu_tuc || "").toLowerCase().includes(q);
+    return okD && okQ;
+  });
+
+  if (!filtered.length) {
+    edProcListEl.innerHTML = `<div class="muted-p" style="padding:12px 4px;">Không tìm thấy thủ tục phù hợp.</div>`;
+    return;
+  }
+
+  edProcListEl.innerHTML = filtered
+    .map(
+      (p) => `
+      <button type="button" class="ed-proc-item${p.ma_thu_tuc === editorState.selectedCode ? " active" : ""}" data-code="${esc(p.ma_thu_tuc)}">
+        <div class="ed-proc-item-top">
+          <span class="proc-code">${esc(p.ma_thu_tuc)}</span>
+          <span class="ed-proc-mini">${p.so_giay_to} giấy tờ · ${p.so_buoc} bước</span>
+        </div>
+        <div class="ed-proc-item-name">${esc(p.ten_thu_tuc)}</div>
+      </button>
+    `
+    )
+    .join("");
+}
+
+if (edSearchEl) edSearchEl.addEventListener("input", renderEditorProcList);
+edDomainTabs.forEach((t) => {
+  t.addEventListener("click", () => {
+    edDomainTabs.forEach((x) => x.classList.remove("active"));
+    t.classList.add("active");
+    editorState.activeDomain = t.getAttribute("data-domain") || "";
+    renderEditorProcList();
+  });
+});
+
+if (edProcListEl) {
+  edProcListEl.addEventListener("click", (e) => {
+    const btn = e.target.closest(".ed-proc-item");
+    if (!btn) return;
+    openProcedureForEdit(btn.getAttribute("data-code"));
+  });
+}
+
+async function openProcedureForEdit(code) {
+  if (!code) return;
+  editorState.selectedCode = code;
+  renderEditorProcList();
+  edSaveBannerEl.hidden = true;
+  try {
+    const r = await fetch(`api_proxy.php?action=admin_proc_detail&id=${encodeURIComponent(code)}`, {
+      headers: headers(),
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || "Không tải được chi tiết thủ tục.");
+    editorState.currentProc = data.procedure;
+    populateEditorForm(data.procedure);
+  } catch (err) {
+    edSaveBannerEl.textContent = "✕ " + err.message;
+    edSaveBannerEl.className = "admin-toast err";
+    edSaveBannerEl.hidden = false;
+  }
+}
+
+function updateSectionCounts() {
+  edDocsCountEl.textContent = edDocsListEl.querySelectorAll(".ed-repeat-item").length;
+  edStepsCountEl.textContent = edStepsListEl.querySelectorAll(".ed-repeat-item").length;
+  edCondsCountEl.textContent = edCondsListEl.querySelectorAll(".ed-repeat-item").length;
+  edLawsCountEl.textContent = edLawsListEl.querySelectorAll(".ed-repeat-item").length;
+}
+
+function addDocRow(doc = {}) {
+  const row = document.createElement("div");
+  row.className = "ed-repeat-item";
+  row.dataset.id = doc.id || "";
+  row.dataset.maGiayTo = doc.ma_giay_to || "";
+  row.innerHTML = `
+    <div class="ed-row-top">
+      <input type="text" class="ed-input ed-doc-case" placeholder="Trường hợp áp dụng (VD: Hồ sơ chung)" value="${esc(doc.truong_hop_ap_dung || "Hồ sơ chung")}" />
+      <select class="admin-select ed-doc-loai">
+        <option value="nop"${doc.loai !== "xuat_trinh" ? " selected" : ""}>Nộp</option>
+        <option value="xuat_trinh"${doc.loai === "xuat_trinh" ? " selected" : ""}>Xuất trình</option>
+      </select>
+      <label class="ed-inline-chk"><input type="checkbox" class="ed-doc-req"${doc.bat_buoc !== false ? " checked" : ""} /> Bắt buộc</label>
+      <input type="number" min="0" class="ed-num ed-doc-chinh" title="Số bản chính" value="${Number(doc.ban_chinh ?? 1)}" />
+      <input type="number" min="0" class="ed-num ed-doc-sao" title="Số bản sao" value="${Number(doc.ban_sao ?? 0)}" />
+      <button type="button" class="btn-del ed-rm-row" title="Xóa dòng này">✕</button>
+    </div>
+    <textarea rows="2" class="ed-textarea ed-doc-ten" placeholder="Tên giấy tờ, thành phần hồ sơ...">${esc(doc.ten || "")}</textarea>
+  `;
+  edDocsListEl.appendChild(row);
+  updateSectionCounts();
+}
+
+function addStepRow(step = {}) {
+  const idx = edStepsListEl.querySelectorAll(".ed-repeat-item").length + 1;
+  const row = document.createElement("div");
+  row.className = "ed-repeat-item";
+  row.innerHTML = `
+    <div class="ed-row-top">
+      <input type="text" class="ed-input ed-step-name" placeholder="Tên bước" value="${esc(step.ten_buoc || `Bước ${idx}`)}" />
+      <input type="text" class="ed-input ed-step-group" placeholder="Nhóm trường hợp" value="${esc(step.nhom_truong_hop || "Chung")}" />
+      <button type="button" class="btn-del ed-rm-row" title="Xóa bước">✕</button>
+    </div>
+    <textarea rows="3" class="ed-textarea ed-step-desc" placeholder="Mô tả chi tiết trình tự thực hiện...">${esc(step.mo_ta || "")}</textarea>
+  `;
+  edStepsListEl.appendChild(row);
+  updateSectionCounts();
+}
+
+function addCondRow(cond = {}) {
+  const row = document.createElement("div");
+  row.className = "ed-repeat-item";
+  row.innerHTML = `
+    <div class="ed-row-top">
+      <input type="text" class="ed-input ed-cond-group" placeholder="Nhóm điều kiện" value="${esc(cond.nhom_truong_hop || "Điều kiện chung")}" />
+      <button type="button" class="btn-del ed-rm-row" title="Xóa điều kiện">✕</button>
+    </div>
+    <textarea rows="2" class="ed-textarea ed-cond-desc" placeholder="Mô tả điều kiện thực hiện...">${esc(cond.mo_ta || "")}</textarea>
+  `;
+  edCondsListEl.appendChild(row);
+  updateSectionCounts();
+}
+
+function addLawRow(law = {}) {
+  const row = document.createElement("div");
+  row.className = "ed-repeat-item";
+  row.dataset.id = law.id || "";
+  row.innerHTML = `
+    <div class="ed-row-top">
+      <input type="text" class="ed-input ed-law-code" style="max-width:210px;" placeholder="Số hiệu (VD: 116/2026/TT-BCA)" value="${esc(law.so_hieu || "")}" />
+      <input type="text" class="ed-input ed-law-name" placeholder="Tên văn bản pháp lý..." value="${esc(law.ten || "")}" />
+      <button type="button" class="btn-del ed-rm-row" title="Xóa văn bản">✕</button>
+    </div>
+  `;
+  edLawsListEl.appendChild(row);
+  updateSectionCounts();
+}
+
+function populateEditorForm(p) {
+  edEmptyStateEl.hidden = true;
+  edFormEl.hidden = false;
+  edCodeBadgeEl.textContent = `Mã thủ tục: ${p.ma_thu_tuc}`;
+  edTitlePreviewEl.textContent = p.ten_thu_tuc || "";
+  edTenEl.value = p.ten_thu_tuc || "";
+  edLinhVucEl.value = p.linh_vuc || "Hộ tịch";
+  edThoiHanEl.value = p.thoi_han_giai_quyet || "";
+  edLePhiEl.value = p.le_phi || "";
+  edCoQuanEl.value = (p.co_quan_thuc_hien || []).map((c) => c.ten || "").filter(Boolean).join("\n");
+  edHinhThucEl.value = (p.hinh_thuc_nop || []).join("\n");
+  edKetQuaEl.value = (p.ket_qua_giai_quyet || []).map((k) => k.ten || "").filter(Boolean).join("\n");
+  edNoteEl.value = "";
+
+  edDocsListEl.innerHTML = "";
+  (p.thanh_phan_ho_so || []).forEach((d) => addDocRow(d));
+  edStepsListEl.innerHTML = "";
+  (p.trinh_tu_thuc_hien || []).forEach((s) => addStepRow(s));
+  edCondsListEl.innerHTML = "";
+  (p.dieu_kien || []).forEach((c) => addCondRow(c));
+  edLawsListEl.innerHTML = "";
+  (p.can_cu_phap_ly || []).forEach((l) => addLawRow(l));
+  updateSectionCounts();
+}
+
+document.getElementById("ed-add-doc-btn").addEventListener("click", () => addDocRow());
+document.getElementById("ed-add-step-btn").addEventListener("click", () => addStepRow());
+document.getElementById("ed-add-cond-btn").addEventListener("click", () => addCondRow());
+document.getElementById("ed-add-law-btn").addEventListener("click", () => addLawRow());
+
+edFormEl.addEventListener("click", (e) => {
+  const rm = e.target.closest(".ed-rm-row");
+  if (!rm) return;
+  const item = rm.closest(".ed-repeat-item");
+  if (item) {
+    item.remove();
+    updateSectionCounts();
+  }
+});
+
+edReloadBtn.addEventListener("click", () => {
+  if (editorState.selectedCode) openProcedureForEdit(editorState.selectedCode);
+});
+
+edFormEl.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!editorState.selectedCode) return;
+
+  edSaveTopBtn.disabled = true;
+  edSaveBottomBtn.disabled = true;
+  edSaveBannerEl.textContent = "⏳ Đang lưu thủ tục, cập nhật Vector Index tăng dần và đồng bộ Đồ thị Neo4j...";
+  edSaveBannerEl.className = "admin-toast";
+  edSaveBannerEl.hidden = false;
+
+  const linesToList = (val) =>
+    String(val || "")
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+  const docs = Array.from(edDocsListEl.querySelectorAll(".ed-repeat-item"))
+    .map((row) => ({
+      id: row.dataset.id || "",
+      ma_giay_to: row.dataset.maGiayTo || "",
+      truong_hop_ap_dung: row.querySelector(".ed-doc-case").value.trim() || "Hồ sơ chung",
+      loai: row.querySelector(".ed-doc-loai").value,
+      bat_buoc: row.querySelector(".ed-doc-req").checked,
+      ban_chinh: Number(row.querySelector(".ed-doc-chinh").value || 0),
+      ban_sao: Number(row.querySelector(".ed-doc-sao").value || 0),
+      ten: row.querySelector(".ed-doc-ten").value.trim(),
+    }))
+    .filter((d) => d.ten);
+
+  const steps = Array.from(edStepsListEl.querySelectorAll(".ed-repeat-item"))
+    .map((row) => ({
+      ten_buoc: row.querySelector(".ed-step-name").value.trim(),
+      nhom_truong_hop: row.querySelector(".ed-step-group").value.trim() || "Chung",
+      mo_ta: row.querySelector(".ed-step-desc").value.trim(),
+    }))
+    .filter((s) => s.ten_buoc || s.mo_ta);
+
+  const conds = Array.from(edCondsListEl.querySelectorAll(".ed-repeat-item"))
+    .map((row) => ({
+      nhom_truong_hop: row.querySelector(".ed-cond-group").value.trim() || "Điều kiện chung",
+      mo_ta: row.querySelector(".ed-cond-desc").value.trim(),
+    }))
+    .filter((c) => c.mo_ta);
+
+  const laws = Array.from(edLawsListEl.querySelectorAll(".ed-repeat-item"))
+    .map((row) => ({
+      id: row.dataset.id || "",
+      so_hieu: row.querySelector(".ed-law-code").value.trim(),
+      ten: row.querySelector(".ed-law-name").value.trim(),
+    }))
+    .filter((l) => l.so_hieu);
+
+  const payload = {
+    ten_thu_tuc: edTenEl.value.trim(),
+    linh_vuc: edLinhVucEl.value,
+    thoi_han_giai_quyet: edThoiHanEl.value.trim(),
+    le_phi: edLePhiEl.value.trim(),
+    co_quan_thuc_hien: linesToList(edCoQuanEl.value).map((ten) => ({ ten })),
+    hinh_thuc_nop: linesToList(edHinhThucEl.value),
+    ket_qua_giai_quyet: linesToList(edKetQuaEl.value).map((ten) => ({ ten })),
+    thanh_phan_ho_so: docs,
+    trinh_tu_thuc_hien: steps,
+    dieu_kien: conds,
+    can_cu_phap_ly: laws,
+    note: edNoteEl.value.trim(),
+  };
+
+  try {
+    const r = await fetch(
+      `api_proxy.php?action=admin_proc_save&id=${encodeURIComponent(editorState.selectedCode)}`,
+      {
+        method: "POST",
+        headers: headers(),
+        body: JSON.stringify(payload),
+      }
+    );
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || "Không thể lưu thủ tục.");
+
+    const rec = data.sync_record || {};
+    edSaveBannerEl.textContent = `✓ ${rec.summary || "Đã lưu và đồng bộ thành công!"}`;
+    edSaveBannerEl.className = "admin-toast ok";
+    edSaveBannerEl.hidden = false;
+    edNoteEl.value = "";
+    if (data.procedure) {
+      editorState.currentProc = data.procedure;
+      edTitlePreviewEl.textContent = data.procedure.ten_thu_tuc || "";
+    }
+    await Promise.all([fetchStatus(false), loadAdminProcedures()]);
+  } catch (err) {
+    edSaveBannerEl.textContent = "✕ " + err.message;
+    edSaveBannerEl.className = "admin-toast err";
+    edSaveBannerEl.hidden = false;
+  } finally {
+    edSaveTopBtn.disabled = false;
+    edSaveBottomBtn.disabled = false;
+  }
+});
 
 bootstrapAdmin();

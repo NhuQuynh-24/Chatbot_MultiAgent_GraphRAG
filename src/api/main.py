@@ -46,7 +46,7 @@ from src.api.db import (
     update_sync_settings,
     upsert_google_user,
 )
-from src.config import AUTH_SECRET_KEY, GOOGLE_CLIENT_ID, is_admin_email
+from src.config import AUTH_SECRET_KEY, GOOGLE_CLIENT_ID, PROCEDURES_JSON_PATH, is_admin_email
 from src.graphrag.graph_rag import run_graphrag
 from src.graphrag.neo4j_client import get_neo4j_graph
 from src.ingestion.sync_dvcqg import (
@@ -54,6 +54,7 @@ from src.ingestion.sync_dvcqg import (
     is_sync_running,
     run_sync_pipeline,
     start_sync_in_background,
+    update_procedure_manually,
 )
 from src.rag.baseline_rag import run_baseline_rag
 from src.rag.vector_store import get_vector_store
@@ -207,6 +208,21 @@ class SyncSettingsRequest(BaseModel):
 class SyncRunRequest(BaseModel):
     dry_run: bool = Field(default=False)
     force_rebuild: bool = Field(default=False)
+
+
+class ManualProcedureUpdateRequest(BaseModel):
+    ten_thu_tuc: Optional[str] = None
+    linh_vuc: Optional[str] = None
+    thoi_han_giai_quyet: Optional[str] = None
+    le_phi: Optional[str] = None
+    hinh_thuc_nop: Optional[list[str]] = None
+    co_quan_thuc_hien: Optional[list[dict]] = None
+    ket_qua_giai_quyet: Optional[list[dict]] = None
+    thanh_phan_ho_so: Optional[list[dict]] = None
+    trinh_tu_thuc_hien: Optional[list[dict]] = None
+    dieu_kien: Optional[list[dict]] = None
+    can_cu_phap_ly: Optional[list[dict]] = None
+    note: str = Field(default="", max_length=300)
 
 
 # ==================== ROUTES ====================
@@ -522,3 +538,61 @@ def admin_get_sync_history_detail(
     if not detail:
         raise HTTPException(status_code=404, detail="Không tìm thấy bản ghi lịch sử đồng bộ.")
     return detail
+
+
+@app.get("/api/admin/procedures")
+def admin_list_procedures(authorization: Optional[str] = Header(default=None)):
+    _require_admin(authorization)
+    if not PROCEDURES_JSON_PATH.exists():
+        raise HTTPException(status_code=500, detail="Không tìm thấy tệp dữ liệu thủ tục.")
+    procs = json.loads(PROCEDURES_JSON_PATH.read_text(encoding="utf-8"))
+    items = [
+        {
+            "ma_thu_tuc": p["ma_thu_tuc"],
+            "ten_thu_tuc": p.get("ten_thu_tuc", ""),
+            "linh_vuc": p.get("linh_vuc", ""),
+            "co_quan_thuc_hien": [c.get("ten", "") for c in p.get("co_quan_thuc_hien", [])],
+            "so_giay_to": len(p.get("thanh_phan_ho_so", [])),
+            "so_buoc": len(p.get("trinh_tu_thuc_hien", [])),
+            "so_van_ban": len(p.get("can_cu_phap_ly", [])),
+        }
+        for p in procs
+    ]
+    return {"total": len(items), "procedures": items}
+
+
+@app.get("/api/admin/procedures/{ma_thu_tuc}")
+def admin_get_procedure(ma_thu_tuc: str, authorization: Optional[str] = Header(default=None)):
+    _require_admin(authorization)
+    if not PROCEDURES_JSON_PATH.exists():
+        raise HTTPException(status_code=500, detail="Không tìm thấy tệp dữ liệu thủ tục.")
+    procs = json.loads(PROCEDURES_JSON_PATH.read_text(encoding="utf-8"))
+    found = next((p for p in procs if p.get("ma_thu_tuc") == ma_thu_tuc), None)
+    if not found:
+        raise HTTPException(status_code=404, detail=f"Không tìm thấy thủ tục mã {ma_thu_tuc}.")
+    return {"procedure": found}
+
+
+@app.post("/api/admin/procedures/{ma_thu_tuc}")
+def admin_update_procedure(
+    ma_thu_tuc: str,
+    req: ManualProcedureUpdateRequest,
+    authorization: Optional[str] = Header(default=None),
+):
+    admin = _require_admin(authorization)
+    try:
+        payload = req.model_dump(exclude_none=True)
+        note = payload.pop("note", "")
+        result = update_procedure_manually(
+            ma_thu_tuc=ma_thu_tuc,
+            updates=payload,
+            edited_by=admin["email"],
+            note=note,
+        )
+        return result
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except RuntimeError as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Lỗi lưu & đồng bộ thủ tục: {exc}")
