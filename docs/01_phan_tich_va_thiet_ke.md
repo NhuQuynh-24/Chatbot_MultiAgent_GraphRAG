@@ -6,12 +6,12 @@
 
 ## 1. Phạm vi bài toán (PI 1.1)
 
-- **Lĩnh vực tập trung (2 lĩnh vực):**
-  1. **Hộ tịch** (~18 thủ tục phổ biến: khai sinh, kết hôn, xác nhận tình trạng hôn nhân, khai tử, nhận cha mẹ con, cải chính hộ tịch, giám hộ, cấp bản sao trích lục...).
-  2. **Cư trú** (~12 thủ tục phổ biến: đăng ký thường trú, tạm trú, tách hộ, xóa đăng ký thường trú/tạm trú, xác nhận thông tin cư trú CT07, thông báo lưu trú, khai báo tạm vắng...).
-  3. **Liên thông Hộ tịch – Cư trú** (~2 thủ tục: liên thông khai sinh – đăng ký thường trú – cấp thẻ BHYT; liên thông khai tử – xóa đăng ký thường trú – mai táng phí).
-- **Tổng số lượng dữ liệu:** Tối thiểu **30 thủ tục** (mục tiêu 32 thủ tục) kèm các văn bản pháp lý căn cứ (Luật, Nghị định, Thông tư) thu thập từ nguồn công khai chính thức (Cơ sở dữ liệu quốc gia về thủ tục hành chính `csdl.dichvucong.gov.vn`, Cổng Dịch vụ công Quốc gia `dichvucong.gov.vn`, Cơ sở dữ liệu văn bản pháp luật `vbpl.vn`).
-- **Nhóm câu hỏi hỗ trợ:** Thành phần hồ sơ, điều kiện thực hiện, trình tự các bước, thời hạn giải quyết, lệ phí, cơ quan thực hiện, căn cứ pháp lý, kiểm tra đối chiếu hồ sơ hiện có.
+- **Lĩnh vực tập trung (2 lĩnh vực + Liên thông):**
+  1. **Hộ tịch** (**39 thủ tục chính thức**: khai sinh, kết hôn, xác nhận tình trạng hôn nhân, khai tử, nhận cha mẹ con, cải chính hộ tịch, giám hộ, ghi vào sổ hộ tịch, cấp bản sao trích lục — bao gồm cả nhóm có yếu tố nước ngoài, lưu động, khu vực biên giới...).
+  2. **Cư trú** (**8 thủ tục chính thức** đã hợp nhất theo Thông tư `116/2026/TT-BCA`: đăng ký thường trú, đăng ký tạm trú, thông báo lưu trú, khai báo tạm vắng, xác nhận thông tin về cư trú, xác nhận diện tích nhà ở tối thiểu, xác nhận nơi đậu đỗ phương tiện, khai báo thông tin cư trú).
+  3. **Liên thông Hộ tịch – Cư trú** (**2 thủ tục**: liên thông điện tử đăng ký khai sinh – đăng ký thường trú – cấp thẻ BHYT; liên thông điện tử đăng ký khai tử – xóa đăng ký thường trú – trợ cấp mai táng).
+- **Tổng quy mô dữ liệu chuẩn hóa:** **49 thủ tục chính thức** kèm **34 văn bản pháp lý** căn cứ (Luật, Nghị định, Thông tư) thu thập trực tiếp từ Cổng Dịch vụ công Quốc gia (`dichvucong.gov.vn`), xây dựng thành Đồ thị tri thức **Neo4j 5.25** gồm **1.265 nút** và **2.429 quan hệ**, cùng **305 đoạn chỉ mục Vector** (3.072 chiều).
+- **Nhóm câu hỏi hỗ trợ:** Thành phần hồ sơ, điều kiện thực hiện, trình tự các bước, thời hạn giải quyết, lệ phí, cơ quan thực hiện, căn cứ pháp lý, kiểm tra đối chiếu hồ sơ hiện có và suy luận thủ tục liên quan/cần làm trước.
 
 ### Vì sao cần Multi-Agent kết hợp GraphRAG?
 | Phương pháp | Hạn chế đối với bài toán hành chính công |
@@ -109,7 +109,15 @@ Các **Quan hệ (Relationships)** liên kết giữa các nút:
 | 3 | `check_document_completeness` | `ma_thu_tuc: str`, `user_documents: list[str]`, `truong_hop: Optional[str]` | `{da_co: [...], con_thieu: [...], can_xuat_trinh: [...], cau_hoi_lam_ro: [...]}` | Đối chiếu giấy tờ người dùng cung cấp với thành phần hồ sơ yêu cầu từ đồ thị. |
 | 4 | `lookup_legal_basis` | `ma_thu_tuc: Optional[str]`, `so_hieu_van_ban: Optional[str]`, `tu_khoa: Optional[str]` | Danh sách `VanBanPhapLy` (`so_hieu`, `ten`, `dieu_khoan`, `nguon_url`) và các thủ tục liên quan. | Tra cứu căn cứ pháp lý và dẫn nguồn chính xác cho mọi câu trả lời. |
 
-### Thiết kế API dịch vụ (FastAPI)
-- `POST /api/chat`: Nhận `{session_id, message}`, chạy LangGraph Multi-Agent, trả về `{answer, intent, agent_used, sources, reasoning_steps, latency_ms}`.
-- `GET /api/procedures`: Liệt kê danh sách thủ tục hiện có trong phạm vi hỗ trợ (Hộ tịch & Cư trú).
-- `GET /api/health`: Kiểm tra trạng thái API, kết nối Neo4j và Vector Store.
+### Thiết kế API dịch vụ (FastAPI) & Phân hệ Quản trị Cập nhật Pháp luật
+- **Nhóm Chatbot & Tri thức:**
+  - `POST /api/chat`: Nhận `{session_id, conversation_id, message, mode}`, chạy LangGraph Multi-Agent (hoặc 3 baseline so sánh), trả về `{answer, intent, agent_used, sources, reasoning_steps, latency_ms}`.
+  - `GET /api/procedures`: Liệt kê 49 thủ tục hiện có trong phạm vi hỗ trợ (Hộ tịch, Cư trú & Liên thông).
+  - `GET /api/health`: Kiểm tra trạng thái API, thống kê nút/quan hệ Neo4j và chỉ mục Vector Store.
+- **Nhóm Xác thực & Lịch sử Hội thoại (SQLite):**
+  - `POST /api/auth/google`, `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`: Xác thực Google OAuth 2.0 và tài khoản Email/Mật khẩu (phân quyền Quản trị viên qua `ADMIN_EMAILS`).
+  - `GET/POST/DELETE /api/conversations`: Quản lý danh sách và lịch sử hội thoại của từng người dùng.
+- **Nhóm Quản trị Tự động Cập nhật Pháp luật & VN Collector Agent (`/admin.php`):**
+  - `GET /api/admin/sync/status`, `POST /api/admin/sync/settings`, `POST /api/admin/sync/run`, `GET /api/admin/sync/history`: Cấu hình lịch tự động (UTC+7), chạy đồng bộ thủ công/Dry-run và xem lịch sử cập nhật.
+  - `GET/POST /api/admin/procedures/{ma_thu_tuc}`: Chỉnh sửa trực tiếp từng thủ tục bằng tay và đồng bộ tăng dần vào Vector Index + Neo4j.
+  - `GET /api/collector/poll`, `POST /api/collector/progress`, `POST /api/collector/submit`, `POST /api/collector/fail`: Giao thức kết nối **VN Collector Agent** (xác thực `X-Collector-Token`, truyền tải gói dữ liệu chuẩn hóa nén Gzip) giúp máy chủ đám mây AWS EC2 đồng bộ xuyên suốt từ IP Việt Nam không bị Geo-blocking.
