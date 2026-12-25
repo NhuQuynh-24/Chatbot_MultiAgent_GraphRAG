@@ -41,12 +41,6 @@ const cfgIntervalUnit = document.getElementById("cfg-interval-unit");
 const cfgTime = document.getElementById("cfg-time");
 const cfgVector = document.getElementById("cfg-vector");
 const cfgNeo4j = document.getElementById("cfg-neo4j");
-const cfgRelayUrl = document.getElementById("cfg-relay-url");
-const cfgRelayToken = document.getElementById("cfg-relay-token");
-const cfgRelayMode = document.getElementById("cfg-relay-mode");
-const relayTokenBadge = document.getElementById("relay-token-badge");
-const btnTestRelay = document.getElementById("btn-test-relay");
-const relayTestResult = document.getElementById("relay-test-result");
 const saveSettingsBtn = document.getElementById("save-settings-btn");
 const settingsToast = document.getElementById("settings-toast");
 const settingsMeta = document.getElementById("settings-meta");
@@ -381,26 +375,14 @@ function populateSettingsForm(settings) {
   cfgTime.value = `${hh}:${mm}`;
   cfgVector.checked = Boolean(settings.auto_rebuild_vector);
   cfgNeo4j.checked = Boolean(settings.auto_reload_neo4j);
-  if (cfgRelayUrl) cfgRelayUrl.value = settings.relay_url || "";
-  if (cfgRelayMode) cfgRelayMode.value = settings.relay_mode || "relay";
-  if (cfgRelayToken) {
-    cfgRelayToken.value = "";
-    cfgRelayToken.placeholder = settings.relay_token_set
-      ? "Đã lưu Token (để trống để giữ nguyên)"
-      : "Nhập SYNC_API_TOKEN từ config.php...";
-  }
-  if (relayTokenBadge) relayTokenBadge.hidden = !settings.relay_token_set;
 
   const nextTxt = settings.enabled && settings.next_run_at
     ? `Lần chạy tự động tiếp theo: ${fmtVN(settings.next_run_at)} (giờ VN).`
     : "Tự động cập nhật đang tắt.";
-  const relayTxt = settings.relay_url
-    ? ` Đang kết nối qua Trạm Tenten VN (${settings.relay_mode === "export" ? "Export" : "Relay"}).`
-    : "";
   const updTxt = settings.updated_at
     ? ` Cập nhật cấu hình lúc ${fmtVN(settings.updated_at)} bởi ${settings.updated_by || "system"}.`
     : "";
-  settingsMeta.textContent = nextTxt + relayTxt + updTxt;
+  settingsMeta.textContent = nextTxt + updTxt;
 }
 
 function renderProgress(progress) {
@@ -529,12 +511,9 @@ settingsForm.addEventListener("submit", async (e) => {
       run_minute: runMinute,
       auto_rebuild_vector: cfgVector.checked,
       auto_reload_neo4j: cfgNeo4j.checked,
-      relay_url: cfgRelayUrl ? cfgRelayUrl.value.trim() : "",
-      relay_mode: cfgRelayMode ? cfgRelayMode.value : "relay",
+      relay_url: "",
+      relay_token: "__CLEAR__",
     };
-    if (cfgRelayToken && cfgRelayToken.value.trim()) {
-      payload.relay_token = cfgRelayToken.value.trim();
-    }
     const r = await fetch("api_proxy.php?action=admin_sync_save", {
       method: "POST",
       headers: headers(),
@@ -602,44 +581,6 @@ if (btnCopyCollectorToken) {
       setTimeout(() => { btnCopyCollectorToken.textContent = old; }, 2000);
     } finally {
       btnCopyCollectorToken.disabled = false;
-    }
-  });
-}
-
-if (btnTestRelay) {
-  btnTestRelay.addEventListener("click", async () => {
-    btnTestRelay.disabled = true;
-    relayTestResult.hidden = false;
-    relayTestResult.className = "admin-toast";
-    relayTestResult.textContent = "⏳ Đang kiểm tra AWS EC2 → Tenten → dichvucong.gov.vn...";
-    try {
-      const r = await fetch("api_proxy.php?action=admin_sync_test_relay", {
-        method: "POST",
-        headers: headers(),
-        body: JSON.stringify({
-          relay_url: cfgRelayUrl ? cfgRelayUrl.value.trim() : "",
-          relay_token: cfgRelayToken ? cfgRelayToken.value.trim() : "",
-        }),
-      });
-      const data = await r.json();
-      if (!r.ok) throw new Error(data.detail || "Lỗi kết nối Trạm Tenten.");
-
-      const dvc = data.dvcqg_test || {};
-      if (!data.token_ok) {
-        relayTestResult.className = "admin-toast err";
-        relayTestResult.textContent = `✕ Kết nối Tenten OK nhưng lỗi Token: ${data.token_error}`;
-      } else if (dvc.reachable) {
-        relayTestResult.className = "admin-toast ok";
-        relayTestResult.textContent = `✓ Thành công 100%! Tenten (PHP ${data.php_version}) gọi dichvucong.gov.vn OK (${dvc.latency_ms}ms) · Token hợp lệ.`;
-      } else {
-        relayTestResult.className = "admin-toast err";
-        relayTestResult.textContent = `✕ Tenten OK nhưng gọi dichvucong.gov.vn thất bại: ${dvc.error || "Timeout"}`;
-      }
-    } catch (err) {
-      relayTestResult.className = "admin-toast err";
-      relayTestResult.textContent = "✕ " + err.message;
-    } finally {
-      btnTestRelay.disabled = false;
     }
   });
 }

@@ -162,38 +162,6 @@ require_once __DIR__ . '/config.php';
               </label>
             </div>
 
-            <!-- Cấu hình Trạm trung chuyển IP Việt Nam (Hosting Tenten) -->
-            <div class="relay-config-box">
-              <div class="relay-config-head">
-                <strong>Trạm trung chuyển IP Việt Nam (Hosting Tenten)</strong>
-                <span id="relay-token-badge" class="mini-tag" hidden>Đã lưu Token ✓</span>
-              </div>
-              <p class="field-hint" style="margin-bottom:8px;">
-                AWS Singapore bị Cổng DVCQG chặn Geo-blocking. Dán URL <code>api.php</code> bạn upload lên Hosting Tenten (<code>quinmon.id.vn</code>) để tự động đồng bộ 24/7 qua IP Việt Nam.
-              </p>
-              <div class="admin-field" style="margin-bottom:8px;">
-                <label for="cfg-relay-url">URL API Service Tenten</label>
-                <input id="cfg-relay-url" type="url" class="ed-input" placeholder="https://quinmon.id.vn/dvcqg_sync/api.php" autocomplete="off" />
-              </div>
-              <div class="admin-field-grid">
-                <div class="admin-field">
-                  <label for="cfg-relay-token">Mã bí mật (X-Sync-Token)</label>
-                  <input id="cfg-relay-token" type="password" class="ed-input" placeholder="Nhập SYNC_API_TOKEN từ config.php..." autocomplete="new-password" />
-                </div>
-                <div class="admin-field">
-                  <label for="cfg-relay-mode">Chế độ đồng bộ qua Tenten</label>
-                  <select id="cfg-relay-mode" class="admin-select">
-                    <option value="relay" selected>Relay trực tiếp (Khuyên dùng — không cần Cron Tenten)</option>
-                    <option value="export">Lấy gói Export từ Tenten (khi đã bật Cron Tenten)</option>
-                  </select>
-                </div>
-              </div>
-              <div class="relay-test-row">
-                <button type="button" id="btn-test-relay" class="btn-ghost">Kiểm tra kết nối Tenten → DVCQG</button>
-                <span id="relay-test-result" class="admin-toast" hidden></span>
-              </div>
-            </div>
-
             <div class="admin-form-footer">
               <button type="submit" id="save-settings-btn" class="btn-blue">Lưu cấu hình tự động</button>
               <span id="settings-toast" class="admin-toast" hidden></span>
