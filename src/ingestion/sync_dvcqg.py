@@ -443,7 +443,32 @@ def _build_links_by_code() -> dict[str, list[dict]]:
     return links_by_code
 
 
-def _canonical(val: Any) -> str:
+def _canonical_field(field_key: str, val: Any) -> str:
+    """Chuẩn hóa trường trước khi so sánh diff (không báo đổi ảo khi API DVCQG đảo thứ tự mảng)."""
+    if isinstance(val, list):
+        if field_key == "can_cu_phap_ly":
+            val = sorted(
+                val,
+                key=lambda x: (str((x or {}).get("so_hieu", "")), str((x or {}).get("ten", "")))
+                if isinstance(x, dict)
+                else str(x),
+            )
+        elif field_key == "ket_qua_giai_quyet":
+            val = sorted(
+                val,
+                key=lambda x: (str((x or {}).get("ma_ket_qua", "")), str((x or {}).get("ten", "")))
+                if isinstance(x, dict)
+                else str(x),
+            )
+        elif field_key == "co_quan_thuc_hien":
+            val = sorted(
+                val,
+                key=lambda x: (str((x or {}).get("ten", "")), str((x or {}).get("cap_thuc_hien", "")))
+                if isinstance(x, dict)
+                else str(x),
+            )
+        elif field_key == "hinh_thuc_nop":
+            val = sorted(str(x) for x in val)
     return json.dumps(val, ensure_ascii=False, sort_keys=True)
 
 
@@ -470,7 +495,9 @@ def _diff_procedures(
 
         changed_labels: list[str] = []
         for field_key, field_label in _DIFF_FIELDS:
-            if _canonical(old_p.get(field_key)) != _canonical(new_p.get(field_key)):
+            if _canonical_field(field_key, old_p.get(field_key)) != _canonical_field(
+                field_key, new_p.get(field_key)
+            ):
                 changed_labels.append(field_label)
 
         if changed_labels:

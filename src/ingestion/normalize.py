@@ -247,13 +247,17 @@ def normalize_one(raw_record: dict, links_by_code: dict) -> dict:
             "so_hieu": so_hieu or "Chưa có số hiệu",
             "ten": ten_vb,
         })
+    legal_bases.sort(key=lambda x: (x.get("so_hieu", ""), x.get("ten", "")))
 
     # Kết quả giải quyết
-    results = [
-        {"ma_ket_qua": r.get("code") or "", "ten": clean_text(r.get("name"))}
-        for r in (d.get("resultsDetails") or [])
-        if clean_text(r.get("name"))
-    ]
+    results = sorted(
+        [
+            {"ma_ket_qua": r.get("code") or "", "ten": clean_text(r.get("name"))}
+            for r in (d.get("resultsDetails") or [])
+            if clean_text(r.get("name"))
+        ],
+        key=lambda x: (x.get("ma_ket_qua", ""), x.get("ten", "")),
+    )
 
     # Đối tượng thực hiện
     subjects = [

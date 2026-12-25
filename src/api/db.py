@@ -480,11 +480,18 @@ def verify_collector_token(provided: str | None) -> bool:
 
 def touch_collector_heartbeat(host: str = "") -> dict[str, Any]:
     now = _now_iso()
+    clean_host = (host or "").strip()[:80]
     with _get_conn() as conn:
-        conn.execute(
-            "UPDATE sync_settings SET collector_last_seen = ?, collector_host = ? WHERE id = 1",
-            (now, (host or "")[:80]),
-        )
+        if clean_host:
+            conn.execute(
+                "UPDATE sync_settings SET collector_last_seen = ?, collector_host = ? WHERE id = 1",
+                (now, clean_host),
+            )
+        else:
+            conn.execute(
+                "UPDATE sync_settings SET collector_last_seen = ? WHERE id = 1",
+                (now,),
+            )
         row = conn.execute("SELECT * FROM sync_settings WHERE id = 1").fetchone()
         return _format_sync_settings(row, include_secret=False)
 

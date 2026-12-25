@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title VN Collector Agent - Chatbot TTHC (DVCQG -> AWS EC2)
+title VN Collector Agent - Chatbot TTHC (DVCQG sang AWS EC2)
 cd /d "%~dp0\.."
 
 if not exist ".venv\Scripts\python.exe" (
