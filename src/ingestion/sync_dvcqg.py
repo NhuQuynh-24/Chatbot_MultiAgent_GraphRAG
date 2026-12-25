@@ -13,11 +13,14 @@ Hỗ trợ gọi trực tiếp từ CLI, từ trang Quản trị (Admin) hoặc 
 from __future__ import annotations
 
 import argparse
+import base64
+import gzip
 import json
 import sys
 import threading
 import time
 import urllib.error
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -56,6 +59,11 @@ _SYNC_PROGRESS: dict[str, Any] = {
     "started_at": None,
 }
 
+# Hàng đợi tác vụ giao cho Collector Agent chạy tại IP Việt Nam (nếu đang Online)
+_COLLECTOR_JOB_LOCK = threading.Lock()
+_ACTIVE_COLLECTOR_JOB: dict[str, Any] | None = None
+_COLLECTOR_JOB_TIMEOUT_SEC = 240
+
 # Các trường cốt lõi dùng để phát hiện thay đổi nghiệp vụ/pháp lý của một thủ tục
 _DIFF_FIELDS: list[tuple[str, str]] = [
     ("ten_thu_tuc", "Tên thủ tục"),
@@ -72,12 +80,328 @@ _DIFF_FIELDS: list[tuple[str, str]] = [
 ]
 
 
+def _check_collector_job_timeout() -> None:
+    """Tự giải phóng job nếu Collector Agent tại VN mất kết nối quá 4 phút giữa chừng."""
+    global _ACTIVE_COLLECTOR_JOB
+    with _COLLECTOR_JOB_LOCK:
+        if not _ACTIVE_COLLECTOR_JOB:
+            return
+        age = time.monotonic() - float(_ACTIVE_COLLECTOR_JOB.get("created_mono", 0))
+        if age <= _COLLECTOR_JOB_TIMEOUT_SEC:
+            return
+        stale = _ACTIVE_COLLECTOR_JOB
+        _ACTIVE_COLLECTOR_JOB = None
+
+    finish_sync_run(
+        run_id=stale["run_id"],
+        status="failed",
+        finished_at=datetime.now(timezone.utc).isoformat(),
+        duration_ms=round(age * 1000, 1),
+        total_checked=0,
+        fetched_ok=0,
+        failed_count=0,
+        changed_count=0,
+        reembedded_chunks=0,
+        neo4j_reloaded=False,
+        changed_details=[],
+        failed_details=[],
+        summary="Collector Agent Việt Nam quá thời gian phản hồi (máy VN có thể đã tắt hoặc mất mạng).",
+        error_message="Collector job timed out",
+    )
+    _set_progress(
+        running=False,
+        stage="error",
+        message="Collector Agent Việt Nam quá thời gian phản hồi. Hãy kiểm tra lại cửa sổ Collector trên máy tính.",
+    )
+
+
 def get_live_sync_progress() -> dict[str, Any]:
+    _check_collector_job_timeout()
     return dict(_SYNC_PROGRESS)
 
 
 def is_sync_running() -> bool:
+    _check_collector_job_timeout()
     return bool(_SYNC_PROGRESS.get("running"))
+
+
+def enqueue_collector_job(
+    *,
+    trigger_type: str = "manual",
+    triggered_by: str = "system",
+    dry_run: bool = False,
+    force_rebuild: bool = False,
+) -> dict[str, Any]:
+    """Đẩy tác vụ đồng bộ vào hàng đợi để Collector Agent đang Online tại Việt Nam nhận chạy."""
+    global _ACTIVE_COLLECTOR_JOB
+    init_db()
+    _check_collector_job_timeout()
+
+    with _COLLECTOR_JOB_LOCK:
+        if _ACTIVE_COLLECTOR_JOB is not None or _SYNC_PROGRESS.get("running"):
+            raise RuntimeError("Hệ thống đang chạy một phiên đồng bộ khác. Vui lòng đợi hoàn tất.")
+
+        started_iso = datetime.now(timezone.utc).isoformat()
+        run_id = create_sync_run(
+            trigger_type=trigger_type,
+            triggered_by=triggered_by,
+            dry_run=dry_run,
+            force_rebuild=force_rebuild,
+            started_at=started_iso,
+        )
+        settings = get_sync_settings()
+        host_label = settings.get("collector_host") or "máy Việt Nam"
+        _ACTIVE_COLLECTOR_JOB = {
+            "run_id": run_id,
+            "trigger_type": trigger_type,
+            "triggered_by": triggered_by,
+            "dry_run": bool(dry_run),
+            "force_rebuild": bool(force_rebuild),
+            "started_at": started_iso,
+            "created_mono": time.monotonic(),
+            "claimed": False,
+        }
+
+    _set_progress(
+        running=True,
+        run_id=run_id,
+        stage="starting",
+        current=0,
+        total=0,
+        message=f"Đã giao việc cho Collector Agent Việt Nam ({host_label}) — đang chờ kéo dữ liệu từ dichvucong.gov.vn...",
+        started_at=started_iso,
+    )
+    return get_live_sync_progress()
+
+
+def claim_pending_collector_job(host: str = "") -> dict[str, Any] | None:
+    """Collector Agent gọi định kỳ để nhận job mới nhất (nếu có)."""
+    _check_collector_job_timeout()
+    with _COLLECTOR_JOB_LOCK:
+        if not _ACTIVE_COLLECTOR_JOB or _ACTIVE_COLLECTOR_JOB.get("claimed"):
+            return None
+        _ACTIVE_COLLECTOR_JOB["claimed"] = True
+        _ACTIVE_COLLECTOR_JOB["created_mono"] = time.monotonic()
+        job = dict(_ACTIVE_COLLECTOR_JOB)
+    _set_progress(
+        stage="fetching",
+        message=f"Collector Việt Nam ({host or 'VN'}) đang kéo danh sách thủ tục từ Cổng DVCQG...",
+    )
+    return job
+
+
+def update_collector_job_progress(
+    *,
+    run_id: str,
+    current: int,
+    total: int,
+    message: str,
+    stage: str = "fetching",
+) -> None:
+    with _COLLECTOR_JOB_LOCK:
+        if not _ACTIVE_COLLECTOR_JOB or _ACTIVE_COLLECTOR_JOB.get("run_id") != run_id:
+            return
+        _ACTIVE_COLLECTOR_JOB["created_mono"] = time.monotonic()
+    _set_progress(stage=stage, current=current, total=total, message=message)
+
+
+def fail_collector_job(*, run_id: str, error_message: str) -> dict[str, Any]:
+    global _ACTIVE_COLLECTOR_JOB
+    with _COLLECTOR_JOB_LOCK:
+        job = _ACTIVE_COLLECTOR_JOB if (_ACTIVE_COLLECTOR_JOB and _ACTIVE_COLLECTOR_JOB.get("run_id") == run_id) else None
+        if job:
+            _ACTIVE_COLLECTOR_JOB = None
+
+    elapsed_ms = round((time.monotonic() - float(job["created_mono"])) * 1000, 1) if job else 0.0
+    rec = finish_sync_run(
+        run_id=run_id,
+        status="failed",
+        finished_at=datetime.now(timezone.utc).isoformat(),
+        duration_ms=elapsed_ms,
+        total_checked=0,
+        fetched_ok=0,
+        failed_count=0,
+        changed_count=0,
+        reembedded_chunks=0,
+        neo4j_reloaded=False,
+        changed_details=[],
+        failed_details=[],
+        summary=f"Collector Việt Nam báo lỗi: {error_message[:180]}",
+        error_message=error_message,
+    )
+    _set_progress(running=False, stage="error", message=f"Lỗi Collector VN: {error_message[:180]}")
+    return rec
+
+
+def apply_collector_submission(
+    *,
+    run_id: str | None,
+    procedures_gz_b64: str,
+    total_checked: int,
+    fetched_ok: int,
+    failed_details: list[dict[str, str]],
+    duration_ms: float,
+    dry_run: bool = False,
+    force_rebuild: bool = False,
+    trigger_type: str = "manual",
+    triggered_by: str = "vn-collector",
+) -> dict[str, Any]:
+    """
+    Nhận gói procedures đã chuẩn hóa (gzip + base64) từ Collector Agent Việt Nam,
+    so sánh diff, cập nhật Vector Index tăng dần + Neo4j và ghi lịch sử xanh trên EC2.
+    """
+    global _ACTIVE_COLLECTOR_JOB
+    init_db()
+    if not _SYNC_LOCK.acquire(blocking=False):
+        raise RuntimeError("Máy chủ đang xử lý một tiến trình đồng bộ khác.")
+
+    t0 = time.perf_counter()
+    job_meta = None
+    with _COLLECTOR_JOB_LOCK:
+        if _ACTIVE_COLLECTOR_JOB and (not run_id or _ACTIVE_COLLECTOR_JOB.get("run_id") == run_id):
+            job_meta = dict(_ACTIVE_COLLECTOR_JOB)
+
+    actual_run_id = run_id or (job_meta["run_id"] if job_meta else None)
+    if not actual_run_id:
+        actual_run_id = create_sync_run(
+            trigger_type=trigger_type,
+            triggered_by=triggered_by,
+            dry_run=dry_run,
+            force_rebuild=force_rebuild,
+        )
+    else:
+        if job_meta:
+            dry_run = bool(job_meta["dry_run"])
+            force_rebuild = bool(job_meta["force_rebuild"])
+
+    try:
+        _set_progress(
+            running=True,
+            run_id=actual_run_id,
+            stage="diffing",
+            current=total_checked,
+            total=total_checked,
+            message="EC2 đã nhận dữ liệu từ Collector Việt Nam — đang đối chiếu thay đổi pháp lý...",
+        )
+        raw_bytes = gzip.decompress(base64.b64decode(procedures_gz_b64))
+        new_procs: list[dict] = json.loads(raw_bytes.decode("utf-8"))
+        if not isinstance(new_procs, list) or len(new_procs) == 0:
+            raise ValueError("Gói dữ liệu gửi từ Collector trống hoặc không hợp lệ.")
+
+        domain_order = {"Hộ tịch": 1, "Cư trú": 2, "Liên thông Hộ tịch - Cư trú": 3}
+        new_procs.sort(key=lambda x: (domain_order.get(x.get("linh_vuc", ""), 9), x.get("ma_thu_tuc", "")))
+
+        old_procs: list[dict] = []
+        if PROCEDURES_JSON_PATH.exists():
+            old_procs = json.loads(PROCEDURES_JSON_PATH.read_text(encoding="utf-8"))
+
+        changed_details = _diff_procedures(old_procs, new_procs)
+        changed_count = len(changed_details)
+
+        settings = get_sync_settings()
+        do_vector = settings["auto_rebuild_vector"]
+        do_neo4j = settings["auto_reload_neo4j"]
+        reembedded_chunks = 0
+        neo4j_reloaded = False
+
+        if dry_run:
+            status = "dry_run"
+            if changed_count > 0:
+                summary = (
+                    f"[Kiểm tra thử · Collector VN] Phát hiện {changed_count}/{total_checked} thủ tục có thay đổi trên Cổng DVCQG "
+                    f"(chưa ghi đè dữ liệu)."
+                )
+            else:
+                summary = (
+                    f"[Kiểm tra thử · Collector VN] Đã kiểm tra {fetched_ok}/{total_checked} thủ tục — "
+                    f"dữ liệu hiện tại đã khớp mới nhất với Cổng DVCQG."
+                )
+        else:
+            should_apply = (changed_count > 0) or force_rebuild
+            if should_apply:
+                _set_progress(
+                    stage="saving",
+                    message=f"Đang lưu {len(new_procs)} thủ tục chuẩn hóa (có {changed_count} thủ tục thay đổi)...",
+                )
+                _write_processed_outputs(new_procs)
+
+                if do_vector:
+                    _, reembedded_chunks = _incremental_rebuild_vector_index(
+                        new_procs, force_all=force_rebuild
+                    )
+
+                if do_neo4j:
+                    _set_progress(stage="neo4j", message="Đang đồng bộ lại Đồ thị tri thức Neo4j...")
+                    load_graph(reset=True)
+                    neo4j_reloaded = True
+
+                status = "partial" if failed_details else "updated"
+                summary = (
+                    f"[Collector VN] Đã cập nhật {changed_count} thủ tục thay đổi "
+                    f"(tải {fetched_ok}/{total_checked}, embed mới {reembedded_chunks} đoạn"
+                    f"{', đã nạp lại Neo4j' if neo4j_reloaded else ''})."
+                )
+            else:
+                status = "partial" if failed_details else "no_change"
+                summary = (
+                    f"[Collector VN] Đã kiểm tra {fetched_ok}/{total_checked} thủ tục từ Cổng DVCQG — "
+                    f"không phát hiện thay đổi mới."
+                )
+
+        total_dur_ms = float(duration_ms or 0) + round((time.perf_counter() - t0) * 1000, 1)
+        finished_iso = datetime.now(timezone.utc).isoformat()
+        rec = finish_sync_run(
+            run_id=actual_run_id,
+            status=status,
+            finished_at=finished_iso,
+            duration_ms=round(total_dur_ms, 1),
+            total_checked=total_checked,
+            fetched_ok=fetched_ok,
+            failed_count=len(failed_details),
+            changed_count=changed_count,
+            reembedded_chunks=reembedded_chunks,
+            neo4j_reloaded=neo4j_reloaded,
+            changed_details=changed_details,
+            failed_details=failed_details,
+            summary=summary,
+            error_message="",
+        )
+        if not dry_run:
+            mark_sync_schedule_ran(finished_iso)
+
+        _set_progress(
+            running=False,
+            stage="done",
+            current=total_checked,
+            total=total_checked,
+            message=summary,
+        )
+        return rec
+    except Exception as exc:
+        err_text = str(exc)
+        finish_sync_run(
+            run_id=actual_run_id,
+            status="failed",
+            finished_at=datetime.now(timezone.utc).isoformat(),
+            duration_ms=round((time.perf_counter() - t0) * 1000, 1),
+            total_checked=total_checked,
+            fetched_ok=fetched_ok,
+            failed_count=len(failed_details),
+            changed_count=0,
+            reembedded_chunks=0,
+            neo4j_reloaded=False,
+            changed_details=[],
+            failed_details=failed_details,
+            summary=f"[Collector VN] Lỗi xử lý gói dữ liệu: {err_text[:180]}",
+            error_message=err_text,
+        )
+        _set_progress(running=False, stage="error", message=f"Lỗi xử lý gói Collector VN: {err_text[:180]}")
+        raise
+    finally:
+        with _COLLECTOR_JOB_LOCK:
+            if _ACTIVE_COLLECTOR_JOB and _ACTIVE_COLLECTOR_JOB.get("run_id") == actual_run_id:
+                _ACTIVE_COLLECTOR_JOB = None
+        _SYNC_LOCK.release()
 
 
 def _set_progress(
@@ -270,6 +594,96 @@ def _write_processed_outputs(procedures: list[dict]) -> None:
     )
 
 
+def _fetch_via_relay(relay_url: str, relay_token: str, uuid: str, referer: str, timeout: int = 20) -> dict:
+    base = relay_url.split("?")[0].rstrip("/")
+    url = f"{base}?action=relay"
+    payload = json.dumps({"id": uuid, "referer": referer}).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=payload,
+        method="POST",
+        headers={
+            "Content-Type": "application/json; charset=UTF-8",
+            "Accept": "application/json",
+            "X-Sync-Token": relay_token,
+            "User-Agent": "Chatbot-TTHC-EC2-Sync/1.0",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def _fetch_export_bundle_from_relay(relay_url: str, relay_token: str, timeout: int = 45) -> dict:
+    base = relay_url.split("?")[0].rstrip("/")
+    url = f"{base}?action=export&gzip=1"
+    req = urllib.request.Request(
+        url,
+        method="GET",
+        headers={
+            "Accept": "application/json",
+            "Accept-Encoding": "gzip",
+            "X-Sync-Token": relay_token,
+            "User-Agent": "Chatbot-TTHC-EC2-Sync/1.0",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        raw = resp.read()
+        enc = (resp.headers.get("Content-Encoding") or "").lower()
+        if "gzip" in enc or raw[:2] == b"\x1f\x8b":
+            raw = gzip.decompress(raw)
+        return json.loads(raw.decode("utf-8"))
+
+
+def test_relay_connection(relay_url: str, relay_token: str) -> dict[str, Any]:
+    """Kiểm tra kết nối từ AWS EC2 -> Service Tenten VN -> dichvucong.gov.vn."""
+    base = relay_url.split("?")[0].rstrip("/")
+    if not base.startswith(("http://", "https://")):
+        raise ValueError("URL Service Tenten phải bắt đầu bằng https:// hoặc http://")
+
+    # 1. Gọi health&test_dvcqg=1 trên Tenten
+    health_req = urllib.request.Request(
+        f"{base}?action=health&test_dvcqg=1",
+        method="GET",
+        headers={"Accept": "application/json", "User-Agent": "Chatbot-TTHC-EC2-Sync/1.0"},
+    )
+    with urllib.request.urlopen(health_req, timeout=20) as resp:
+        health_data = json.loads(resp.read().decode("utf-8"))
+
+    # 2. Kiểm tra X-Sync-Token bằng cách gọi action=history
+    token_ok = False
+    token_err = ""
+    if relay_token:
+        try:
+            auth_req = urllib.request.Request(
+                f"{base}?action=history",
+                method="GET",
+                headers={
+                    "Accept": "application/json",
+                    "X-Sync-Token": relay_token,
+                    "User-Agent": "Chatbot-TTHC-EC2-Sync/1.0",
+                },
+            )
+            with urllib.request.urlopen(auth_req, timeout=15) as resp:
+                h_data = json.loads(resp.read().decode("utf-8"))
+                token_ok = bool(h_data.get("ok"))
+        except urllib.error.HTTPError as exc:
+            token_err = f"HTTP {exc.code} (Sai X-Sync-Token so với config.php trên Tenten)"
+        except Exception as exc:
+            token_err = str(exc)
+    else:
+        token_err = "Chưa nhập X-Sync-Token."
+
+    return {
+        "relay_reachable": bool(health_data.get("ok")),
+        "token_ok": token_ok,
+        "token_error": token_err,
+        "php_version": health_data.get("php_version", ""),
+        "cached_files_count": health_data.get("cached_files_count", 0),
+        "latest_export": health_data.get("latest_export"),
+        "dvcqg_test": health_data.get("dvcqg_test"),
+    }
+
+
 def run_sync_pipeline(
     *,
     trigger_type: str = "manual",
@@ -281,8 +695,8 @@ def run_sync_pipeline(
     request_delay: float = 0.2,
 ) -> dict[str, Any]:
     """
-    Thực thi toàn bộ chu trình kéo dữ liệu từ Cổng DVCQG -> Chuẩn hóa -> So sánh thay đổi
-    -> Cập nhật Vector Index tăng dần -> Nạp lại Đồ thị Neo4j -> Ghi lịch sử SQLite.
+    Thực thi toàn bộ chu trình kéo dữ liệu từ Cổng DVCQG (trực tiếp hoặc qua Trạm Tenten VN)
+    -> Chuẩn hóa -> So sánh thay đổi -> Cập nhật Vector Index tăng dần -> Nạp lại Neo4j -> Ghi lịch sử SQLite.
     """
     init_db()
     if not _SYNC_LOCK.acquire(blocking=False):
@@ -290,9 +704,13 @@ def run_sync_pipeline(
 
     t0 = time.perf_counter()
     started_iso = datetime.now(timezone.utc).isoformat()
-    settings = get_sync_settings()
+    settings = get_sync_settings(include_secret=True)
     do_vector = settings["auto_rebuild_vector"] if rebuild_vector is None else rebuild_vector
     do_neo4j = settings["auto_reload_neo4j"] if reload_neo4j is None else reload_neo4j
+    relay_url = (settings.get("relay_url") or "").strip()
+    relay_token = (settings.get("relay_token") or "").strip()
+    relay_mode = (settings.get("relay_mode") or "relay").strip()
+    use_relay = bool(relay_url and relay_token)
 
     run_id = create_sync_run(
         trigger_type=trigger_type,
@@ -302,13 +720,14 @@ def run_sync_pipeline(
         started_at=started_iso,
     )
 
+    source_label = "Trạm Tenten VN" if use_relay else "Cổng DVCQG trực tiếp"
     _set_progress(
         running=True,
         run_id=run_id,
         stage="starting",
         current=0,
         total=0,
-        message="Đang khởi tạo phiên đồng bộ với Cổng Dịch vụ công Quốc gia...",
+        message=f"Đang khởi tạo phiên đồng bộ qua {source_label}...",
         started_at=started_iso,
     )
 
@@ -331,54 +750,105 @@ def run_sync_pipeline(
         failed_details: list[dict[str, str]] = []
         fresh_raw_records: dict[str, dict] = {}
 
-        # Bước 1: Kéo chi tiết từng thủ tục từ API công khai dichvucong.gov.vn
-        for idx, proc in enumerate(catalog_procs, start=1):
-            code = proc["ma_thu_tuc"]
-            url = proc["url"]
+        # Bước 1A: Chế độ lấy gói Export từ Service Tenten (1 request duy nhất)
+        if use_relay and relay_mode == "export":
             _set_progress(
                 stage="fetching",
-                current=idx,
+                current=0,
                 total=total_procs,
-                message=f"Đang kéo thủ tục {idx}/{total_procs}: {code} — {proc['ten_thu_tuc'][:48]}...",
+                message="Đang tải gói dữ liệu đồng bộ (export) từ Trạm Hosting Tenten VN...",
             )
+            bundle = _fetch_export_bundle_from_relay(relay_url, relay_token)
+            records = bundle.get("records") or []
+            if not records:
+                raise RuntimeError(
+                    "Trạm Tenten chưa có dữ liệu trong gói export. Hãy bấm 'Kéo & Đồng bộ' trên trang Tenten hoặc chuyển sang chế độ 'Relay trực tiếp'."
+                )
+            for idx_r, rec in enumerate(records, start=1):
+                code = (rec.get("catalog_meta") or {}).get("ma_thu_tuc")
+                if not code or not isinstance(rec.get("api_data"), dict):
+                    continue
+                fresh_raw_records[code] = rec
+                fetched_ok += 1
+                if not dry_run:
+                    (DETAILS_DIR / f"{code}.json").write_text(
+                        json.dumps(rec, ensure_ascii=False, indent=2),
+                        encoding="utf-8",
+                    )
+                _set_progress(
+                    stage="fetching",
+                    current=min(idx_r, total_procs),
+                    total=total_procs,
+                    message=f"Đã nhận {idx_r}/{len(records)} thủ tục từ Trạm Tenten VN...",
+                )
+        else:
+            # Bước 1B: Kéo từng thủ tục (qua Tenten Relay hoặc gọi trực tiếp dichvucong.gov.vn)
+            consecutive_failures = 0
+            for idx, proc in enumerate(catalog_procs, start=1):
+                code = proc["ma_thu_tuc"]
+                url = proc["url"]
+                _set_progress(
+                    stage="fetching",
+                    current=idx,
+                    total=total_procs,
+                    message=f"Đang kéo ({source_label}) {idx}/{total_procs}: {code} — {proc['ten_thu_tuc'][:44]}...",
+                )
 
-            detail_file = DETAILS_DIR / f"{code}.json"
-            existing_raw = None
-            if detail_file.exists():
-                try:
-                    existing_raw = json.loads(detail_file.read_text(encoding="utf-8"))
-                except Exception:
-                    existing_raw = None
+                detail_file = DETAILS_DIR / f"{code}.json"
+                existing_raw = None
+                if detail_file.exists():
+                    try:
+                        existing_raw = json.loads(detail_file.read_text(encoding="utf-8"))
+                    except Exception:
+                        existing_raw = None
 
-            if "/thu-tuc-hanh-chinh/" not in url:
-                if existing_raw:
-                    fresh_raw_records[code] = existing_raw
-                continue
-
-            uuid_part = url.rstrip("/").split("/")[-1]
-            try:
-                result = fetch_procedure_detail(uuid_part, referer=url)
-                if result.get("code") == "OK" and isinstance(result.get("data"), dict):
-                    record = {"catalog_meta": proc, "api_data": result["data"]}
-                    fresh_raw_records[code] = record
-                    fetched_ok += 1
-                    if not dry_run:
-                        detail_file.write_text(
-                            json.dumps(record, ensure_ascii=False, indent=2),
-                            encoding="utf-8",
-                        )
-                else:
-                    err_msg = f"Phản hồi API không hợp lệ ({str(result)[:100]})"
-                    failed_details.append({"ma_thu_tuc": code, "error": err_msg})
+                if "/thu-tuc-hanh-chinh/" not in url:
                     if existing_raw:
                         fresh_raw_records[code] = existing_raw
-            except (urllib.error.URLError, TimeoutError, Exception) as exc:
-                failed_details.append({"ma_thu_tuc": code, "error": str(exc)[:180]})
-                if existing_raw:
-                    fresh_raw_records[code] = existing_raw
+                    continue
 
-            if request_delay > 0:
-                time.sleep(request_delay)
+                uuid_part = url.rstrip("/").split("/")[-1]
+                try:
+                    if use_relay:
+                        result = _fetch_via_relay(relay_url, relay_token, uuid_part, url, timeout=20)
+                    else:
+                        result = fetch_procedure_detail(uuid_part, referer=url)
+
+                    if result.get("code") == "OK" and isinstance(result.get("data"), dict):
+                        record = {"catalog_meta": proc, "api_data": result["data"]}
+                        fresh_raw_records[code] = record
+                        fetched_ok += 1
+                        consecutive_failures = 0
+                        if not dry_run:
+                            detail_file.write_text(
+                                json.dumps(record, ensure_ascii=False, indent=2),
+                                encoding="utf-8",
+                            )
+                    else:
+                        err_msg = f"Phản hồi API không hợp lệ ({str(result)[:100]})"
+                        failed_details.append({"ma_thu_tuc": code, "error": err_msg})
+                        consecutive_failures += 1
+                        if existing_raw:
+                            fresh_raw_records[code] = existing_raw
+                except (urllib.error.URLError, TimeoutError, Exception) as exc:
+                    failed_details.append({"ma_thu_tuc": code, "error": str(exc)[:180]})
+                    consecutive_failures += 1
+                    if existing_raw:
+                        fresh_raw_records[code] = existing_raw
+
+                # Ngắt nhanh sau 3 thủ tục đầu liên tiếp lỗi (tránh treo chờ 24 phút khi bị Geo-blocking)
+                if fetched_ok == 0 and consecutive_failures >= 3:
+                    hint = (
+                        "Hãy kiểm tra lại URL & X-Sync-Token của Trạm Tenten."
+                        if use_relay
+                        else "Cổng DVCQG đang chặn IP nước ngoài (AWS Singapore). Hãy điền URL & Token Trạm Hosting Tenten VN trong cấu hình!"
+                    )
+                    raise RuntimeError(
+                        f"Ngắt nhanh sau 3 thủ tục đầu tiên bị lỗi kết nối ({failed_details[0]['error']}). {hint}"
+                    )
+
+                if request_delay > 0:
+                    time.sleep(request_delay)
 
         # Nếu có file details cũ khác ngoài catalog vẫn giữ nguyên để không mất dữ liệu
         for f in sorted(DETAILS_DIR.glob("*.json")):
@@ -521,9 +991,22 @@ def run_sync_pipeline(
 
 
 def start_sync_in_background(**kwargs: Any) -> dict[str, Any]:
-    """Khởi chạy đồng bộ ở luồng nền (không block HTTP request của trang Admin)."""
+    """
+    Khởi chạy đồng bộ thông minh:
+      - Nếu Collector Agent tại Việt Nam đang Online -> giao việc cho Collector VN (~15s, không bị Geo-blocking).
+      - Ngược lại -> chạy trực tiếp ở luồng nền trên server (hoặc qua Relay nếu có cấu hình).
+    """
     if is_sync_running():
         raise RuntimeError("Hệ thống đang chạy một phiên đồng bộ khác. Vui lòng đợi hoàn tất.")
+
+    settings = get_sync_settings()
+    if settings.get("collector_online"):
+        return enqueue_collector_job(
+            trigger_type=str(kwargs.get("trigger_type", "manual")),
+            triggered_by=str(kwargs.get("triggered_by", "system")),
+            dry_run=bool(kwargs.get("dry_run", False)),
+            force_rebuild=bool(kwargs.get("force_rebuild", False)),
+        )
 
     def _worker() -> None:
         try:

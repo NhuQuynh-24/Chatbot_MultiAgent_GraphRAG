@@ -162,6 +162,38 @@ require_once __DIR__ . '/config.php';
               </label>
             </div>
 
+            <!-- Cấu hình Trạm trung chuyển IP Việt Nam (Hosting Tenten) -->
+            <div class="relay-config-box">
+              <div class="relay-config-head">
+                <strong>Trạm trung chuyển IP Việt Nam (Hosting Tenten)</strong>
+                <span id="relay-token-badge" class="mini-tag" hidden>Đã lưu Token ✓</span>
+              </div>
+              <p class="field-hint" style="margin-bottom:8px;">
+                AWS Singapore bị Cổng DVCQG chặn Geo-blocking. Dán URL <code>api.php</code> bạn upload lên Hosting Tenten (<code>quinmon.id.vn</code>) để tự động đồng bộ 24/7 qua IP Việt Nam.
+              </p>
+              <div class="admin-field" style="margin-bottom:8px;">
+                <label for="cfg-relay-url">URL API Service Tenten</label>
+                <input id="cfg-relay-url" type="url" class="ed-input" placeholder="https://quinmon.id.vn/dvcqg_sync/api.php" autocomplete="off" />
+              </div>
+              <div class="admin-field-grid">
+                <div class="admin-field">
+                  <label for="cfg-relay-token">Mã bí mật (X-Sync-Token)</label>
+                  <input id="cfg-relay-token" type="password" class="ed-input" placeholder="Nhập SYNC_API_TOKEN từ config.php..." autocomplete="new-password" />
+                </div>
+                <div class="admin-field">
+                  <label for="cfg-relay-mode">Chế độ đồng bộ qua Tenten</label>
+                  <select id="cfg-relay-mode" class="admin-select">
+                    <option value="relay" selected>Relay trực tiếp (Khuyên dùng — không cần Cron Tenten)</option>
+                    <option value="export">Lấy gói Export từ Tenten (khi đã bật Cron Tenten)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="relay-test-row">
+                <button type="button" id="btn-test-relay" class="btn-ghost">Kiểm tra kết nối Tenten → DVCQG</button>
+                <span id="relay-test-result" class="admin-toast" hidden></span>
+              </div>
+            </div>
+
             <div class="admin-form-footer">
               <button type="submit" id="save-settings-btn" class="btn-blue">Lưu cấu hình tự động</button>
               <span id="settings-toast" class="admin-toast" hidden></span>
@@ -170,9 +202,25 @@ require_once __DIR__ . '/config.php';
           </form>
         </div>
 
-        <!-- Cột phải: Chạy đồng bộ thủ công + Lệnh CLI 1 dòng -->
+        <!-- Cột phải: Chạy đồng bộ thủ công + Collector Agent VN + Lệnh CLI -->
         <div class="card">
-          <h2 class="card-heading">Đồng bộ Thủ công &amp; Lệnh Tự động (CLI)</h2>
+          <h2 class="card-heading">Đồng bộ Thủ công &amp; Collector Việt Nam</h2>
+
+          <!-- Trạng thái Collector Agent Việt Nam -->
+          <div id="collector-status-box" class="collector-box">
+            <div class="collector-head">
+              <div class="collector-title-wrap">
+                <span id="collector-dot" class="status-dot off" aria-hidden="true"></span>
+                <strong id="collector-status-text">Collector Việt Nam: Chưa bật (Offline)</strong>
+              </div>
+              <button type="button" id="btn-copy-collector-token" class="btn-ghost" style="padding:4px 10px;font-size:12px;">
+                Sao chép Mã kết nối
+              </button>
+            </div>
+            <p id="collector-sub-msg" class="field-hint" style="margin-top:5px;">
+              Mở file <code>deploy\start_vn_collector.bat</code> trên máy Windows ở Việt Nam (dán Mã kết nối lần đầu) để cả <strong>Lịch tự động</strong> và nút <strong>Kéo dữ liệu ngay</strong> chạy xanh 100% không bị Geo-blocking.
+            </p>
+          </div>
 
           <div id="sync-progress-box" class="sync-progress-box">
             <div class="sync-progress-head">

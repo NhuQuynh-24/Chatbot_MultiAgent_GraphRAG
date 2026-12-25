@@ -33,7 +33,7 @@ def fetch_procedure_detail(uuid: str, referer: str) -> dict:
             ),
         },
     )
-    with urllib.request.urlopen(req, timeout=30) as resp:
+    with urllib.request.urlopen(req, timeout=12) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
 

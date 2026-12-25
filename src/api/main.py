@@ -33,6 +33,7 @@ from src.api.db import (
     authenticate_local_user,
     delete_conversation,
     ensure_conversation,
+    get_collector_token,
     get_conversation_detail,
     get_recent_history_for_llm,
     get_sync_run_detail,
@@ -43,17 +44,24 @@ from src.api.db import (
     list_sync_history,
     mark_stale_running_syncs_failed,
     register_local_user,
+    touch_collector_heartbeat,
     update_sync_settings,
     upsert_google_user,
+    verify_collector_token,
 )
 from src.config import AUTH_SECRET_KEY, GOOGLE_CLIENT_ID, PROCEDURES_JSON_PATH, is_admin_email
 from src.graphrag.graph_rag import run_graphrag
 from src.graphrag.neo4j_client import get_neo4j_graph
 from src.ingestion.sync_dvcqg import (
+    apply_collector_submission,
+    claim_pending_collector_job,
+    fail_collector_job,
     get_live_sync_progress,
     is_sync_running,
     run_sync_pipeline,
     start_sync_in_background,
+    test_relay_connection,
+    update_collector_job_progress,
     update_procedure_manually,
 )
 from src.rag.baseline_rag import run_baseline_rag
@@ -81,7 +89,7 @@ def _sync_scheduler_loop() -> None:
                     f"[SyncScheduler] Đến lịch tự động đồng bộ Cổng DVCQG ({next_run_str}) -> bắt đầu chạy...",
                     flush=True,
                 )
-                run_sync_pipeline(
+                start_sync_in_background(
                     trigger_type="scheduled",
                     triggered_by="auto-scheduler",
                     dry_run=False,
@@ -205,6 +213,40 @@ class SyncSettingsRequest(BaseModel):
     run_minute: int = Field(default=0, ge=0, le=59)
     auto_rebuild_vector: bool = Field(default=True)
     auto_reload_neo4j: bool = Field(default=True)
+    relay_url: Optional[str] = Field(default=None, max_length=300)
+    relay_token: Optional[str] = Field(default=None, max_length=200)
+    relay_mode: Optional[Literal["relay", "export"]] = Field(default=None)
+
+
+class TestRelayRequest(BaseModel):
+    relay_url: str = Field(default="", max_length=300)
+    relay_token: str = Field(default="", max_length=200)
+
+
+class CollectorProgressRequest(BaseModel):
+    run_id: str = Field(..., min_length=4, max_length=64)
+    current: int = Field(default=0, ge=0)
+    total: int = Field(default=0, ge=0)
+    message: str = Field(default="", max_length=300)
+    stage: str = Field(default="fetching", max_length=32)
+
+
+class CollectorSubmitRequest(BaseModel):
+    run_id: Optional[str] = Field(default=None, max_length=64)
+    procedures_gz_b64: str = Field(..., min_length=20)
+    total_checked: int = Field(default=0, ge=0)
+    fetched_ok: int = Field(default=0, ge=0)
+    failed_details: list[dict] = Field(default_factory=list)
+    duration_ms: float = Field(default=0.0, ge=0.0)
+    dry_run: bool = Field(default=False)
+    force_rebuild: bool = Field(default=False)
+    trigger_type: str = Field(default="manual")
+    triggered_by: str = Field(default="vn-collector")
+
+
+class CollectorFailRequest(BaseModel):
+    run_id: str = Field(..., min_length=4, max_length=64)
+    error_message: str = Field(default="Lỗi không xác định", max_length=500)
 
 
 class SyncRunRequest(BaseModel):
@@ -499,8 +541,105 @@ def admin_save_sync_settings(
         auto_rebuild_vector=req.auto_rebuild_vector,
         auto_reload_neo4j=req.auto_reload_neo4j,
         updated_by=admin["email"],
+        relay_url=req.relay_url,
+        relay_token=req.relay_token,
+        relay_mode=req.relay_mode,
     )
     return {"status": "saved", "settings": saved}
+
+
+@app.post("/api/admin/sync/test_relay")
+def admin_test_relay(
+    req: TestRelayRequest,
+    authorization: Optional[str] = Header(default=None),
+):
+    _require_admin(authorization)
+    saved = get_sync_settings(include_secret=True)
+    url = (req.relay_url or saved.get("relay_url") or "").strip()
+    token = (req.relay_token or saved.get("relay_token") or "").strip()
+    if not url:
+        raise HTTPException(status_code=400, detail="Vui lòng nhập URL Service Tenten (VD: https://quinmon.id.vn/dvcqg_sync/api.php).")
+    try:
+        res = test_relay_connection(url, token)
+        return {"ok": True, **res}
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Không kết nối được Trạm Tenten: {exc}")
+
+
+# ==================== VN COLLECTOR AGENT ENDPOINTS ====================
+
+def _require_collector(x_collector_token: Optional[str]) -> None:
+    if not verify_collector_token(x_collector_token):
+        raise HTTPException(status_code=401, detail="Sai hoặc thiếu X-Collector-Token.")
+
+
+@app.get("/api/admin/collector/token")
+def admin_get_collector_token(authorization: Optional[str] = Header(default=None)):
+    _require_admin(authorization)
+    return {"collector_token": get_collector_token()}
+
+
+@app.get("/api/collector/poll")
+def collector_poll(
+    host: str = Query(default=""),
+    x_collector_token: Optional[str] = Header(default=None),
+):
+    _require_collector(x_collector_token)
+    touch_collector_heartbeat(host=host)
+    job = claim_pending_collector_job(host=host)
+    return {"ok": True, "job": job}
+
+
+@app.post("/api/collector/progress")
+def collector_progress(
+    req: CollectorProgressRequest,
+    x_collector_token: Optional[str] = Header(default=None),
+):
+    _require_collector(x_collector_token)
+    touch_collector_heartbeat()
+    update_collector_job_progress(
+        run_id=req.run_id,
+        current=req.current,
+        total=req.total,
+        message=req.message,
+        stage=req.stage,
+    )
+    return {"ok": True}
+
+
+@app.post("/api/collector/submit")
+def collector_submit(
+    req: CollectorSubmitRequest,
+    x_collector_token: Optional[str] = Header(default=None),
+):
+    _require_collector(x_collector_token)
+    touch_collector_heartbeat()
+    try:
+        rec = apply_collector_submission(
+            run_id=req.run_id,
+            procedures_gz_b64=req.procedures_gz_b64,
+            total_checked=req.total_checked,
+            fetched_ok=req.fetched_ok,
+            failed_details=req.failed_details,
+            duration_ms=req.duration_ms,
+            dry_run=req.dry_run,
+            force_rebuild=req.force_rebuild,
+            trigger_type=req.trigger_type,
+            triggered_by=req.triggered_by,
+        )
+        return {"ok": True, "record": rec}
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Lỗi nạp dữ liệu từ Collector: {exc}")
+
+
+@app.post("/api/collector/fail")
+def collector_fail(
+    req: CollectorFailRequest,
+    x_collector_token: Optional[str] = Header(default=None),
+):
+    _require_collector(x_collector_token)
+    rec = fail_collector_job(run_id=req.run_id, error_message=req.error_message)
+    return {"ok": True, "record": rec}
 
 
 @app.post("/api/admin/sync/run")

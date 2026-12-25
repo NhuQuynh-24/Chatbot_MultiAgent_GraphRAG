@@ -25,12 +25,18 @@ $routes = [
     'admin_sync_status'    => ['GET',    '/api/admin/sync/status'],
     'admin_sync_settings'  => ['GET',    '/api/admin/sync/settings'],
     'admin_sync_save'      => ['POST',   '/api/admin/sync/settings'],
+    'admin_sync_test_relay'=> ['POST',   '/api/admin/sync/test_relay'],
     'admin_sync_run'       => ['POST',   '/api/admin/sync/run'],
     'admin_sync_history'   => ['GET',    '/api/admin/sync/history'],
     'admin_sync_detail'    => ['GET',    '/api/admin/sync/history/'],
     'admin_procedures'     => ['GET',    '/api/admin/procedures'],
     'admin_proc_detail'    => ['GET',    '/api/admin/procedures/'],
     'admin_proc_save'      => ['POST',   '/api/admin/procedures/'],
+    'admin_collector_token'=> ['GET',    '/api/admin/collector/token'],
+    'collector_poll'       => ['GET',    '/api/collector/poll'],
+    'collector_progress'   => ['POST',   '/api/collector/progress'],
+    'collector_submit'     => ['POST',   '/api/collector/submit'],
+    'collector_fail'       => ['POST',   '/api/collector/fail'],
 ];
 
 if (!isset($routes[$action])) {
@@ -66,16 +72,24 @@ if ($action === 'procedures') {
     if ($params) $url .= '?' . http_build_query($params);
 }
 
+if ($action === 'collector_poll' && !empty($_GET['host'])) {
+    $url .= '?' . http_build_query(['host' => $_GET['host']]);
+}
+
 $rawBody = ($expectedMethod === 'POST') ? file_get_contents('php://input') : null;
 
-// Chuyển tiếp Authorization header nếu có
+// Chuyển tiếp Authorization & X-Collector-Token headers nếu có
 $authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
-if (!$authHeader && function_exists('apache_request_headers')) {
+$collectorTokenHeader = $_SERVER['HTTP_X_COLLECTOR_TOKEN'] ?? '';
+if ((!$authHeader || !$collectorTokenHeader) && function_exists('apache_request_headers')) {
     $allHeaders = apache_request_headers();
     foreach ($allHeaders as $k => $v) {
-        if (strtolower($k) === 'authorization') {
+        $kl = strtolower($k);
+        if (!$authHeader && $kl === 'authorization') {
             $authHeader = $v;
-            break;
+        }
+        if (!$collectorTokenHeader && $kl === 'x-collector-token') {
+            $collectorTokenHeader = $v;
         }
     }
 }
@@ -83,6 +97,9 @@ if (!$authHeader && function_exists('apache_request_headers')) {
 $headers = ['Content-Type: application/json', 'Accept: application/json'];
 if ($authHeader) {
     $headers[] = 'Authorization: ' . $authHeader;
+}
+if ($collectorTokenHeader) {
+    $headers[] = 'X-Collector-Token: ' . $collectorTokenHeader;
 }
 
 if (function_exists('curl_init')) {

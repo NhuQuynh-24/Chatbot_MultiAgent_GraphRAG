@@ -19,3 +19,6 @@ chroma_db/
 Thumbs.db
 .vscode/
 *.pem
+.collector_token
+dvcqg_sync_service.zip
+dvcqg_sync_service/config.local.php

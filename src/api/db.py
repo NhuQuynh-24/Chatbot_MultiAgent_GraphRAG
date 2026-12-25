@@ -150,6 +150,25 @@ def init_db() -> None:
         if "interval_minutes" not in sync_cols:
             conn.execute("ALTER TABLE sync_settings ADD COLUMN interval_minutes INTEGER NOT NULL DEFAULT 0")
             conn.execute("UPDATE sync_settings SET interval_minutes = interval_hours * 60 WHERE interval_minutes <= 0")
+        if "relay_url" not in sync_cols:
+            conn.execute("ALTER TABLE sync_settings ADD COLUMN relay_url TEXT DEFAULT ''")
+        if "relay_token" not in sync_cols:
+            conn.execute("ALTER TABLE sync_settings ADD COLUMN relay_token TEXT DEFAULT ''")
+        if "relay_mode" not in sync_cols:
+            conn.execute("ALTER TABLE sync_settings ADD COLUMN relay_mode TEXT DEFAULT 'relay'")
+        if "collector_token" not in sync_cols:
+            conn.execute("ALTER TABLE sync_settings ADD COLUMN collector_token TEXT DEFAULT ''")
+        if "collector_last_seen" not in sync_cols:
+            conn.execute("ALTER TABLE sync_settings ADD COLUMN collector_last_seen TEXT DEFAULT ''")
+        if "collector_host" not in sync_cols:
+            conn.execute("ALTER TABLE sync_settings ADD COLUMN collector_host TEXT DEFAULT ''")
+        # Tự sinh collector_token ngẫu nhiên nếu chưa có
+        tok_row = conn.execute("SELECT collector_token FROM sync_settings WHERE id = 1").fetchone()
+        if tok_row and not (tok_row["collector_token"] or "").strip():
+            conn.execute(
+                "UPDATE sync_settings SET collector_token = ? WHERE id = 1",
+                (os.urandom(24).hex(),),
+            )
 
         # Migration nhẹ cho DB cũ đã tạo trước đó (bổ sung cột password_hash & auth_provider nếu thiếu)
         cols = {row["name"] for row in conn.execute("PRAGMA table_info(users)").fetchall()}
@@ -403,12 +422,21 @@ def compute_next_run_iso(
     return target_vn.astimezone(timezone.utc).isoformat()
 
 
-def _format_sync_settings(row: sqlite3.Row | dict) -> dict[str, Any]:
+def _format_sync_settings(row: sqlite3.Row | dict, *, include_secret: bool = False) -> dict[str, Any]:
     d = dict(row)
     interval_mins = int(d.get("interval_minutes") or 0)
     if interval_mins <= 0:
         interval_mins = max(60, int(d.get("interval_hours") or 168) * 60)
-    return {
+    raw_token = str(d.get("relay_token") or "")
+    last_seen = str(d.get("collector_last_seen") or "")
+    collector_online = False
+    if last_seen:
+        try:
+            delta_sec = (datetime.now(timezone.utc) - datetime.fromisoformat(last_seen)).total_seconds()
+            collector_online = delta_sec <= 35
+        except Exception:
+            collector_online = False
+    out = {
         "enabled": bool(d["enabled"]),
         "interval_hours": max(1, round(interval_mins / 60)),
         "interval_minutes": interval_mins,
@@ -416,20 +444,58 @@ def _format_sync_settings(row: sqlite3.Row | dict) -> dict[str, Any]:
         "run_minute": int(d.get("run_minute") or 0),
         "auto_rebuild_vector": bool(d["auto_rebuild_vector"]),
         "auto_reload_neo4j": bool(d["auto_reload_neo4j"]),
+        "relay_url": str(d.get("relay_url") or ""),
+        "relay_mode": str(d.get("relay_mode") or "relay"),
+        "relay_token_set": bool(raw_token),
+        "collector_online": collector_online,
+        "collector_last_seen": last_seen,
+        "collector_host": str(d.get("collector_host") or ""),
         "last_run_at": d.get("last_run_at") or "",
         "next_run_at": d.get("next_run_at") or "",
         "updated_at": d.get("updated_at") or "",
         "updated_by": d.get("updated_by") or "system",
     }
+    if include_secret:
+        out["relay_token"] = raw_token
+        out["collector_token"] = str(d.get("collector_token") or "")
+    return out
 
 
-def get_sync_settings() -> dict[str, Any]:
+def get_collector_token() -> str:
+    with _get_conn() as conn:
+        row = conn.execute("SELECT collector_token FROM sync_settings WHERE id = 1").fetchone()
+        if not row or not (row["collector_token"] or "").strip():
+            new_tok = os.urandom(24).hex()
+            conn.execute("UPDATE sync_settings SET collector_token = ? WHERE id = 1", (new_tok,))
+            return new_tok
+        return str(row["collector_token"])
+
+
+def verify_collector_token(provided: str | None) -> bool:
+    if not provided:
+        return False
+    expected = get_collector_token()
+    return hmac.compare_digest(expected, provided.strip())
+
+
+def touch_collector_heartbeat(host: str = "") -> dict[str, Any]:
+    now = _now_iso()
+    with _get_conn() as conn:
+        conn.execute(
+            "UPDATE sync_settings SET collector_last_seen = ?, collector_host = ? WHERE id = 1",
+            (now, (host or "")[:80]),
+        )
+        row = conn.execute("SELECT * FROM sync_settings WHERE id = 1").fetchone()
+        return _format_sync_settings(row, include_secret=False)
+
+
+def get_sync_settings(*, include_secret: bool = False) -> dict[str, Any]:
     with _get_conn() as conn:
         row = conn.execute("SELECT * FROM sync_settings WHERE id = 1").fetchone()
         if not row:
             init_db()
             row = conn.execute("SELECT * FROM sync_settings WHERE id = 1").fetchone()
-        return _format_sync_settings(row)
+        return _format_sync_settings(row, include_secret=include_secret)
 
 
 def update_sync_settings(
@@ -441,18 +507,37 @@ def update_sync_settings(
     auto_rebuild_vector: bool,
     auto_reload_neo4j: bool,
     updated_by: str,
+    relay_url: str | None = None,
+    relay_token: str | None = None,
+    relay_mode: str | None = None,
 ) -> dict[str, Any]:
     now = _now_iso()
     mins = max(5, min(43200, int(interval_minutes)))
     hours_compat = max(1, round(mins / 60))
     next_run = compute_next_run_iso(mins, run_hour, run_minute, after_run=False) if enabled else ""
     with _get_conn() as conn:
+        cur_row = conn.execute("SELECT relay_url, relay_token, relay_mode FROM sync_settings WHERE id = 1").fetchone()
+        cur_url = str(cur_row["relay_url"] or "") if cur_row else ""
+        cur_token = str(cur_row["relay_token"] or "") if cur_row else ""
+        cur_mode = str(cur_row["relay_mode"] or "relay") if cur_row else "relay"
+
+        final_url = cur_url if relay_url is None else relay_url.strip()
+        # Chỉ ghi đè token nếu admin nhập chuỗi mới (trống = giữ nguyên token cũ; '__CLEAR__' = xóa)
+        if relay_token is None or relay_token == "":
+            final_token = cur_token
+        elif relay_token == "__CLEAR__":
+            final_token = ""
+        else:
+            final_token = relay_token.strip()
+        final_mode = relay_mode if relay_mode in ("relay", "export") else cur_mode
+
         conn.execute(
             """
             UPDATE sync_settings
             SET enabled = ?, interval_hours = ?, interval_minutes = ?,
                 run_hour = ?, run_minute = ?,
                 auto_rebuild_vector = ?, auto_reload_neo4j = ?,
+                relay_url = ?, relay_token = ?, relay_mode = ?,
                 next_run_at = ?, updated_at = ?, updated_by = ?
             WHERE id = 1
             """,
@@ -464,13 +549,16 @@ def update_sync_settings(
                 int(run_minute),
                 1 if auto_rebuild_vector else 0,
                 1 if auto_reload_neo4j else 0,
+                final_url,
+                final_token,
+                final_mode,
                 next_run,
                 now,
                 updated_by,
             ),
         )
         row = conn.execute("SELECT * FROM sync_settings WHERE id = 1").fetchone()
-        return _format_sync_settings(row)
+        return _format_sync_settings(row, include_secret=False)
 
 
 def mark_sync_schedule_ran(ran_at_iso: str) -> dict[str, Any]:

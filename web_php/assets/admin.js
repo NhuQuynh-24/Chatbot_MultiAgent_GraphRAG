@@ -41,11 +41,22 @@ const cfgIntervalUnit = document.getElementById("cfg-interval-unit");
 const cfgTime = document.getElementById("cfg-time");
 const cfgVector = document.getElementById("cfg-vector");
 const cfgNeo4j = document.getElementById("cfg-neo4j");
+const cfgRelayUrl = document.getElementById("cfg-relay-url");
+const cfgRelayToken = document.getElementById("cfg-relay-token");
+const cfgRelayMode = document.getElementById("cfg-relay-mode");
+const relayTokenBadge = document.getElementById("relay-token-badge");
+const btnTestRelay = document.getElementById("btn-test-relay");
+const relayTestResult = document.getElementById("relay-test-result");
 const saveSettingsBtn = document.getElementById("save-settings-btn");
 const settingsToast = document.getElementById("settings-toast");
 const settingsMeta = document.getElementById("settings-meta");
 
 const syncProgressBox = document.getElementById("sync-progress-box");
+const collectorBox = document.getElementById("collector-status-box");
+const collectorDot = document.getElementById("collector-dot");
+const collectorStatusText = document.getElementById("collector-status-text");
+const collectorSubMsg = document.getElementById("collector-sub-msg");
+const btnCopyCollectorToken = document.getElementById("btn-copy-collector-token");
 const syncStageLabel = document.getElementById("sync-stage-label");
 const syncCounter = document.getElementById("sync-counter");
 const syncBarFill = document.getElementById("sync-bar-fill");
@@ -322,6 +333,27 @@ function renderStatusPayload(data) {
     kpiScheduleSub.textContent = "Chỉ chạy khi bấm thủ công hoặc CLI";
   }
 
+  if (collectorDot && collectorStatusText && collectorBox) {
+    if (settings.collector_online) {
+      collectorDot.className = "status-dot on";
+      collectorBox.classList.add("is-online");
+      const hostName = settings.collector_host ? ` · ${settings.collector_host}` : "";
+      collectorStatusText.textContent = `Collector Việt Nam: Đang kết nối (Online${hostName})`;
+      if (collectorSubMsg) {
+        collectorSubMsg.innerHTML =
+          `Sẵn sàng kéo trực tiếp 49 thủ tục từ <code>dichvucong.gov.vn</code> bằng IP Việt Nam (~15s). Lần báo tín hiệu gần nhất: ${esc(fmtVN(settings.collector_last_seen))}.`;
+      }
+    } else {
+      collectorDot.className = "status-dot off";
+      collectorBox.classList.remove("is-online");
+      collectorStatusText.textContent = "Collector Việt Nam: Chưa bật (Offline)";
+      if (collectorSubMsg) {
+        collectorSubMsg.innerHTML =
+          `Mở file <code>deploy\\start_vn_collector.bat</code> trên máy Windows ở Việt Nam (dán Mã kết nối lần đầu) để cả <strong>Lịch tự động</strong> và nút <strong>Kéo dữ liệu ngay</strong> chạy xanh 100% không bị Geo-blocking.`;
+      }
+    }
+  }
+
   if (history.length > 0) {
     const latest = history[0];
     const sm = statusMeta(latest.status);
@@ -349,14 +381,26 @@ function populateSettingsForm(settings) {
   cfgTime.value = `${hh}:${mm}`;
   cfgVector.checked = Boolean(settings.auto_rebuild_vector);
   cfgNeo4j.checked = Boolean(settings.auto_reload_neo4j);
+  if (cfgRelayUrl) cfgRelayUrl.value = settings.relay_url || "";
+  if (cfgRelayMode) cfgRelayMode.value = settings.relay_mode || "relay";
+  if (cfgRelayToken) {
+    cfgRelayToken.value = "";
+    cfgRelayToken.placeholder = settings.relay_token_set
+      ? "Đã lưu Token (để trống để giữ nguyên)"
+      : "Nhập SYNC_API_TOKEN từ config.php...";
+  }
+  if (relayTokenBadge) relayTokenBadge.hidden = !settings.relay_token_set;
 
   const nextTxt = settings.enabled && settings.next_run_at
     ? `Lần chạy tự động tiếp theo: ${fmtVN(settings.next_run_at)} (giờ VN).`
     : "Tự động cập nhật đang tắt.";
+  const relayTxt = settings.relay_url
+    ? ` Đang kết nối qua Trạm Tenten VN (${settings.relay_mode === "export" ? "Export" : "Relay"}).`
+    : "";
   const updTxt = settings.updated_at
     ? ` Cập nhật cấu hình lúc ${fmtVN(settings.updated_at)} bởi ${settings.updated_by || "system"}.`
     : "";
-  settingsMeta.textContent = nextTxt + updTxt;
+  settingsMeta.textContent = nextTxt + relayTxt + updTxt;
 }
 
 function renderProgress(progress) {
@@ -485,7 +529,12 @@ settingsForm.addEventListener("submit", async (e) => {
       run_minute: runMinute,
       auto_rebuild_vector: cfgVector.checked,
       auto_reload_neo4j: cfgNeo4j.checked,
+      relay_url: cfgRelayUrl ? cfgRelayUrl.value.trim() : "",
+      relay_mode: cfgRelayMode ? cfgRelayMode.value : "relay",
     };
+    if (cfgRelayToken && cfgRelayToken.value.trim()) {
+      payload.relay_token = cfgRelayToken.value.trim();
+    }
     const r = await fetch("api_proxy.php?action=admin_sync_save", {
       method: "POST",
       headers: headers(),
@@ -536,6 +585,64 @@ async function triggerSync(dryRun) {
 btnRunSync.addEventListener("click", () => triggerSync(false));
 btnRunDry.addEventListener("click", () => triggerSync(true));
 btnRefreshHistory.addEventListener("click", () => fetchStatus(false));
+
+if (btnCopyCollectorToken) {
+  btnCopyCollectorToken.addEventListener("click", async () => {
+    const old = btnCopyCollectorToken.textContent;
+    btnCopyCollectorToken.disabled = true;
+    try {
+      const r = await fetch("api_proxy.php?action=admin_collector_token", { headers: headers() });
+      const data = await r.json();
+      if (!r.ok || !data.collector_token) throw new Error(data.detail || "Không lấy được Mã kết nối.");
+      await navigator.clipboard.writeText(data.collector_token);
+      btnCopyCollectorToken.textContent = "Đã chép Mã ✓";
+      setTimeout(() => { btnCopyCollectorToken.textContent = old; }, 2200);
+    } catch (err) {
+      btnCopyCollectorToken.textContent = "Lỗi sao chép";
+      setTimeout(() => { btnCopyCollectorToken.textContent = old; }, 2000);
+    } finally {
+      btnCopyCollectorToken.disabled = false;
+    }
+  });
+}
+
+if (btnTestRelay) {
+  btnTestRelay.addEventListener("click", async () => {
+    btnTestRelay.disabled = true;
+    relayTestResult.hidden = false;
+    relayTestResult.className = "admin-toast";
+    relayTestResult.textContent = "⏳ Đang kiểm tra AWS EC2 → Tenten → dichvucong.gov.vn...";
+    try {
+      const r = await fetch("api_proxy.php?action=admin_sync_test_relay", {
+        method: "POST",
+        headers: headers(),
+        body: JSON.stringify({
+          relay_url: cfgRelayUrl ? cfgRelayUrl.value.trim() : "",
+          relay_token: cfgRelayToken ? cfgRelayToken.value.trim() : "",
+        }),
+      });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.detail || "Lỗi kết nối Trạm Tenten.");
+
+      const dvc = data.dvcqg_test || {};
+      if (!data.token_ok) {
+        relayTestResult.className = "admin-toast err";
+        relayTestResult.textContent = `✕ Kết nối Tenten OK nhưng lỗi Token: ${data.token_error}`;
+      } else if (dvc.reachable) {
+        relayTestResult.className = "admin-toast ok";
+        relayTestResult.textContent = `✓ Thành công 100%! Tenten (PHP ${data.php_version}) gọi dichvucong.gov.vn OK (${dvc.latency_ms}ms) · Token hợp lệ.`;
+      } else {
+        relayTestResult.className = "admin-toast err";
+        relayTestResult.textContent = `✕ Tenten OK nhưng gọi dichvucong.gov.vn thất bại: ${dvc.error || "Timeout"}`;
+      }
+    } catch (err) {
+      relayTestResult.className = "admin-toast err";
+      relayTestResult.textContent = "✕ " + err.message;
+    } finally {
+      btnTestRelay.disabled = false;
+    }
+  });
+}
 
 /* Copy CLI buttons */
 document.querySelectorAll(".cli-copy-btn").forEach((btn) => {
